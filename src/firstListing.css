@@ -6,6 +6,12 @@
 .first-listing-copy .eyebrow { margin-bottom: 0; }
 .first-listing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 4px; }
 .first-listing-actions .primary { display: inline-flex; align-items: center; gap: 8px; }
+.first-listing-actions .text-button { min-height: 44px; padding-inline: 8px; }
+/* The one-line version shown away from the Sell tab. */
+.first-listing-slim { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 6px 4px 6px 14px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #17695f; border-radius: 12px; }
+.first-listing-slim p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; font-weight: 600; }
+.first-listing-slim .primary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; white-space: nowrap; font-size: 12px; }
+.first-listing-close { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--text-muted); }
 .payout-intro p { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
 .payout-intro-list { margin: 4px 0 8px 18px; padding: 0; display: grid; gap: 8px; }
 @media (max-width: 640px) {

@@ -12,6 +12,7 @@ export const RETIRED_PATHS = new Set([
 export const RETIRED_REDIRECTS = new Map([
   ['home', '/'], // the old app's home page
   ['refundpolicy', '/terms'], // refunds are covered in the Terms of Service
+  ['founding', '/sell'], // the Founding 100 program was closed; people who were invited land on the seller page
 ]);
 
 // The app's own single-address pages are lowercase. A capitalised spelling (/Terms) is the same page: one permanent redirect, so there is one address to index.

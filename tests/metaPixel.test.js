@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {shouldStartMetaPixel, startMetaPixel, trackMeta, META_PIXEL_ID, META_EVENTS} from '../src/metaPixel.js';
 import {trackEvent} from '../src/events.js';
-import {requestSource} from '../src/founding.js';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const squash = text => text.replace(/\r\n/g, '\n');
@@ -62,30 +61,30 @@ test('the pixel never starts for Europe, localhost, or a browser asking not to b
   try { assert.equal(startMetaPixel(ID, 'America/Denver'), false); } finally { cleanup(); }
 });
 
-test('only two outcomes are ever sent to Meta, as standard events, with no details attached', () => {
-  assert.deepEqual(META_EVENTS, {founding_request: 'Lead', sign_up: 'CompleteRegistration'});
-  assert.equal(trackMeta('founding_request'), false, 'no pixel running, nothing sent');
+test('only one outcome is ever sent to Meta, as a standard event, with no details attached', () => {
+  assert.deepEqual(META_EVENTS, {sign_up: 'CompleteRegistration'});
+  assert.equal(trackMeta('sign_up'), false, 'no pixel running, nothing sent');
   const calls = [];
   globalThis.window = {fbq: (...args) => calls.push(args)};
   try {
-    assert.equal(trackMeta('founding_request'), true);
+    assert.equal(trackMeta('founding_request'), false, 'the closed program sends nothing');
     assert.equal(trackMeta('sign_up'), true);
     assert.equal(trackMeta('listing_published'), false, 'other events are not shared with Meta');
     assert.equal(trackMeta('request_to_buy'), false);
     assert.equal(trackMeta('payout_setup_started'), false);
-    assert.deepEqual(calls, [['track', 'Lead'], ['track', 'CompleteRegistration']]);
+    assert.deepEqual(calls, [['track', 'CompleteRegistration']]);
   } finally { cleanup(); }
 });
 
-test('a Founding request reaches Meta as a Lead only on the real site', () => {
+test('a sign-up reaches Meta only from the real site', () => {
   const calls = [];
   globalThis.window = {location: {hostname: 'credabilia.com'}, fbq: (...args) => calls.push(args)};
   try {
-    trackEvent('founding_request');
+    trackEvent('sign_up');
     trackEvent('listing_published', {category: 'Sports'});
-    assert.deepEqual(calls, [['track', 'Lead']]);
+    assert.deepEqual(calls, [['track', 'CompleteRegistration']]);
     window.location.hostname = 'localhost';
-    trackEvent('founding_request');
+    trackEvent('sign_up');
     assert.equal(calls.length, 1, 'nothing from localhost');
   } finally { cleanup(); }
 });
@@ -98,14 +97,4 @@ test('the pixel is started at launch, and the Privacy Policy says what it does',
   assert.match(legal, /Global Privacy Control/);
   assert.match(legal, /<strong>Meta<\/strong>/);
   assert.match(legal, /We do not send Meta your name, email address/);
-});
-
-test('the request source is a short label from the link, never anything about the person', () => {
-  assert.equal(requestSource('?utm_source=instagram&utm_medium=paid_social&utm_campaign=founding100'), 'instagram/founding100');
-  assert.equal(requestSource('?utm_source=instagram'), 'instagram');
-  assert.equal(requestSource('?fbclid=abc123'), 'meta');
-  assert.equal(requestSource('?utm_source=ig&fbclid=abc123'), 'ig');
-  assert.equal(requestSource(''), '');
-  assert.equal(requestSource('?foo=bar'), '');
-  assert.equal(requestSource('?utm_source=' + 'x'.repeat(300)).length, 100);
 });

@@ -424,19 +424,6 @@ export function makeService() {
     async adminCancelGiveaway(id) { unwrap(await client.rpc('admin_cancel_giveaway', { p_id: id })); },
     async adminListReports(status) { return unwrap(await client.rpc('admin_list_reports', { p_status: status || null })); },
     async adminSeoReport() { return unwrap(await client.rpc('admin_seo_report')); },
-    // Founding 100 (the rules are enforced by the database; these only ask it).
-    async foundingStatus() { return unwrap(await client.rpc('founding_status')); },
-    async claimFoundingSpot() { return unwrap(await client.rpc('claim_founding_spot')); },
-    async adminFoundingOverview() { return unwrap(await client.rpc('admin_founding_overview')); },
-    async adminStartFounding() { return unwrap(await client.rpc('admin_start_founding_campaign')); },
-    async adminFoundingInvitations(search) { return unwrap(await client.rpc('admin_founding_invitations', { p_search: search || null, p_limit: 200 })); },
-    // Requests for an invitation from people who land on /founding. Anyone can ask; only staff can read or decide (and approving only adds an invitation).
-    async foundingOpenInfo() { return unwrap(await client.rpc('founding_open_info')); },
-    async requestFoundingInvitation(fields) {
-      return unwrap(await client.rpc('submit_founding_request', { p_email: fields.email, p_name: fields.name, p_business: fields.business, p_link: fields.link || null, p_sells: fields.sells || null, p_heard: fields.heard || null, p_website: fields.website || null, p_source: fields.source || null }));
-    },
-    async adminFoundingRequests(status) { return unwrap(await client.rpc('admin_founding_requests', { p_status: status || null, p_limit: 200 })); },
-    async adminDecideFoundingRequest(id, approve) { return unwrap(await client.rpc('admin_founding_decide_request', { p_id: id, p_approve: !!approve })); },
     // Podcast episode pages: anyone can read them; only staff can open an episode to search engines, close it, or hide it (the feed sync saves the episodes themselves).
     async podcastEpisodes() { return unwrap(await client.rpc('podcast_episodes_list')); },
     async podcastEpisode(slug) { return unwrap(await client.rpc('podcast_episode', { p_slug: slug })); },

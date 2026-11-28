@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, Copy, Gift } from 'lucide-react';
 import { ItemArt, money } from './ItemArt.jsx';
-import { GIVEAWAY_REQUIREMENT, MAILIN_EMAIL, eligibleStates, elapsedPercent, minAgeFor, oddsLine, referralLink, statesNote, ticketLine, timeLeft } from './giveaway.js';
+import { GIVEAWAY_REQUIREMENT, MAILIN_EMAIL, PROMO_LINE, eligibleStates, elapsedPercent, minAgeFor, oddsLine, promoHeadline, referralLink, statesNote, ticketLine, timeLeft } from './giveaway.js';
 import './giveaway.css';
 
 // Gold flakes drifting up behind the giveaway card: the same effect as the sign-in box (.login-sparks in styles.css), fewer of them since it sits on a page full of cards.
@@ -30,6 +30,15 @@ function EnterButton({ giveaway, onEnter, busy, isAdmin }) {
   if (isAdmin) return <p className="giveaway-entered" role="status">Admin view: operators cannot enter</p>;
   if (me?.entered) return <p className="giveaway-entered" role="status"><Check size={16}/> {me.ready ? "You're in" : 'Entry saved'}{me.ready ? ` · ${me.tickets} ${me.tickets === 1 ? 'ticket' : 'tickets'}` : ''}</p>;
   return <button type="button" className="giveaway-enter" disabled={busy} onClick={onEnter}>Enter the giveaway <ArrowRight size={16}/></button>;
+}
+
+// The line on the website's home page, right above the app store buttons. Tapping it opens the prize's own page, where the details, rules and Enter button are.
+export function GiveawayPromo({ giveaway, item, onOpen }) {
+  return <button type="button" className="giveaway-promo" onClick={onOpen}>
+    <span className="giveaway-promo-photo" aria-hidden="true"><ItemArt kind={item?.artwork} category={item?.category} photo={item?.media?.[0]?.url} thumbId={item?.id}/></span>
+    <span className="giveaway-promo-text"><strong>{promoHeadline(giveaway)}</strong><span>{PROMO_LINE}</span></span>
+    <ArrowRight size={18} aria-hidden="true"/>
+  </button>;
 }
 
 // The pinned card at the top of Discover.

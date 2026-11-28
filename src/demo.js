@@ -292,10 +292,8 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       return state.purchases.filter(p=>p.seller_id===state.userId).map(p=>{
         const item=state.listings.find(x=>x.id===p.listing_id) || {};
         const refund=state.refundRequests.find(r=>r.purchase_id===p.id);
-        // Practice preview only (/?founding-preview=1): show a sale the way a Founding seller sees it.
-        const previewFounder=typeof window!=='undefined' && new URLSearchParams(window.location.search).get('founding-preview')==='1';
         return {id:p.id,listing_id:item.id,title:item.title,category:item.category,price_cents:p.price_cents,created_at:p.created_at,
-          selling_fee_waived:previewFounder,waived_selling_fee_cents:previewFounder?p.platform_fee_cents||0:0,processing_fee_cents:previewFounder?Math.round(p.price_cents*0.029)+30:null,shipping_address:p.shipping_address,
+          shipping_address:p.shipping_address,
           shipping_cost_cents:p.shipping_cost_cents || 0,seller_shipping_charge_cents:p.seller_shipping_charge_cents || 0,
           tracking_number:p.tracking_number || null,tracking_url:p.tracking_url || null,tracking_status:p.tracking_status || 'UNKNOWN',label_url:p.label_url || null,shipped_at:p.shipped_at || null,
           escrow_status:p.escrow_status || 'held',funds_released_at:p.funds_released_at || null,
@@ -595,17 +593,6 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async adminCancelGiveaway() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },
     async adminListReports() { requireUser(); return []; },
     async adminSeoReport() { requireUser(); return {sync:null,newest_day:null,last_7_days:null,previous_7_days:null,low_ctr:[],striking_distance:[],no_clicks:[],top_queries:[],listing_issues:[],suggestions:[]}; },
-    // Practice preview only. /?founding-preview=1 shows a Founding seller; =invited, =not-invited and =closed show the other claim-page states. The real site gets this from the database.
-    async foundingStatus() { requireUser(); const mode=typeof window!=='undefined' ? new URLSearchParams(window.location.search).get('founding-preview') : null; const soon=new Date(Date.now()+90*86400000).toISOString(); const states={'1':{member:true,spot_number:7,open:false,invited:false,spots_left:null,expires_at:null},invited:{member:false,spot_number:null,open:true,invited:true,spots_left:63,expires_at:soon},'not-invited':{member:false,spot_number:null,open:true,invited:false,spots_left:63,expires_at:soon},closed:{member:false,spot_number:null,open:false,invited:false,spots_left:null,expires_at:null}}; return states[mode]||{member:false,spot_number:null,open:false,invited:false,spots_left:null,expires_at:null}; },
-    async claimFoundingSpot() { throw new Error('Claiming a Founding spot requires the connected app. Not available in this practice preview.'); },
-    async adminFoundingOverview() { requireUser(); return {started_at:null,expires_at:null,window_days:90,spot_limit:100,closed_reason:null,invitations_loaded:0,invitations_open:0,claimed:0,spots_left:100,removed_unclaimed:0,members:[]}; },
-    async adminFoundingInvitations() { requireUser(); return []; },
-    // Practice preview only: the request form works on screen but nothing is stored. /?founding-preview=closed shows the closed page.
-    async foundingOpenInfo() { const mode=typeof window!=='undefined' ? new URLSearchParams(window.location.search).get('founding-preview') : null; return mode==='closed' ? {open:false,spots_left:null} : {open:true,spots_left:63}; },
-    async requestFoundingInvitation() { return {received:true}; },
-    async adminFoundingRequests() { requireUser(); return []; },
-    async adminDecideFoundingRequest() { throw new Error('Reviewing requests requires the connected app. Not available in this practice preview.'); },
-    async adminStartFounding() { throw new Error('Starting the campaign requires the connected app. Not available in this practice preview.'); },
     // Practice preview only: two made-up episodes so the podcast pages can be seen. The real ones come from the show's feed.
     async podcastEpisodes() { return DEMO_PODCAST_EPISODES.map(({ body, sources, related, audio_url, spotify_url, ...list }) => list); },
     async podcastEpisode(slug) { const e = DEMO_PODCAST_EPISODES.find(x => x.slug === slug); return e ? { ...e, related: DEMO_PODCAST_EPISODES.filter(x => x !== e).map(({ slug: s, title, published_at, kind }) => ({ slug: s, title, published_at, kind })) } : null; },
@@ -740,11 +727,9 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       return item ? { id: item.id, title: item.title, category: item.category, media: item.media?.[0] ? [{ path: item.media[0].path, url: item.media[0].url }] : [] } : null;
     },
     async listings(after) {
-      // Practice preview only (/?founding-preview=1): every third seller shows the Founding chip.
-      const previewChips=typeof window!=='undefined' && new URLSearchParams(window.location.search).get('founding-preview')==='1';
       const scored = state.listings.filter(item => item.status === 'active' || (item.status === 'needs_review' && item.seller_id === state.userId)).map(item => { const current=state.audits.filter(a => a.listing_id === item.id && (a.listing_version||1) === (item.version||1)); const {avg,count}=sellerRatingStats(item.seller_id); const signed=item.media?.some(asset=>asset.kind==='signature'); return { ...item, ...(signed ? credibilityScore(item,current) : {}), audit_count: current.length, seller_member_since:new Date().toISOString(), seller_sales_count:state.purchases.filter(p=>p.seller_id===item.seller_id).length, seller_rating_avg:avg, seller_rating_count:count }; })
         .sort((a,b) => a.created_at === b.created_at ? (a.id < b.id ? 1 : -1) : (a.created_at < b.created_at ? 1 : -1));
-      const shown = previewChips ? scored.map((item, i) => i % 3 === 0 ? { ...item, seller_founding: true } : item) : scored;
+      const shown = scored;
       if (!after) return shown;
       const idx = shown.findIndex(item => item.created_at === after.created_at && item.id === after.id);
       return idx === -1 ? [] : shown.slice(idx + 1);

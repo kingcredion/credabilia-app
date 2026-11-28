@@ -49,22 +49,6 @@ test('a retired old-app address is a real 410 for people and crawlers alike, wit
   assert.ok(RETIRED_PATHS.has('adminapprovals'));
 });
 
-test('the Founding 100 invitation page is no longer a 404 for link previews, and it stays noindex, nofollow, outside the sitemap and disallowed in robots.txt', async () => {
-  const f = withFetch({get_storefront: () => ({body: null}), sitemap_entries: () => ({body: {listings: [], storefronts: []}})});
-  try {
-    const response = await middleware(request('/founding', 'facebookexternalhit/1.1'));
-    assert.equal(response.status, 200);
-    const html = await response.text();
-    assert.match(html, /<title>Founding 100 \| Credabilia<\/title>/);
-    assert.match(html, /name="robots" content="noindex, nofollow"/);
-    assert.equal(f.requested.some(url => /get_storefront/.test(url)), false, 'not looked up as a store name');
-    const xml = await (await middleware(request('/sitemap.xml', BROWSER))).text();
-    assert.doesNotMatch(xml, /founding/);
-  } finally { f.restore(); }
-  assert.match(await read('public/robots.txt'), /^Disallow: \/founding$/m);
-  assert.match(squash(await read('src/Legal.jsx')), /meta\.name = 'robots'; meta\.content = 'noindex, nofollow'/);
-});
-
 test('people and crawlers are told the same thing about one address: the app updates the canonical and description a browser carries', async () => {
   assert.equal(canonicalFor('/item/abc/'), 'https://credabilia.com/item/abc');
   assert.equal(canonicalFor('/'), 'https://credabilia.com/');
@@ -123,7 +107,7 @@ test('podcast pages: the page links every episode, the sitemap lists only episod
 test('"Back to Credabilia" never points at another information page, so Podcast and Certificates cannot send a visitor round in circles', async () => {
   const {isInfoPage} = await import('../src/Legal.jsx').catch(() => ({}));
   const legal = squash(await read('src/Legal.jsx'));
-  assert.match(legal, /const LEGAL_PATHS = \['\/terms', '\/privacy', '\/help', '\/certificate', '\/podcast', '\/giveaway-rules', '\/founding'\];/);
+  assert.match(legal, /const LEGAL_PATHS = \['\/terms', '\/privacy', '\/help', '\/certificate', '\/podcast', '\/giveaway-rules'\];/);
   assert.match(legal, /path\.startsWith\('\/podcast\/'\)/, 'episodes count as information pages');
   assert.match(legal, /!isInfoPage\(referrer\.pathname\)/, 'a visit from one information page never replaces the remembered return page');
   assert.match(legal, /saved && !isInfoPage\(saved\.split\('\?'\)\[0\]\) \? saved : '\/'/, 'an old saved value that is itself an information page is ignored');

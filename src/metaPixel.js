@@ -1,6 +1,6 @@
 import { EUROPE_LIKE_ZONES } from './clarity.js';
 
-// Meta (Instagram and Facebook) pixel, so an ad on Instagram can count the people who then ask for a Founding invitation or sign up, and learn who else
+// Meta (Instagram and Facebook) pixel, so an ad on Instagram can count the people who then sign up, and learn who else
 // is likely to. Loaded only on the real sites (never localhost, previews or the phone apps); not for visitors whose time zone is in Europe, because the
 // site has no consent banner there; and not for anyone whose browser sends the Global Privacy Control opt-out signal. It sends Meta the page views and two
 // standard events (Lead, CompleteRegistration) and nothing else: no name, email, price or listing detail is ever passed.
@@ -19,7 +19,7 @@ export function shouldStartMetaPixel({ pixelId, hostname, timeZone, globalPrivac
 }
 
 // Our event names, and the standard Meta event each one counts as. Anything not listed here is never sent to Meta.
-export const META_EVENTS = { founding_request: 'Lead', sign_up: 'CompleteRegistration' };
+export const META_EVENTS = { sign_up: 'CompleteRegistration' };
 
 export function startMetaPixel(pixelId = META_PIXEL_ID, zoneOverride) {
   try {

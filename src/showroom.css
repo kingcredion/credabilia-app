@@ -130,3 +130,21 @@ dialog { border-radius: 22px; }
 @media (prefers-reduced-motion: reduce) {
   .item-card:hover { transform: none; }
 }
+
+/* Item page: save sits under the buy button, report and block under the description. */
+.item-save { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.item-safety { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 0 0 14px; }
+.item-safety .text-button { min-height: 44px; color: var(--text-muted); font-size: 12px; }
+
+/* Phone comfort: a shorter item photo so the price and buy button show, tap areas of about 44px, and no text under 11px. */
+@media (max-width: 600px) {
+  .app .detail-grid .gallery-main { max-height: 300px; }
+  .app .detail-grid .item-art.large { height: 280px; }
+  .app .account-actions :is(.icon-button, .king-credion-button) { position: relative; }
+  /* The icons look the same size; the invisible area around each one makes it 44px tall to tap. */
+  .app .account-actions :is(.icon-button, .king-credion-button)::after { content: ""; position: absolute; inset: -7px -4px; }
+  .app .categories :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; font-size: 12px; }
+  .app .community-note p, .app .store-link span { font-size: 11px; }
+  .app .back-button { min-height: 44px; }
+  .app .eyebrow, .app .section-heading .eyebrow, .app .hero .eyebrow, .app footer, .app .card-meta, .app .field-note { font-size: 11px; }
+}

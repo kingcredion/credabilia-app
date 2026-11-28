@@ -189,7 +189,7 @@
   background-repeat: no-repeat;
 }
 .evidence-box code, input[name="certificate_number"] { font-variant-numeric: tabular-nums; }
-.king-badge, .founding-store-chip { box-shadow: inset 0 1px 0 #fff2b6a6; }
+.king-badge { box-shadow: inset 0 1px 0 #fff2b6a6; }
 .scan-status { position: relative; padding-bottom: 5px; }
 .scan-status::after { content: ""; display: block; height: 2px; background: var(--ai-accent); }
 .draft-ready::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--ai-accent); }

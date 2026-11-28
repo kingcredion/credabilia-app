@@ -87,7 +87,12 @@ export function ticketLine(me) {
   if (me.referrals) parts.push(`${me.referrals} for ${me.referrals === 1 ? 'a referral' : 'referrals'}`);
   return `You have ${me.tickets} ${me.tickets === 1 ? 'ticket' : 'tickets'}${parts.length ? ': ' + parts.join(', ') : ''}.`;
 }
-export const GIVEAWAY_REQUIREMENT = 'Free to enter. Requires a verified Credabilia seller account, set up through Stripe. No purchase necessary.';
+// The home page line above the app store buttons. A prize can have a shorter name than its listing title; any other prize uses its title, so the line never names the wrong item.
+// It never asks for a download: entering is the same in the apps, on the web and by email.
+const PRIZE_SHORT_NAMES = { '2222104b-382d-4cd4-910a-c9cd6a302b63': 'Mike Tyson boxing glove' };
+export const promoHeadline = giveaway => `Win this ${PRIZE_SHORT_NAMES[giveaway?.listing_id] || giveaway?.title || 'prize'}. Free to enter.`;
+export const PROMO_LINE = 'Now on iPhone and Android. Enter in the app or on the web.';
+export const GIVEAWAY_REQUIREMENT ='Free to enter. Requires a verified Credabilia seller account, set up through Stripe. No purchase necessary.';
 
 // Where the giveaway is open: the 50 states and DC, minus these. The same default is in the database (giveaways.excluded_states) and a test keeps the two in step.
 // NY, FL and RI are the states with promotion-registration rules; the giveaway also refuses any prize worth $5,000 or more, so they are belt and braces.

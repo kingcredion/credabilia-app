@@ -1,12 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, Copy, Share2, ShieldCheck } from 'lucide-react';
+import { Camera, Copy, Share2, ShieldCheck, X } from 'lucide-react';
 import { Sparks } from './Giveaway.jsx';
 import { SaveButton } from './SaveButton.jsx';
 import { PAYOUT_INTRO_POINTS, PAYOUT_INTRO_NOTE, cleanStoreName, isValidStoreName, shareLinkFor } from './firstListing.js';
 import './firstListing.css';
 
-// Shown at the top of Discover to a signed-in member who has never listed. One clear step; payouts come later.
-export function FirstListingCard({ onStart, onDismiss, payoutsReady }) {
+// Shown to a signed-in member who has never listed. One clear step; payouts come later. The full card is on the Sell tab only; elsewhere it is one slim line, so it never
+// pushes the page the member actually opened below the fold.
+export function FirstListingCard({ onStart, onDismiss, payoutsReady, compact = false }) {
+  if (compact) return <section className="first-listing-slim" aria-label="Your first listing">
+    <p>Your first sale starts with a photo.</p>
+    <button type="button" className="primary" onClick={onStart}><Camera size={16}/> List an item</button>
+    <button type="button" className="first-listing-close" aria-label="Not now" onClick={onDismiss}><X size={18}/></button>
+  </section>;
   return <section className="first-listing-card" aria-labelledby="first-listing-title">
     <img src="/brand/king-credion-sell-v4-560.webp" srcSet="/brand/king-credion-sell-v4-560.webp 560w, /brand/king-credion-sell-v4-960.webp 960w" sizes="(max-width: 640px) 130px, 176px" width="176" height="178" alt="King Credion photographing a signed jersey on a gold display stand" decoding="async"/>
     <div className="first-listing-copy">

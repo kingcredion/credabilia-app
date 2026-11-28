@@ -49,6 +49,18 @@
 @media (max-width: 600px) { .giveaway-card { max-width: none; } .giveaway-ribbon { width: 80%; } .store-carousel .item-card { flex-basis: 180px; } }
 @media (prefers-reduced-motion: reduce) { .giveaway-card, .giveaway-panel { box-shadow: 0 0 0 1px #f3b8232e, 0 10px 30px #0d3b2c40; } }
 
+/* The home page line above the app store buttons: the prize photo, the message and an arrow, in the same emerald and gold as the card. */
+.giveaway-promo { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 520px; margin: 0 0 12px; padding: 10px 14px 10px 10px; text-align: left; cursor: pointer; color: #f6f1de; background: radial-gradient(circle at 20% 20%, #1f7455 0%, #0d3b2c 60%, #06231a 100%); border: 1px solid #c9a227; border-radius: 14px; box-shadow: 0 6px 18px #0d3b2c33; }
+.giveaway-promo:hover { box-shadow: 0 0 0 3px #f3b82340, 0 6px 18px #0d3b2c33; }
+.giveaway-promo:focus-visible { outline: 2px solid #f3d77a; outline-offset: 2px; }
+.giveaway-promo > svg { flex-shrink: 0; color: #f3d77a; }
+.giveaway-promo-photo { flex-shrink: 0; width: 64px; height: 64px; overflow: hidden; border-radius: 10px; background: #f1ecd9; }
+.giveaway-promo-photo > * { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0; padding: 0; object-fit: cover; }
+.giveaway-promo-photo img { width: 100%; height: 100%; object-fit: cover; }
+.giveaway-promo-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.giveaway-promo-text strong { color: #f3d77a; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: normal; line-height: 1.25; }
+.giveaway-promo-text span { color: #d9e6dc; font-size: 12.5px; line-height: 1.4; }
+
 .giveaway-toggle {
   display: flex;
   align-items: center;

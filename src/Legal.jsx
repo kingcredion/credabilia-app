@@ -2,21 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Brand } from './Brand.jsx';
 import { MAILIN_EMAIL, statesNote } from './giveaway.js';
-import { FOUNDING_FEE_NOTE, FOUNDING_TERMS, SAME_EMAIL_NOTE, claimView, isAppleRelayEmail } from './founding.js';
-import { FoundingBadgeImage } from './FoundingBadge.jsx';
-import { FoundingRequestForm } from './FoundingRequest.jsx';
 import { PODCAST, PODCAST_LISTEN_LINKS, episodePath, VOICE_NOTES, KIND_LABELS, formatDuration, formatEpisodeDate, paragraphsOf } from './podcast.js';
 import './podcast.css';
+import './founding.css';
 import { isNativeApp } from './nativeAuth.js';
 import { setPageHead, markNoIndex } from './pageHead.js';
 import { shorten } from './seoText.js';
 
-const LAST_UPDATED = 'October 26, 2026';
-const TERMS_UPDATED = 'October 22, 2026';
+const LAST_UPDATED = 'November 27, 2026';
+const TERMS_UPDATED = 'November 27, 2026';
 
 // The information pages that carry the "Back to Credabilia" bar. None of them is somewhere to go "back" to: remembering one as the return target made two of them point at each
 // other (Podcast <-> Certificates) so the button never reached the app.
-const LEGAL_PATHS = ['/terms', '/privacy', '/help', '/certificate', '/podcast', '/giveaway-rules', '/founding'];
+const LEGAL_PATHS = ['/terms', '/privacy', '/help', '/certificate', '/podcast', '/giveaway-rules'];
 export const isInfoPage = pathname => { const path = String(pathname || '').replace(/\/+$/, ''); return LEGAL_PATHS.includes(path) || path.startsWith('/podcast/'); };
 const RETURN_KEY = 'credabilia-legal-return';
 
@@ -99,7 +97,6 @@ export function TermsPage() {
 
     <h2>7. Fees</h2>
     <p>Credabilia charges sellers a platform fee on completed sales and, where applicable, a 10% service charge on shipping and insurance costs (King's Collection items are charged at the carrier's rate with no service charge). The exact fee is shown before you publish a listing or complete a purchase. Fees may change; the fee in effect at the time of a transaction is the one that applies to it.</p>
-    <p><strong>Founding 100 program.</strong> {FOUNDING_TERMS.join(' ')}</p>
     <p><strong>Sales tax.</strong> Where the law requires it, Credabilia collects sales tax on purchases and pays it to the state. Tax is worked out from the address the order is delivered to (or the meetup location for a local pickup), is shown as its own line at checkout before you pay, and is added to the price. It is not part of the item price, the platform fee, or the seller's payout. If an order is refunded, the matching tax is refunded with it.</p>
 
     <h2>8. Payments, holds and payouts</h2>
@@ -169,8 +166,6 @@ export function PrivacyPage() {
     <p>Messages you send to another user about an order, and messages you send to our AI support assistant, King Credion, including by phone if you call our support line. If you use "Report a problem", we also record the page you were on and your browser type to help us find the problem.</p>
     <h3>Mobile number and notification choices</h3>
     <p>If you opt in to text-message alerts, we collect your mobile number, the time you opted in, and your notification preferences. Adding a mobile number is optional, and alerts stay off unless you turn them on.</p>
-    <h3>Founding seller requests</h3>
-    <p>If you ask for a Founding 100 invitation, we collect the name, shop or business name, email address and any store link or other answers you enter. We use them only to review your request, and we keep them only until the Founding 100 closes, when we delete them.</p>
     <h3>Community activity</h3>
     <p>Assessments you submit on other members' listings, and your trivia responses and participation/learning XP.</p>
     <h3>Information we don't collect</h3>
@@ -212,7 +207,7 @@ export function PrivacyPage() {
     <p>We advertise on Google, and we use Google's advertising tag on credabilia.com to measure which ads lead to actions on our site, such as publishing a listing. This tag may set cookies or similar identifiers in your browser and sends Google information such as the pages you visit, your device and browser details, and whether you completed one of those actions. We do not send Google your name, email address, or the content of your listings for this purpose. Google handles that information under its own privacy policy. You can manage Google's ad personalization at adssettings.google.com, or block cookies in your browser settings. If you are in the European Economic Area, the United Kingdom, or Switzerland, we do not enable Google's advertising storage or personalization for you.</p>
     <p>We also use Vercel Web Analytics to count visits and see which pages are used, and Vercel Speed Insights to measure how quickly our pages load. Neither uses cookies or follows you across other websites, and neither collects your name or email address.</p>
     <p>We also use Microsoft Clarity, a free tool that records how visitors use credabilia.com: the pages you view, where you click, tap and scroll, and a replay of your visit. We use it to find and fix confusing parts of the site. Clarity sets cookies in your browser (named _clck and _clsk) and Microsoft handles the data under its own privacy statement. What you type into form fields is masked, and we also hide your messages, support chats, shipping address fields and our own admin tools from these recordings. We do not use Clarity for visitors in the European Economic Area, the United Kingdom, or Switzerland. You can block Clarity's cookies in your browser settings or with a content blocker.</p>
-    <p>We also advertise on Instagram and Facebook, and we use the Meta pixel on credabilia.com to measure which of those ads lead to actions on our site, such as asking for a Founding 100 invitation or creating an account. The pixel may set cookies or similar identifiers in your browser and sends Meta information such as the pages you visit, your device and browser details, and whether you completed one of those actions. We do not send Meta your name, email address, or the content of your listings or requests for this purpose. Meta handles that information under its own privacy policy, and you can manage ad preferences in your Instagram or Facebook settings. We do not use the Meta pixel for visitors in the European Economic Area, the United Kingdom, or Switzerland, or for browsers that send a Global Privacy Control opt-out signal. Our podcast page (credabilia.com/podcast) offers an optional Spotify player. It loads only if you choose to show it, and Spotify may then set cookies or similar identifiers and receive your device and browser details under its own privacy policy. Each episode page on that site (credabilia.com/podcast/…) also has an audio player. The audio file is hosted by our podcast host, Spotify for Creators (anchor.fm), and is only requested when you press play, at which point it receives your device and browser details under its own privacy policy. We do not use other advertising or analytics trackers beyond those described in this section. If this changes, we'll update this policy.</p>
+    <p>We also advertise on Instagram and Facebook, and we use the Meta pixel on credabilia.com to measure which of those ads lead to actions on our site, such as creating an account. The pixel may set cookies or similar identifiers in your browser and sends Meta information such as the pages you visit, your device and browser details, and whether you completed one of those actions. We do not send Meta your name, email address, or the content of your listings or requests for this purpose. Meta handles that information under its own privacy policy, and you can manage ad preferences in your Instagram or Facebook settings. We do not use the Meta pixel for visitors in the European Economic Area, the United Kingdom, or Switzerland, or for browsers that send a Global Privacy Control opt-out signal. Our podcast page (credabilia.com/podcast) offers an optional Spotify player. It loads only if you choose to show it, and Spotify may then set cookies or similar identifiers and receive your device and browser details under its own privacy policy. Each episode page on that site (credabilia.com/podcast/…) also has an audio player. The audio file is hosted by our podcast host, Spotify for Creators (anchor.fm), and is only requested when you press play, at which point it receives your device and browser details under its own privacy policy. We do not use other advertising or analytics trackers beyond those described in this section. If this changes, we'll update this policy.</p>
 
     <h2>6. Data retention</h2>
     <p>We retain your information for as long as your account is active and as needed to provide the Service, resolve disputes, and comply with our legal obligations. If you close your account, we delete your profile and listing data within 90 days, except that we retain transaction records (purchases, sales, and payout history) for 7 years as required for tax and accounting purposes.</p>
@@ -241,9 +236,10 @@ export function PrivacyPage() {
 // a prize worth under the $5,000 registration level, and the excluded states from src/giveaway.js. Apple (guideline 5.3.2) wants these rules in the app, so this page is the one the giveaway links to.
 // Written without a lawyer: re-read it before each giveaway and keep it consistent with the card.
 export function GiveawayRulesPage() {
-  return <LegalShell title="Giveaway Official Rules" updated="October 14, 2026" current="giveaway">
+  return <LegalShell title="Giveaway Official Rules" updated="November 27, 2026" current="giveaway">
     <section>
       <p><strong>NO PURCHASE NECESSARY. A purchase or payment of any kind will not increase your chances of winning.</strong> Void where prohibited. There are two free ways to enter (section 4).</p>
+      <p><strong>Change on November 27, 2026:</strong> the prize is now a boxing glove (section 6). It replaces a Michael Vick football jersey, which is no longer available. The end date moved from April 14, 2027 to May 27, 2027. Entries made before this change still count, with their tickets.</p>
     </section>
 
     <h2>1. Sponsor</h2>
@@ -253,7 +249,7 @@ export function GiveawayRulesPage() {
     <p>You must be at least 18 years old, or the age of majority where you live if that is higher (19 in Alabama and Nebraska, 21 in Mississippi). {statesNote()} Credabilia owners, employees, operators and their households cannot enter, and accounts that are banned or deleted are not eligible. The giveaway is open only to people who live in an eligible state on the day they enter, and the prize can only be delivered to an address in an eligible state.</p>
 
     <h2>3. Entry period</h2>
-    <p>The giveaway starts when it appears on Credabilia and ends on the end date shown on the giveaway card. That end date is fixed when the giveaway starts. It will not be moved earlier or later, and the giveaway does not end early. Entries must be confirmed before the end date.</p>
+    <p>The giveaway started on October 14, 2026 and ends on May 27, 2027, the end date shown on the giveaway card. Apart from the change noted at the top of these rules, the end date is fixed: it will not be moved earlier or later, and the giveaway does not end early. Entries must be confirmed before the end date.</p>
 
     <h2>4. How to enter (free)</h2>
     <ul>
@@ -272,7 +268,7 @@ export function GiveawayRulesPage() {
     <p>Listing an item is free. Buying or selling anything does not earn tickets and will not increase your chances. Tickets are counted from your activity and checked again when the winner is drawn.</p>
 
     <h2>6. Prize</h2>
-    <p>One (1) prize: the item named on the giveaway card, with the certificate shown there. Its approximate retail value is shown on the item page and is under $5,000. There is no cash alternative. Number of prizes: one. Nothing has to be paid to receive or use the prize: the Sponsor pays standard shipping within the United States, and there are no other charges. There is no sales presentation, and the Sponsor does not claim that anyone is a winner unless they have won.</p>
+    <p>One (1) prize: the item named on the giveaway card, "Mike Tyson Red Everlast Boxing Glove with Handwritten Signature". It is a red Everlast boxing glove with a handwritten signature. Its listing shows a Fiterman Sports seal. No certificate number is on file, and the Sponsor has not verified the seal or the signature and does not guarantee that the signature is authentic. Its approximate retail value is $189, as shown on the item page, and is under $5,000. There is no cash alternative. Number of prizes: one. Nothing has to be paid to receive or use the prize: the Sponsor pays standard shipping within the United States, and there are no other charges. There is no sales presentation, and the Sponsor does not claim that anyone is a winner unless they have won.</p>
 
     <h2>7. Drawing and prize dates</h2>
     <p>On or within one day after the end date, the winner is chosen at random by computer from all valid tickets. At the same time an alternate winner is chosen. The prize will be awarded unless nobody has a valid entry. The odds of winning cannot be known in advance because they depend on how many tickets are entered. The giveaway card shows the total tickets entered and your own tickets, and your odds are your tickets divided by all tickets, for one prize.</p>
@@ -281,7 +277,7 @@ export function GiveawayRulesPage() {
     <p>The winner is told by email (and in the app for members) and has 14 days to confirm a delivery address in an eligible state. Members must also have finished Stripe setup. If the winner does not respond in time or is not eligible, the prize goes to the alternate, who also has 14 days. The Sponsor ships the prize within 30 days after the winner confirms an address. The prize cannot be transferred. The winner is responsible for any taxes, and the Sponsor may ask for a tax form (W-9) if the law requires reporting.</p>
 
     <h2>9. Other terms</h2>
-    <p>The winner agrees that the Sponsor may announce their first name and state. Information collected for the giveaway is used only to run it and under the <a href="/privacy">Privacy Policy</a>. The Sponsor may cancel or change the giveaway if fraud or a technical failure affects its fairness; the end date and these rules will not otherwise change after it starts. The Sponsor is not responsible for entries that are late, lost or not received. These rules are governed by the laws of the State of Nevada.</p>
+    <p>The winner agrees that the Sponsor may announce their first name and state. Information collected for the giveaway is used only to run it and under the <a href="/privacy">Privacy Policy</a>. The Sponsor may cancel or change the giveaway if fraud or a technical failure affects its fairness. Apart from the change noted at the top of these rules, the end date and these rules will not otherwise change. The Sponsor is not responsible for entries that are late, lost or not received. These rules are governed by the laws of the State of Nevada.</p>
 
     <h2>10. Winner list</h2>
     <p>The winner's first name and state, and the date of the drawing, are available for 90 days after the end date. Write to {MAILIN_EMAIL} to ask for them.</p>
@@ -359,88 +355,5 @@ export function PodcastEpisodePage({ service, slug }) {
       {episode.related?.length > 0 && <><h2>More episodes</h2><ul>{episode.related.map(r => <li key={r.slug}><a href={episodePath(r.slug)}>{r.title}</a></li>)}</ul></>}
       <p className="field-note"><a href="/podcast">All episodes</a> · New to the Kingdom? <a href="/">Explore Credabilia</a>, or <a href="/sell">sell your own memorabilia</a>.</p>
     </article>
-  </LegalShell>;
-}
-
-// The invitation claim page (/founding). Signing in with the invited email address is the proof of ownership: the sign-in code is sent to that address, and the
-// server only grants a spot to a verified account whose email matches an invitation. Not indexed. Nothing here decides anything about money.
-export function FoundingPage({ service, EmailLogin }) {
-  const [session, setSession] = useState(undefined), [status, setStatus] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const [info, setInfo] = useState(null);   // is the program taking people right now, and how many spots remain; anyone may ask
-  useEffect(() => {
-    let alive = true;
-    service.foundingOpenInfo().then(value => { if (alive) setInfo(value); }).catch(() => { if (alive) setInfo({ open: true, spots_left: null }); });
-    return () => { alive = false; };
-  }, [service]);
-  useEffect(() => {
-    const meta = document.createElement('meta'); meta.name = 'robots'; meta.content = 'noindex, nofollow'; document.head.appendChild(meta);
-    const before = document.title; document.title = 'Founding 100 | Credabilia';
-    return () => { meta.remove(); document.title = before; };
-  }, []);
-  useEffect(() => {
-    let alive = true;
-    service.getSession().then(value => { if (alive) setSession(value); }).catch(() => { if (alive) setSession(null); });
-    const off = service.onAuthChange(value => { if (alive) { setSession(value); setStatus(null); setError(''); } });
-    return () => { alive = false; if (typeof off === 'function') off(); };
-  }, [service]);
-  useEffect(() => {
-    if (!session) { setStatus(null); return undefined; }
-    let alive = true;
-    service.foundingStatus().then(value => { if (alive) setStatus(value); }).catch(err => { if (alive) setError(err.message); });
-    return () => { alive = false; };
-  }, [session?.user?.id]);
-  async function claim() {
-    setBusy(true); setError('');
-    try { await service.claimFoundingSpot(); setStatus(await service.foundingStatus()); }
-    catch (err) { setError(err.message); }
-    finally { setBusy(false); }
-  }
-  async function signOut() { setBusy(true); try { await service.signOut(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
-  const when = status?.expires_at ? new Date(status.expires_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
-  const view = session === undefined ? 'loading' : !session ? (info === null ? 'loading' : info.open ? 'signed-out' : 'closed') : claimView(status);
-  // Claiming happens on the website. Inside the phone apps a non-member is sent to the browser; a member just sees their status.
-  const webOnly = isNativeApp() && (view === 'signed-out' || view === 'invited' || view === 'not-invited' || view === 'closed');
-  return <LegalShell title="Founding 100" updated={false} current="">
-    <div className="founding-claim">
-      <FoundingBadgeImage/>
-      {view === 'loading' && <p role="status">Loading…</p>}
-      {webOnly && <div className="founding-box"><h3>Claim your spot in your web browser</h3><p>Please open <strong>credabilia.com/founding</strong> in your phone's web browser to claim your Founding spot. Afterwards, sign in here with the same email address and the same method you used there.</p></div>}
-      {!webOnly && view === 'signed-out' && <>
-        <p>Founding 100 is a group of 100 sellers who pay no Credabilia selling fees for as long as their account stays open and in good standing. Payment-processing fees still apply.{info?.spots_left != null && <> <span className="founding-spots">{info.spots_left} of 100 spots left.</span></>}</p>
-        <p className="founding-jump">Already invited? <a href="#founding-claim">Claim your spot</a>.</p>
-        <FoundingRequestForm service={service}/>
-        <div className="founding-box" id="founding-claim"><h3>Already invited? Claim your spot</h3>
-          <p className="field-note">Enter the email address we invited. We'll send a sign-in code to that address, which proves it's yours.</p>
-          <p className="field-note"><strong>{SAME_EMAIL_NOTE}</strong></p>
-          <EmailLogin/>
-        </div>
-      </>}
-      {!webOnly && view === 'invited' && <div className="founding-box ok"><h3>You're invited</h3>
-        <p>This invitation is for {session?.user?.email ? <strong>{session.user.email}</strong> : 'your account'}. <span className="founding-spots">{status.spots_left} of 100 spots left</span>, open until {when}.</p>
-        {error && <p role="alert" className="error">{error}</p>}
-        <button type="button" className="primary" disabled={busy} onClick={claim}>{busy ? 'Claiming…' : 'Claim my Founding spot'}</button></div>}
-      {view === 'member' && <div className="founding-box ok"><h3>You're a Founding seller</h3>
-        <p>Spot {status.spot_number} of 100. {FOUNDING_FEE_NOTE}</p>
-        <p><a className="primary" href="/?list=1">List your first item</a></p></div>}
-      {!webOnly && view === 'not-invited' && <div className="founding-box"><h3>No invitation for this email</h3>
-        <p>You're signed in{session?.user?.email && <> as <strong>{session.user.email}</strong></>}, and we don't have a Founding invitation for {session?.user?.email ? 'that address' : 'this account'}.</p>
-        {isAppleRelayEmail(session?.user?.email) && <p>That is an Apple "Hide My Email" address, which can't be matched to an invitation.</p>}
-        <p>If we contacted you, sign out and sign in again with the exact email address we used. Otherwise, you can ask for an invitation below.</p>
-        <button type="button" className="text-button" disabled={busy} onClick={signOut}>Sign out</button></div>}
-      {!webOnly && view === 'not-invited' && <FoundingRequestForm service={service} defaultEmail={isAppleRelayEmail(session?.user?.email) ? '' : (session?.user?.email || '')}/>}
-      {!webOnly && view === 'closed' && <div className="founding-box"><h3>The Founding 100 invitation has closed</h3>
-        <p>All 100 spots have been claimed or the invitation window has ended. You can still sell on Credabilia under our standard fees.</p></div>}
-      {error && view !== 'invited' && <p role="alert" className="error">{error}</p>}
-      {view !== 'closed' && <>
-        <h2>How it works</h2>
-        <ul className="founding-facts">
-          <li>Founding sellers pay no Credabilia selling fee on their sales, for as long as their account stays open and in good standing.</li>
-          <li>Payment-processing fees still apply. They are shown as their own line on each sale and are separate from Credabilia's selling fee.</li>
-          <li>The benefit belongs to the account, so changing the email later does not affect it.</li>
-          <li>Each invitation is tied to one email address. It closes on the date shown once you sign in, or sooner if all 100 spots are taken.</li>
-        </ul>
-      </>}
-      <p className="field-note">Full terms: <a href="/terms">Terms of Service, section 7</a>.</p>
-    </div>
   </LegalShell>;
 }
