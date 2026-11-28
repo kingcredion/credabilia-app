@@ -39,7 +39,7 @@ test('a real storefront and a real item still get their normal 200 page with the
     get_listing_preview: () => ({body: {title: 'Signed Ball', price_cents: 5000, category: 'Sports', description: 'A ball.'}}),
   });
   try {
-    const store = await middleware(request('/kingcredion', GOOGLEBOT));
+    const store = await middleware(request('/king', GOOGLEBOT));
     assert.equal(store.status, 200); assert.match(await store.text(), /King Credion \| Credabilia Storefront/);
     const item = await middleware(request('/item/11111111-1111-4111-8111-111111111111', GOOGLEBOT));
     assert.equal(item.status, 200); assert.match(await item.text(), /Signed Ball \| Credabilia/);
@@ -49,7 +49,7 @@ test('a real storefront and a real item still get their normal 200 page with the
 test('if the database lookup itself fails, a crawler is never told the page is missing', async () => {
   const restore = withFetch({get_storefront: () => ({ok: false}), get_listing_preview: () => ({ok: false})});
   try {
-    for (const path of ['/kingcredion', '/item/11111111-1111-4111-8111-111111111111']) {
+    for (const path of ['/king', '/item/11111111-1111-4111-8111-111111111111']) {
       const response = await middleware(request(path, GOOGLEBOT));
       assert.notEqual(response?.status, 404, path + ' must fall through to the normal page');
     }

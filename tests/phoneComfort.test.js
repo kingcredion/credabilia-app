@@ -8,10 +8,10 @@ const squash = text => text.replace(/\r\n/g, '\n');
 test('on an item page the photo and buy button come first: save sits under the buy button, and report and block under the description', async () => {
   const app = squash(await read('src/App.jsx'));
   const view = app.split('</> : selected ? <>')[1].split('</> : ownedItem ? <>')[0];
-  const grid = view.indexOf('<div className="detail-grid">');
+  const grid = view.indexOf('<div className="detail-grid item-layout">');
   assert.ok(grid > 0);
   assert.doesNotMatch(view.slice(0, grid), /ReportButton|BlockSellerButton|toggleFavorite/, 'nothing about saving, reporting or blocking sits above the photo');
-  assert.match(view, /onBid=\{refresh\}\/>\}\{session && !own && <button type="button" className="text-button item-save"/);
+  assert.match(view, /onBid=\{refresh\}\/>\}\{[^\n]{0,140}<BuyAssurance item=\{selected\}\/>\}\{session && !own && <button type="button" className="text-button item-save"/);
   assert.match(view, /<p>\{selected\.description\}<\/p>\{session && !own && <div className="item-safety"><ReportButton targetType="listing"[\s\S]{0,120}<BlockSellerButton/, 'report and block stay easy to find, right under the description');
 });
 

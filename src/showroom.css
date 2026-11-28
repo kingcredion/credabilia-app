@@ -136,6 +136,35 @@ dialog { border-radius: 22px; }
 .item-safety { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 0 0 14px; }
 .item-safety .text-button { min-height: 44px; color: var(--text-muted); font-size: 12px; }
 
+/* The buyer's reassurance under the buy button. */
+.buy-assurance { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; padding: 11px 13px; border: 1px solid var(--border); border-left: 3px solid var(--showroom-gold); border-radius: 12px; background: var(--surface); }
+.buy-assurance > svg { flex-shrink: 0; margin-top: 2px; color: var(--brand-teal); }
+.buy-assurance strong { display: block; font-size: 13.5px; line-height: 1.4; }
+.item-info .buy-assurance p { margin: 3px 0 0; font-size: 13px; line-height: 1.45; }
+.buy-assurance a { color: var(--brand-teal); font-weight: 700; text-underline-offset: 3px; }
+.item-more > p:not(.detail-price) { font-size: 13px; }
+/* One photo needs no row of thumbnails under it. */
+.item-layout .detail-photo .photo-thumbnails:has(> button:only-child) { display: none; }
+.item-layout .detail-photo .photo-gallery { margin-bottom: 12px; }
+/* Phones show one column: photo, then the name, price and buy button, then the evidence (certificate photos, signature close-up, King Credion's opinion), then the rest. */
+@media (max-width: 600px) {
+  .detail-grid.item-layout { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0; }
+  .item-layout > .detail-media, .item-layout > .item-info { display: contents; }
+  .item-layout .detail-photo { order: 0; flex: 0 0 100%; min-width: 0; }
+  .item-layout .item-info > * { order: 1; flex: 0 0 100%; min-width: 0; }
+  .item-layout .item-info > :is(.pill, .king-badge) { flex: 0 0 auto; margin: 0 8px 0 0; align-self: center; }
+  .item-layout .detail-proof { order: 2; flex: 0 0 100%; min-width: 0; margin-top: 14px; }
+  .item-layout .item-info > .item-more { order: 3; }
+  /* Tighter spacing, so the price and buy button are on the first screen above the bottom menu. */
+  .app .detail-grid.item-layout .detail-photo .gallery-main { max-height: 250px; }
+  .app .detail-grid.item-layout .detail-photo .item-art.large { height: 240px; }
+  .item-layout .detail-photo .photo-gallery { margin-bottom: 8px; }
+  .item-layout .item-info h1 { font-size: 23px; margin: 8px 0 4px; }
+  .item-layout .item-info > .signer-badge, .item-layout .item-info > .seller-name { margin: 2px 0; }
+  .item-layout .item-info > .detail-price { margin: 6px 0; }
+  .item-layout .item-info > .item-actions { margin: 4px 0 0; }
+}
+
 /* Phone comfort: a shorter item photo so the price and buy button show, tap areas of about 44px, and no text under 11px. */
 @media (max-width: 600px) {
   .app .detail-grid .gallery-main { max-height: 300px; }

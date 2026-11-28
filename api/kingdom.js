@@ -8,6 +8,8 @@ const STORY_STYLE = `*{box-sizing:border-box}body{margin:0;background:#faf8f1;co
 
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const displayDate = date => new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
+// Every Kingdom page ends with a way into the marketplace, so readers and search engines can go from a story to the listings.
+export const MARKET_FOOTER = '<footer class="kingdom-market"><p>Explore memorabilia on Credabilia</p><nav aria-label="Explore the marketplace"><a href="/">Browse the marketplace</a><a href="/category/sports">Sports</a><a href="/category/entertainment">Entertainment</a><a href="/category/history">History</a><a href="/sell">Sell your memorabilia</a></nav></footer>';
 const sourceLabel = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'Source'; } };
 const safeHttps = url => { try { const u = new URL(url); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
 
@@ -19,7 +21,7 @@ export function archivePage(stories) {
 <title>The Memorabilia Kingdom | Credabilia</title><meta name="description" content="Explore Credabilia’s stories about memorabilia, provenance and the evidence behind notable sales.">
 <link rel="canonical" href="${SITE}/kingdom">
 <link rel="stylesheet" href="/kingdom-navigation.css"><style>${STYLE}</style>
-</head><body><header class="kingdom-masthead"><div><nav aria-label="Marketplace navigation"><a href="/"><img class="kingdom-logo" src="/brand/credabilia-logo-crown-preview-v1-optimized.webp" alt="Credabilia home" width="600" height="300"></a><a class="kingdom-back" href="/"><span aria-hidden="true">&larr;</span> Back to marketplace</a></nav><h1><img class="kingdom-tagline" src="/brand/the-memorabilia-kingdom-gold-quill-v1.png" alt="The Memorabilia Kingdom" width="2172" height="724"></h1></div></header><main aria-label="Published stories">${cards}</main></body></html>\n`;
+</head><body><header class="kingdom-masthead"><div><nav aria-label="Marketplace navigation"><a href="/"><img class="kingdom-logo" src="/brand/credabilia-logo-crown-preview-v1-optimized.webp" alt="Credabilia home" width="600" height="300"></a><a class="kingdom-back" href="/"><span aria-hidden="true">&larr;</span> Back to marketplace</a></nav><h1><img class="kingdom-tagline" src="/brand/the-memorabilia-kingdom-gold-quill-v1.png" alt="The Memorabilia Kingdom" width="2172" height="724"></h1></div></header><main aria-label="Published stories">${cards}</main>${MARKET_FOOTER}</body></html>\n`;
 }
 
 export function storyPage(story) {
@@ -42,7 +44,7 @@ export function storyPage(story) {
 <h1>${escapeHtml(story.title)}</h1>
 ${sections}
 <p class="note">Source links appear alongside each paragraph.</p>
-</article></main></body></html>\n`;
+</article></main>${MARKET_FOOTER}</body></html>\n`;
 }
 
 const NOT_FOUND = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Story not found | Credabilia</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/kingdom-navigation.css"><style>${STORY_STYLE}</style></head><body><header><a class="kingdom-back" href="/kingdom"><span aria-hidden="true">&larr;</span> Back to stories</a></header><main><h1>Story not found</h1><p><a href="/kingdom">Back to The Memorabilia Kingdom</a></p></main></body></html>`;

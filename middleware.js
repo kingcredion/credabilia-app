@@ -14,7 +14,7 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const SITE_ORIGIN = 'https://credabilia.com';
 const DEFAULT_IMAGE = SITE_ORIGIN + '/brand/app-icons/crown-c/web/icon-512.png';
-const RESERVED_SLUGS = new Set(['terms', 'privacy', 'help', 'auth', 'item', 'sell', 'certificate', 'giveaway-rules', 'category', 'podcast', 'marketplace', 'founding']);
+const RESERVED_SLUGS = new Set(['terms', 'privacy', 'help', 'auth', 'kingdom', 'kingcredion', 'item', 'sell', 'certificate', 'giveaway-rules', 'category', 'podcast', 'marketplace', 'founding']);
 // Includes Google's other fetchers (Search Console's live URL test is "Google-InspectionTool", which does not say "bot"), speed-test tools, and spiders that call themselves spider or crawler.
 const BOT_UA = /bot|spider|crawl|google-|googleother|lighthouse|pagespeed|facebookexternalhit|facebookcatalog|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|applebot|pinterest|redditbot|vkshare|skypeuripreview|embedly|quora|outbrain|iframely|w3c_validator/i;
 export const isCrawler = userAgent => BOT_UA.test(userAgent || '');
@@ -105,7 +105,7 @@ export { shorten, listingSeo };
 // Category pages use the marketplace's real categories (src/domain.js). Each has its own wording; nothing here claims anything about the items themselves.
 export { categoryFromSlug };
 
-const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/sell">Sell</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a></nav>';
+const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/sell">Sell</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
 const CATEGORY_LINKS = '<nav aria-label="Categories">' + CATEGORIES.map(c => '<a href="' + categoryPath(c) + '">' + escapeHtml(c) + '</a>').join(' · ') + '</nav>';
 
 // What a listing's own fields say, in the order a buyer reads them: only fields the seller filled in, with the labels the listing form uses.

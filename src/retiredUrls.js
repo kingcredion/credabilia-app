@@ -12,6 +12,7 @@ export const RETIRED_PATHS = new Set([
 export const RETIRED_REDIRECTS = new Map([
   ['home', '/'], // the old app's home page
   ['refundpolicy', '/terms'], // refunds are covered in the Terms of Service
+  ['kingcredion', '/king'], // the old address of the King Credion store, still found in search
   ['founding', '/sell'], // the Founding 100 program was closed; people who were invited land on the seller page
 ]);
 
