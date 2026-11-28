@@ -25,16 +25,16 @@ function signalStaleMedia() {
 
 // Tries the stable thumbnail, then the signed full photo, then gives up quietly (the "no photo" picture) and asks the app for fresh links. A new
 // link arriving (photo changes) starts over.
-function ListingPhoto({ kind, category, large, photo, thumbId }) {
+function ListingPhoto({ kind, category, large, photo, thumbId, eager }) {
   const [stage, setStage] = useState(thumbId ? 0 : 1);
   useEffect(() => { setStage(thumbId ? 0 : 1); }, [photo, thumbId]);
   if (stage > 1) return <ItemArt kind={kind} category={category} large={large}/>;
   const onError = () => { if (stage === 0) { setStage(1); return; } setStage(2); signalStaleMedia(); };
-  return <img className="listing-cover" loading={large ? 'eager' : 'lazy'} decoding="async" src={stage === 0 ? thumbUrl(thumbId, photo) : photo} onError={onError} alt={`${category} item photo`}/>;
+  return <img className="listing-cover" loading={large || eager ? 'eager' : 'lazy'} decoding="async" src={stage === 0 ? thumbUrl(thumbId, photo) : photo} onError={onError} alt={`${category} item photo`}/>;
 }
 
-export function ItemArt({ kind = 'generic', category, large = false, photo, thumbId }) {
-  if(photo || thumbId) return <ListingPhoto kind={kind} category={category} large={large} photo={photo} thumbId={thumbId}/>;
+export function ItemArt({ kind = 'generic', category, large = false, photo, thumbId, eager = false }) {
+  if(photo || thumbId) return <ListingPhoto kind={kind} category={category} large={large} photo={photo} thumbId={thumbId} eager={eager}/>;
   if (!['baseball', 'comic', 'art'].includes(kind)) return <div className={`item-art no-photo ${large ? 'large' : ''}`} role="img" aria-label={`${category || 'Item'}: no photo yet`}><img src="/brand/king-placeholder-v4-800.webp" alt="" width="960" height="720" loading={large ? 'eager' : 'lazy'} decoding="async"/></div>;
   return <div className={`item-art ${kind} ${large ? 'large' : ''}`} aria-label={`${category} illustration`} role="img">
     {kind === 'baseball' ? <div className="baseball-ball"><span className="seam one"/><span className="seam two"/><i>Heritage</i></div>

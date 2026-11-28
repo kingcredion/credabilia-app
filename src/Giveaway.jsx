@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, Copy, Gift } from 'lucide-react';
 import { ItemArt, money } from './ItemArt.jsx';
-import { GIVEAWAY_REQUIREMENT, MAILIN_EMAIL, PROMO_LINE, eligibleStates, elapsedPercent, minAgeFor, oddsLine, promoHeadline, referralLink, statesNote, ticketLine, timeLeft } from './giveaway.js';
+import { thumbUrl } from './thumbUrl.js';
+import { GIVEAWAY_REQUIREMENT, MAILIN_EMAIL, eligibleStates, elapsedPercent, minAgeFor, oddsLine, prizeCrop, prizeShortName, promoHeadline, referralLink, statesNote, ticketLine, timeLeft } from './giveaway.js';
 import './giveaway.css';
 
 // Gold flakes drifting up behind the giveaway card: the same effect as the sign-in box (.login-sparks in styles.css), fewer of them since it sits on a page full of cards.
@@ -32,22 +33,29 @@ function EnterButton({ giveaway, onEnter, busy, isAdmin }) {
   return <button type="button" className="giveaway-enter" disabled={busy} onClick={onEnter}>Enter the giveaway <ArrowRight size={16}/></button>;
 }
 
-// The line on the website's home page, right above the app store buttons. Tapping it opens the prize's own page, where the details, rules and Enter button are.
-export function GiveawayPromo({ giveaway, item, onOpen }) {
-  return <button type="button" className="giveaway-promo" onClick={onOpen}>
-    <span className="giveaway-promo-photo" aria-hidden="true"><ItemArt kind={item?.artwork} category={item?.category} photo={item?.media?.[0]?.url} thumbId={item?.id}/></span>
-    <span className="giveaway-promo-text"><strong>{promoHeadline(giveaway)}</strong><span>{PROMO_LINE}</span></span>
-    <ArrowRight size={18} aria-hidden="true"/>
-  </button>;
+// The prize itself on the closed banner: the small see-through copy of its photo, or the full photo if that fails.
+function PrizeCutout({ giveaway, item }) {
+  const photo = item?.media?.find(asset => asset.kind === 'item')?.url || item?.media?.[0]?.url;
+  const [full, setFull] = useState(false);
+  useEffect(() => setFull(false), [photo]);
+  if (!photo) return null;
+  const crop = prizeCrop(giveaway);
+  return <span className={crop ? 'giveaway-cutout is-cropped' : 'giveaway-cutout'} style={crop?.frame} aria-hidden="true">
+    <img src={full ? photo : thumbUrl(item.id, photo)} onError={() => setFull(true)} alt="" style={crop?.image} decoding="async"/>
+  </span>;
 }
 
 // The pinned card at the top of Discover.
-export function GiveawayCard({ giveaway, item, onOpen, onEnter, busy, isAdmin }) {
+export function GiveawayCard({ giveaway, item, onOpen, onEnter, busy, isAdmin, inApp = false }) {
   const [expanded, setExpanded] = useState(false);
   return <article className="giveaway-card" aria-label="Current giveaway">
-    <button type="button" className="giveaway-toggle" aria-expanded={expanded} aria-label={expanded ? 'Close giveaway details' : 'Open giveaway details'} onClick={() => setExpanded(open => !open)}>
-      <GiveawayRibbon/>
-      <span>{expanded ? 'Close' : 'Open'}</span>
+    <button type="button" className="giveaway-toggle" aria-expanded={expanded} aria-label={expanded ? 'Close giveaway details' : `${promoHeadline(giveaway)} Open giveaway details`} onClick={() => setExpanded(open => !open)}>
+      <span className="giveaway-toggle-words">
+        <GiveawayRibbon/>
+        {!expanded && <><strong>{prizeShortName(giveaway)}</strong><small>{inApp ? 'Free to enter.' : 'Free to enter in the app or on the web.'}</small></>}
+        <span className="giveaway-toggle-open">{expanded ? 'Close' : 'Open'}</span>
+      </span>
+      {!expanded && <PrizeCutout giveaway={giveaway} item={item}/>}
     </button>
     {expanded && <>
     <button type="button" className="giveaway-photo" onClick={onOpen} aria-label={`View the giveaway prize: ${giveaway.title}`}>

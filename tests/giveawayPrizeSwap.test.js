@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite/vector';
-import {PROMO_LINE, promoHeadline} from '../src/giveaway.js';
+import {PROMO_LINE, prizeCrop, promoHeadline} from '../src/giveaway.js';
 
 const read = async path => (await readFile(new URL('../' + path, import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
 
@@ -14,9 +14,22 @@ test('the home page line names the glove, falls back to the real title for any o
   assert.doesNotMatch(promoHeadline({title: 'x'}) + ' ' + PROMO_LINE, /download|install|authentic/i);
 });
 
-test('it shows on the website home page only while a giveaway is running, right above the store buttons', async () => {
-  const app = await read('src/App.jsx');
-  assert.match(app, /workspace === 'collector' && !isNativeApp\(\) && giveaway && <GiveawayPromo giveaway=\{giveaway\} item=\{giveawayItem\}[^\n]*?\/>\}\{workspace === 'collector' && !isNativeApp\(\) && <div className="store-links">/);
+test('the home page has one giveaway banner, only while a giveaway is running: the "Win this" drop with the prize, right under the items at the top', async () => {
+  const app = await read('src/App.jsx'), card = await read('src/Giveaway.jsx');
+  assert.match(app, /<DiscoverHero [^\n]*\/>\n\s*\{giveaway && <div className="discover-promo"><GiveawayCard giveaway=\{giveaway\} item=\{giveawayItem\}[^\n]*inApp=\{isNativeApp\(\)\}\/><\/div>\}/);
+  assert.equal(app.split('<GiveawayCard ').length - 1, 1);
+  assert.doesNotMatch(app + card, /GiveawayPromo/);
+  assert.match(card, /<GiveawayRibbon\/>\s*\{!expanded && <><strong>\{prizeShortName\(giveaway\)\}<\/strong>/);
+  assert.match(card, /\{!expanded && <PrizeCutout giveaway=\{giveaway\} item=\{item\}\/>\}/);
+});
+
+test('the banner zooms in on the glove inside its see-through photo, and shows any other prize whole', () => {
+  const crop = prizeCrop({listing_id: '2222104b-382d-4cd4-910a-c9cd6a302b63'});
+  assert.deepEqual(crop.frame, {aspectRatio: '916 / 544'});
+  assert.equal(crop.image.width, '147.38%');
+  assert.equal(crop.image.left, '-31.88%');
+  assert.equal(crop.image.top, '-114.71%');
+  assert.equal(prizeCrop({listing_id: 'another'}), null);
 });
 
 test('the rules name the glove, describe its seal without vouching for it, and say openly what changed', async () => {

@@ -90,7 +90,18 @@ export function ticketLine(me) {
 // The home page line above the app store buttons. A prize can have a shorter name than its listing title; any other prize uses its title, so the line never names the wrong item.
 // It never asks for a download: entering is the same in the apps, on the web and by email.
 const PRIZE_SHORT_NAMES = { '2222104b-382d-4cd4-910a-c9cd6a302b63': 'Mike Tyson boxing glove' };
-export const promoHeadline = giveaway => `Win this ${PRIZE_SHORT_NAMES[giveaway?.listing_id] || giveaway?.title || 'prize'}. Free to enter.`;
+export const prizeShortName = giveaway => PRIZE_SHORT_NAMES[giveaway?.listing_id] || giveaway?.title || 'prize';
+export const promoHeadline = giveaway => `Win this ${prizeShortName(giveaway)}. Free to enter.`;
+// Where the prize sits inside its (see-through) listing photo, in the photo's own pixels, so the banner can show it large without the empty space around it.
+// A prize with no entry here is simply shown whole.
+const PRIZE_ART = { '2222104b-382d-4cd4-910a-c9cd6a302b63': { photo: [1350, 1800], box: [292, 624, 916, 544] } };
+export function prizeCrop(giveaway) {
+  const art = PRIZE_ART[giveaway?.listing_id];
+  if (!art) return null;
+  const [photoWidth] = art.photo, [x, y, width, height] = art.box;
+  const percent = n => Math.round(n * 10000) / 100 + '%';
+  return { frame: { aspectRatio: width + ' / ' + height }, image: { position: 'absolute', width: percent(photoWidth / width), height: 'auto', left: percent(-x / width), top: percent(-y / height), maxWidth: 'none' } };
+}
 export const PROMO_LINE = 'Now on iPhone and Android. Enter in the app or on the web.';
 export const GIVEAWAY_REQUIREMENT ='Free to enter. Requires a verified Credabilia seller account, set up through Stripe. No purchase necessary.';
 

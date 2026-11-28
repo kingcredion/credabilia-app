@@ -43,6 +43,7 @@ export function createDemoService(storage = window.localStorage) {
   // The practice preview always has a giveaway running so the pinned card can be tried without the connected app.
   state.giveaway ||= { id: 'demo-giveaway', listing_id: 'sample-1', status: 'active', starts_at: new Date(Date.now() - 10 * 86400000).toISOString(), ends_at: new Date(Date.now() + 170 * 86400000).toISOString(), rules_url: '/giveaway-rules' };
   state.giveawayEntries ||= {};
+  state.adminReviews ||= {};
   // "Pat Buyer Jones" -> "Pat J.", the way the real storefront shows reviewers.
 const reviewerLabel = name => { const parts = String(name || '').trim().split(/\s+/).filter(Boolean); return !parts.length ? 'Royal Member' : parts.length === 1 ? parts[0] : parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.'; };
 const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.purchase_id); const item = state.listings.find(x => x.id === purchase?.listing_id); return { id: r.id, rating: r.rating, comment: r.comment, created_at: r.created_at, reviewer: reviewerLabel(state.names[r.buyer_id] || DEMO_ACCOUNTS.find(u => u.id === r.buyer_id)?.display_name), item_title: item?.title || null }; };
@@ -629,6 +630,33 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async adminRemoveSignatureAlias() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },
     async searchSignatureSubjects() { return []; },
     async adminDiscardSignatureReference() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },
+    // Practice admin reviews (Jordan Lee is the practice admin), mirroring 202611280183_admin_listing_review.sql.
+    async listingReview(id) {
+      const item=state.listings.find(x=>x.id===id); if(!item) return null;
+      const row=state.adminReviews[id], mine=state.userId===item.seller_id||state.userId===DEMO_ACCOUNTS[1].id;
+      const stamp=[item.title,item.description,(item.media||[]).length].join('|');
+      if(row && row.stamp===stamp && row.outcome==='reviewed') return {status:'reviewed',reviewed_at:row.decided_at,checks:row.checks,own_item:false};
+      if(row && row.stamp===stamp && row.outcome==='changes' && mine) return {status:'changes',note:row.note,requested_at:row.decided_at,own_item:false};
+      return {status:'none',own_item:false};
+    },
+    async adminListingReviewQueue() {
+      requireUser();
+      return Promise.all(state.listings.filter(x=>(x.status||'active')==='active').map(async item=>{
+        const row=state.adminReviews[item.id], stamp=[item.title,item.description,(item.media||[]).length].join('|'), now=row&&row.stamp===stamp?row:null;
+        return {...item, media:(item.media||[]).map(asset=>({...asset,url:asset.url||state.uploads[asset.path]?.url||null})), seller_name:item.seller_name||DEMO_ACCOUNTS.find(u=>u.id===item.seller_id)?.display_name||'Collector',
+          own_item:false, updated_at:item.created_at, review:now?now.outcome:'none', review_note:now?.note||null, decided_at:now?.decided_at||null};
+      }));
+    },
+    async adminMarkListingReviewed(id,checks) {
+      requireUser(); const item=state.listings.find(x=>x.id===id);
+      if(Object.values(checks).includes('missing')) throw new Error('Tick every check that applies. If something is wrong, ask the seller for a change instead.');
+      state.adminReviews[id]={outcome:'reviewed',checks,note:null,decided_at:new Date().toISOString(),stamp:[item.title,item.description,(item.media||[]).length].join('|')}; save();
+    },
+    async adminRequestListingChanges(id,note) {
+      requireUser(); const item=state.listings.find(x=>x.id===id);
+      state.adminReviews[id]={outcome:'changes',checks:{},note,decided_at:new Date().toISOString(),stamp:[item.title,item.description,(item.media||[]).length].join('|')}; save();
+    },
+    async adminClearListingReview(id) { requireUser(); delete state.adminReviews[id]; save(); },
     async adminListNeedsReviewListings() { requireUser(); return []; },
     async adminApproveListing() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },
     async adminRejectListing() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },

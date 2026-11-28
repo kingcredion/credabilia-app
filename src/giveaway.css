@@ -49,18 +49,7 @@
 @media (max-width: 600px) { .giveaway-card { max-width: none; } .giveaway-ribbon { width: 80%; } .store-carousel .item-card { flex-basis: 180px; } }
 @media (prefers-reduced-motion: reduce) { .giveaway-card, .giveaway-panel { box-shadow: 0 0 0 1px #f3b8232e, 0 10px 30px #0d3b2c40; } }
 
-/* The home page line above the app store buttons: the prize photo, the message and an arrow, in the same emerald and gold as the card. */
-.giveaway-promo { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 520px; margin: 0 0 12px; padding: 10px 14px 10px 10px; text-align: left; cursor: pointer; color: #f6f1de; background: radial-gradient(circle at 20% 20%, #1f7455 0%, #0d3b2c 60%, #06231a 100%); border: 1px solid #c9a227; border-radius: 14px; box-shadow: 0 6px 18px #0d3b2c33; }
-.giveaway-promo:hover { box-shadow: 0 0 0 3px #f3b82340, 0 6px 18px #0d3b2c33; }
-.giveaway-promo:focus-visible { outline: 2px solid #f3d77a; outline-offset: 2px; }
-.giveaway-promo > svg { flex-shrink: 0; color: #f3d77a; }
-.giveaway-promo-photo { flex-shrink: 0; width: 64px; height: 64px; overflow: hidden; border-radius: 10px; background: #f1ecd9; }
-.giveaway-promo-photo > * { width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0; padding: 0; object-fit: cover; }
-.giveaway-promo-photo img { width: 100%; height: 100%; object-fit: cover; }
-.giveaway-promo-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
-.giveaway-promo-text strong { color: #f3d77a; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-weight: normal; line-height: 1.25; }
-.giveaway-promo-text span { color: #d9e6dc; font-size: 12.5px; line-height: 1.4; }
-
+/* The closed card is the home page banner: the "Win this" drop, the prize's name and the prize itself. */
 .giveaway-toggle {
   display: flex;
   align-items: center;
@@ -72,6 +61,22 @@
   color: #f3d77a;
   cursor: pointer;
 }
-.giveaway-toggle .giveaway-ribbon { width: min(58%, 165px); margin: 0; }
-.giveaway-toggle span { border: 1px solid currentColor; border-radius: 18px; padding: 5px 16px; font-weight: 700; }
+.giveaway-toggle { border: 0; text-align: left; font: inherit; position: relative; z-index: 1; }
+.giveaway-toggle-words { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
+.giveaway-toggle .giveaway-ribbon { width: 170px; max-width: 100%; margin: 0; }
+.giveaway-toggle strong { color: #f3d77a; font-family: Georgia, 'Times New Roman', serif; font-size: 21px; font-weight: normal; line-height: 1.2; }
+.giveaway-toggle small { color: #d9e6dc; font-size: 13px; line-height: 1.4; }
+.giveaway-toggle-open { display: inline-flex; align-items: center; min-height: 34px; margin-top: 3px; padding: 0 18px; border: 1px solid currentColor; border-radius: 18px; font-weight: 700; }
+.giveaway-toggle[aria-expanded="true"] .giveaway-toggle-words { flex: 1; flex-direction: row; justify-content: space-between; align-items: center; }
+.giveaway-cutout { position: relative; flex-shrink: 0; width: 230px; filter: drop-shadow(0 12px 14px #00000080); pointer-events: none; }
+.giveaway-cutout.is-cropped { overflow: visible; }
+.giveaway-cutout:not(.is-cropped) img { display: block; width: 100%; height: 130px; object-fit: contain; }
+@media (max-width: 600px) {
+  .giveaway-toggle { gap: 8px; padding: 12px 14px; }
+  .giveaway-toggle .giveaway-ribbon { width: 150px; }
+  .giveaway-toggle strong { font-size: 17px; }
+  .giveaway-toggle small { font-size: 12px; }
+  .giveaway-cutout { width: 146px; }
+  .giveaway-cutout:not(.is-cropped) img { height: 96px; }
+}
 .giveaway-toggle:focus-visible { outline: 2px solid #f3d77a; outline-offset: -3px; }

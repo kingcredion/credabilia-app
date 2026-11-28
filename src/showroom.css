@@ -175,6 +175,32 @@ dialog { border-radius: 22px; }
 .phone-alerts-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 10px; }
 .phone-alerts-actions button { min-height: 44px; }
 
+/* The three parts of an item's score, and the admin's review of it. */
+.score-part { margin: 10px 0 2px; }
+.admin-review { margin: 12px 0; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.admin-review.is-reviewed { border-left: 3px solid var(--brand-teal); }
+.admin-review.needs-changes { border-left: 3px solid var(--showroom-gold); }
+.admin-review-line { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13.5px; line-height: 1.45; }
+.admin-review-line svg { flex-shrink: 0; margin-top: 2px; color: var(--brand-teal); }
+.admin-review ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; }
+.admin-review li { display: flex; gap: 7px; align-items: flex-start; padding: 2px 0; }
+.admin-review li svg { flex-shrink: 0; margin-top: 3px; color: var(--brand-teal); }
+.admin-review-note { margin: 8px 0 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.admin-review .field-note { margin-bottom: 0; }
+.review-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer; margin: 0; }
+.review-card { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.review-card header { display: flex; flex-direction: column; }
+.review-card h4 { margin: 10px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+.review-photos > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.review-photos img { width: 104px; height: 104px; object-fit: cover; border: 1px solid var(--border); border-radius: 10px; }
+.review-text { margin: 0; font-size: 13.5px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.review-checks { margin: 12px 0 4px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.review-checks label { display: flex; flex-direction: row; gap: 10px; align-items: center; justify-content: flex-start; text-align: left; min-height: 44px; margin: 0; font-size: 13.5px; }
+.review-card .text-button { align-self: flex-start; text-align: left; min-height: 44px; }
+.review-checks input { width: 20px; height: 20px; flex: 0 0 20px; margin: 0; }
+.review-ask { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 13px; }
+.review-ask textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+
 /* Phone comfort: a shorter item photo so the price and buy button show, tap areas of about 44px, and no text under 11px. */
 @media (max-width: 600px) {
   .app .detail-grid .gallery-main { max-height: 300px; }

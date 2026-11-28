@@ -27,7 +27,8 @@ test('the hero photo is requested early and fonts are linked from the page head,
   assert.ok(!/@import url\(/.test(read('../src/styles.css')), 'no render-blocking font @import');
 });
 
-test('the home hero offers a smaller photo to phones', () => {
-  const app = read('../src/App.jsx');
-  assert.ok(app.includes("king-credion-discover-v4-560.webp 560w, /brand/king-credion-discover-v4-960.webp 960w") && app.includes('sizes="(max-width: 720px) 360px, 460px"'));
+test('the home hero uses small thumbnails, loaded right away', () => {
+  const hero = read('../src/DiscoverHero.jsx'), art = read('../src/ItemArt.jsx');
+  assert.ok(hero.includes('thumbId={item.id} eager'), 'the stable thumbnail, not the full photo');
+  assert.ok(art.includes("loading={large || eager ? 'eager' : 'lazy'}"));
 });

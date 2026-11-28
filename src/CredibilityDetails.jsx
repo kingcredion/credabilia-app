@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, ClipboardCheck, ArrowRight, Crown, Gauge } from 'lucide-react';
 import { OUTAGE_NOTE, resolveIssuer } from './certificates.js';
 import { credibilityTier } from './credibility.js';
+import { AdminReviewStatus, useListingReview } from './AdminReviewStatus.jsx';
 
 // Two looks for one score. On a marketplace card it is a half gauge with the number inside (compact); on the item page it is five crowns with a plain-word tier.
 // The words say how much evidence there is (Limited, Fair, Strong), never that an item is or is not authentic: Credabilia does not authenticate items.
@@ -39,19 +40,23 @@ function IssuerProfile({ issuer }) {
   </div>;
 }
 
-export default function CredibilityDetails({ item, session, own, auditedLabel, onAudit }) {
-  if (!Number.isFinite(item.credibility_score)) return null;
+export default function CredibilityDetails({ item, service, session, own, auditedLabel, onAudit }) {
+  const review = useListingReview(service, item);
+  // Items without a signature have no score, but still show whether an admin has reviewed them.
+  if (!Number.isFinite(item.credibility_score)) return <section className="evidence-box" aria-label="Admin review"><AdminReviewStatus review={review} own={own}/></section>;
   // The certificate side of the score includes King Credion's small signature adjustment. Show the issuer's own rating and the adjustment separately, so the number next to "Issuer rating" is the issuer's.
   const signatureAdjustment = { consistent: 5, concerns: -15 }[item.signature_ai_label] || 0;
   const issuerRating = Math.max(0, Math.min(100, (item.certificate_score ?? 0) - signatureAdjustment));
   return <section className="evidence-box" aria-label="Item credibility">
     <h3><Gauge size={18}/>Item credibility · {item.credibility_score}/100</h3>
     <CredibilityMeter score={item.credibility_score}/>
-    <p>{item.certificate_supplied ? `Issuer rating: ${issuerRating}/100${signatureAdjustment ? ` · signature opinion ${signatureAdjustment > 0 ? '+' : '−'}${Math.abs(signatureAdjustment)}` : ''}` : 'No certificate provided'} · {item.certificate_weight}% of the score</p>
+    <p className="score-part"><strong>Evidence:</strong> {item.certificate_score}/100 · {item.certificate_weight}% of the score</p>
+    <p className="field-note">{item.certificate_supplied ? `Issuer rating: ${issuerRating}/100${signatureAdjustment ? ` · signature opinion ${signatureAdjustment > 0 ? '+' : '−'}${Math.abs(signatureAdjustment)}` : ''}` : 'No certificate provided'}</p>
     {item.certificate_checked_at && <p className="field-note"><Check size={14}/> Checked with the issuer — a Credabilia operator confirmed this certificate with the issuer on {new Date(item.certificate_checked_at).toLocaleDateString()}.</p>}
     {item.certificate_supplied && item.certificate_number && !item.certificate_checked_at && !resolveIssuer(item.certificate_issuer)?.noLookup && <p className="field-note">The certificate number was entered by the seller and has not been checked with the issuer yet, so it counts at 75% of the issuer's rating.</p>}
     {item.certificate_supplied && item.certificate_number && !item.certificate_checked_at && !resolveIssuer(item.certificate_issuer)?.noLookup && resolveIssuer(item.certificate_issuer)?.outage && <p className="field-note" role="note">{OUTAGE_NOTE}</p>}
-    <p>Community: {item.credibility_audit_count ? `${item.community_score}/100` : 'No audits yet'} · {item.community_weight}% of the score</p>
+    <p className="score-part"><strong>Community:</strong> {item.credibility_audit_count ? `${item.community_score}/100` : 'No audits yet'} · {item.community_weight}% of the score</p>
+    <AdminReviewStatus review={review} own={own}/>
     {resolveIssuer(item.certificate_issuer)?.profile && <IssuerProfile issuer={resolveIssuer(item.certificate_issuer)}/>}
     {item.certificate_issuer==='fiterman'
       ? <p className="field-note authenticity-note">Fiterman Sports does not use certificate numbers, so there is no certificate record to check. This score does not mean the item is not authentic; it only reflects that there is no certificate number with a record attached.</p>
@@ -68,6 +73,7 @@ export default function CredibilityDetails({ item, session, own, auditedLabel, o
       <p>Community assessments start with five neutral baseline votes so one opinion has limited influence. Each assessment currently has equal weight. “Looks consistent” contributes 100, “Need more evidence” 50, and “I see concerns” 0.</p>
       <p>Certificate/community weighting is 80/20 for fewer than 10 audits, 65/35 for 10–24, 50/50 for 25–99, and 35/65 for 100 or more. Some issuers, such as Fiterman Sports, do not use certificate numbers; a listing that names one is scored lower because there is no record to check, which says nothing about whether the item is authentic. A missing certificate scores 25 out of 100 on the certificate side — a real reflection of no evidence provided, not a neutral placeholder.</p>
       <p>When King Credion gives an opinion on a signature close-up, it adjusts the certificate side by a small, capped amount — +5 if the opinion is "consistent," −15 if it flags "concerns," no change if "inconclusive" or not submitted. This is a plain-language opinion, not a forensic or certain authentication, and it gets smarter as Credabilia's own library of verified signatures grows over time.</p>
+      <p>An admin review is shown beside the score as a list of checks, not as a number. It adds no points: the score changes only when the underlying facts do, for example when an admin confirms a certificate number with its issuer. Not every listing is reviewed, and buying does not wait for it.</p>
       <p>This is an evidence and opinion score, not a probability of authenticity. Participation XP does not change an audit's weight.</p>
     </details>
   </section>;

@@ -507,6 +507,12 @@ export function makeService() {
     // "Signed by" suggestions for sellers: existing profile names matching what they have typed so far.
     async searchSignatureSubjects(query) { const q = String(query || '').trim(); if (q.length < 2) return []; const { data, error } = await client.rpc('search_signature_subjects', { p_query: q }); return error ? [] : (data || []); },
     async adminDiscardSignatureReference(id) { return unwrap(await client.rpc('admin_discard_signature_reference', { p_id: id })); },
+    // Admin review: extra trust beside the score. It never blocks listing, buying or payouts.
+    async listingReview(id) { return unwrap(await client.rpc('get_listing_review', { p_id: id })); },
+    async adminListingReviewQueue() { return signMedia(unwrap(await client.rpc('admin_listing_review_queue'))); },
+    async adminMarkListingReviewed(id, checks, seenAt) { unwrap(await client.rpc('admin_mark_listing_reviewed', { p_id: id, p_checks: checks, p_seen: seenAt })); },
+    async adminRequestListingChanges(id, note, seenAt) { unwrap(await client.rpc('admin_request_listing_changes', { p_id: id, p_note: note, p_seen: seenAt })); },
+    async adminClearListingReview(id) { unwrap(await client.rpc('admin_clear_listing_review', { p_id: id })); },
     async adminListNeedsReviewListings() { return signMedia(unwrap(await client.rpc('admin_list_needs_review_listings'))); },
     async adminApproveListing(id) { unwrap(await client.rpc('admin_approve_listing', { p_id: id })); },
     async adminRejectListing(id, reason) { unwrap(await client.rpc('admin_reject_listing', { p_id: id, p_reason: reason || null })); },

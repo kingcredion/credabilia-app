@@ -1,0 +1,66 @@
+/* The top of the Discover page: one line, two actions, real items. */
+.discover-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 30px 32px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: 0 16px 42px var(--showroom-shadow); }
+.discover-hero > * { min-width: 0; }
+.discover-copy h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; letter-spacing: -.02em; color: var(--text); }
+.discover-copy h1 em { font-style: normal; color: var(--green); }
+.discover-copy p { margin: 12px 0 0; max-width: 34em; font-size: 16px; line-height: 1.5; color: var(--text-muted); }
+.discover-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.discover-actions button { flex: 0 1 170px; justify-content: center; min-height: 48px; margin: 0; }
+.discover-hero .discover-sell { border: 1px solid var(--green); border-radius: 12px; background: var(--surface); color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
+.discover-featured h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-gold); }
+.discover-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.discover-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; }
+.discover-photo { display: block; height: 200px; overflow: hidden; background: #efece5; }
+.discover-photo > * { width: 100%; height: 100%; }
+.discover-photo .item-art { min-height: 0; margin: 0; border: 0; border-radius: 0; background: transparent; }
+.discover-photo img { width: 100%; height: 100%; object-fit: contain; }
+.discover-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; height: 2.7em; margin: 9px 10px 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.discover-price { margin: 5px 10px 10px; font-size: 15px; font-weight: 700; color: var(--brand-teal); }
+.discover-price small { font-size: 11px; font-weight: 600; }
+.discover-waiting .discover-title { height: 14px; border-radius: 6px; background: var(--border); }
+.discover-waiting .discover-price { width: 40%; height: 14px; border-radius: 6px; background: var(--border); }
+@media (max-width: 720px) {
+  .discover-hero { gap: 16px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .discover-copy h1 { font-size: clamp(28px, 8vw, 34px); }
+  .discover-copy p { margin-top: 8px; font-size: 14.5px; }
+  .discover-actions { margin-top: 12px; flex-wrap: nowrap; }
+  .discover-actions button { flex: 1 1 0; }
+  .discover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .discover-photo { height: 116px; }
+}
+
+/* The giveaway, as a banner under the items. */
+.discover-promo { margin-bottom: 18px; }
+.discover-promo .giveaway-card { max-width: none; margin: 0; }
+.discover-promo .giveaway-card:has(.giveaway-body) { max-width: 760px; margin: 0 auto; }
+.discover-promo .giveaway-toggle[aria-expanded="false"] { justify-content: space-between; padding-right: 36px; }
+@media (max-width: 600px) { .discover-promo .giveaway-toggle[aria-expanded="false"] { padding-right: 12px; } }
+
+/* What you can check, with King Credion as the helper. */
+.discover-checks { margin: 0 0 26px; }
+.discover-checks h2 { margin: 0 0 10px; font-size: 20px; }
+.discover-checks ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.discover-checks li { display: flex; flex-direction: column; gap: 4px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.discover-checks li strong { font-size: 15px; color: var(--green); }
+.discover-checks li span { font-size: 13.5px; line-height: 1.45; }
+.discover-helper { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 10px 14px; border-radius: 14px; background: var(--selected-bg); }
+.discover-helper img { flex-shrink: 0; width: 52px; height: 52px; object-fit: contain; }
+.discover-helper p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.discover-helper .text-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; text-decoration: underline; }
+@media (max-width: 720px) { .discover-checks ul { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+
+/* App downloads and the podcast, near the bottom of Discover on the website. */
+.get-app { margin: 28px 0 0; padding: 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.get-app h2 { margin: 0 0 12px; font-size: 17px; }
+.get-app .store-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+
+/* Store badges in the top bar: beside the account buttons on wider screens, in their own row under the logo on phones. */
+.top-badges { display: flex; flex-shrink: 0; align-items: center; gap: 10px; }
+.top-badges a { display: block; line-height: 0; }
+.top-badges .badge-apple img { width: 120px; height: 40px; }
+.top-badges .badge-google img { width: 154px; height: 60px; margin: -10px; }
+.topbar.with-store-badges { gap: 20px; }
+@media (max-width: 600px) {
+  .app .topbar.with-store-badges { flex-wrap: wrap; row-gap: 2px; min-height: 0; padding-bottom: 10px; }
+  .with-store-badges .top-badges { order: 5; flex-basis: 100%; }
+}
