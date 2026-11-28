@@ -145,7 +145,8 @@ test('the Messages hero picture is shown on phones (a compact one), not hidden, 
 
 test('both stores are offered on the website, nothing still says the iPhone app is coming, and iPhone Safari gets the App Store banner', async () => {
   const app = squash(await read('src/App.jsx')), sell = await read('src/SellPage.jsx'), index = await read('index.html');
-  assert.match(app, /const APP_STORE_URL = 'https:\/\/apps\.apple\.com\/us\/app\/credabilia\/id6819971664';/);
+  assert.match(await read('src/storeLinks.js'), /export const APP_STORE_URL = 'https:\/\/apps\.apple\.com\/us\/app\/credabilia\/id6819971664';/);
+  assert.match(app, /import \{ APP_STORE_URL, playStoreUrl \} from '\.\/storeLinks\.js';/);
   assert.match(app, /href=\{APP_STORE_URL\} target="_blank" rel="noopener noreferrer"/);
   assert.match(app, /YOUR KINGDOM\. NOW ON IPHONE AND ANDROID\./);
   assert.doesNotMatch(app + sell, /iPhone app (is )?coming soon/i);

@@ -111,6 +111,9 @@
 .sell-hero-copy h1{font-size:clamp(30px,3.7vw,54px);line-height:1.05;margin:0 0 18px;color:#fff;font-weight:800}
 .sell-lead{font-size:clamp(14px,1.3vw,18px);line-height:1.55;color:#e8e2cc;margin:0 0 26px}
 .sell-fine{font-size:13px;color:#b9c9bf;margin:14px 0 0}
+.sell-stores{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:22px 0 0}
+.sell-page .sell-stores-label{flex-basis:100%;margin:0;font-size:13px;color:#b9c9bf}
+.sell-final .sell-stores{justify-content:center}
 .sell-section{max-width:980px;margin:0 auto;padding:56px 24px}
 .sell-section-alt{max-width:none;background:#f1ecd9}
 .sell-section-alt>*{max-width:980px;margin-left:auto;margin-right:auto}

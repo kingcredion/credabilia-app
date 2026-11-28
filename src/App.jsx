@@ -37,6 +37,7 @@ import { AdminPodcast } from './AdminPodcast.jsx';
 import { SellPage } from './SellPage.jsx';
 import { setPageHead } from './pageHead.js';
 import { listingSeo, categoryDescription, HOME_DESCRIPTION, STATIC_PAGES } from './seoText.js';
+import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 import { LIST_INTENT_KEY, captureListIntent, hasFreshListIntent, isSellHost } from './listIntent.js';
 import { captureGiveawayParam, captureReferralParam, clearGiveawayIntent, clearReferral, hasFreshGiveawayIntent, readReferral, rememberGiveawayIntent } from './giveaway.js';
 import { FirstListingCard, FirstListingCelebration, PayoutIntro } from './FirstListing.jsx';
@@ -61,8 +62,7 @@ const LABELS = { authentic: 'Looks consistent', uncertain: 'Need more evidence',
 // The installed iPhone/Android app shows King Credion with his collection instead of the 'coming soon to the stores' art, which stays on the website only.
 const NATIVE_COLLECTOR_HERO = { src: '/brand/king-credion-discover-v4-960.webp', srcSet: '/brand/king-credion-discover-v4-560.webp 560w, /brand/king-credion-discover-v4-960.webp 960w', width: 960, height: 960, alt: 'King Credion lifting a signed baseball from an emerald display box' };
 // The referrer lets Play Console's acquisition reports attribute installs to this button.
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.credabilia.app&referrer=utm_source%3Dcredabilia_web%26utm_medium%3Dhome_hero';
-const APP_STORE_URL = 'https://apps.apple.com/us/app/credabilia/id6819971664';
+const PLAY_STORE_URL = playStoreUrl('home_hero');
 const HERO_IMAGES = {
   collector: { src: '/brand/king-credion-discover-v4-960.webp', srcSet: '/brand/king-credion-discover-v4-560.webp 560w, /brand/king-credion-discover-v4-960.webp 960w', width: 960, height: 960, alt: 'King Credion lifting a signed baseball from an emerald display box' },
   seller: { src: '/brand/king-credion-sell-v4-960.webp', srcSet: '/brand/king-credion-sell-v4-560.webp 560w, /brand/king-credion-sell-v4-960.webp 960w', width: 960, height: 960, alt: 'King Credion photographing a jersey for a listing' },

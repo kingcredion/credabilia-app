@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { Brand } from './Brand.jsx';
 import { listUrl } from './listIntent.js';
+import { isNativeApp } from './nativeAuth.js';
+import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 
 // Landing page for seller-acquisition ads (/sell). One goal -- get someone to list an item -- so there is
 // deliberately no site navigation, and every button does the same thing. Every claim here has to stay true
@@ -29,6 +31,16 @@ const FAQ = [
   ['Is there a mobile app?', "Yes. The Credabilia app is on the App Store for iPhone and on Google Play for Android. Credabilia also works right in your phone's browser."],
 ];
 
+// The official store badges, under the main button. The yellow button stays the main thing to do. Never shown inside the apps (Apple does not allow another store to be named there).
+function StoreBadges() {
+  if (isNativeApp()) return null;
+  return <div className="sell-stores">
+    <p className="sell-stores-label">Or get the Credabilia app</p>
+    <a className="app-store-download" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer"><img src="/brand/app-store-badge-en.svg" width="120" height="40" alt="Download on the App Store"/></a>
+    <a className="google-play-download" href={playStoreUrl('sell_page')} target="_blank" rel="noopener noreferrer"><img src="/brand/google-play-official-en.png" width="646" height="250" alt="Get it on Google Play"/></a>
+  </div>;
+}
+
 export function SellPage() {
   useEffect(() => {
     document.title = 'Sell your memorabilia | Credabilia';
@@ -55,6 +67,7 @@ export function SellPage() {
         <p className="sell-lead">Snap a few photos and King Credion's AI drafts your listing. Sell signed jerseys, baseballs, cards and more to collectors who care.</p>
         <a className="sell-cta" href={LIST_URL}>List your first item</a>
         <p className="sell-fine">Sign in with Google or an email link. It only takes a few minutes.</p>
+        <StoreBadges/>
       </div>
     </section>
 
@@ -83,6 +96,7 @@ export function SellPage() {
       <h2>Ready to clear a shelf?</h2>
       <p>List your first piece in a few minutes.</p>
       <a className="sell-cta" href={LIST_URL}>List your first item</a>
+      <StoreBadges/>
     </section>
 
     <footer className="sell-footer">
