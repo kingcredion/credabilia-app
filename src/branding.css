@@ -198,6 +198,9 @@
 }
 @keyframes archive-read { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-.google-play-download { display: inline-flex; align-items: center; }
+/* Google's image carries about 10px of built-in clear space on every side; pulling it in lines the two badges up (the flex gap keeps them 10px apart). */
+.google-play-download { display: inline-flex; align-items: center; margin: -10px; }
 .google-play-download img { display: block; width: 160px; height: auto; }
-.app-store-download { align-self: center; align-items: flex-start; }
+/* Apple's official badge, used unchanged and listed first (Apple's rule when shown beside other stores). */
+.app-store-download { display: inline-flex; align-items: center; }
+.app-store-download img { display: block; width: auto; height: 42px; }
