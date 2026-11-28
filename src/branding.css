@@ -200,4 +200,4 @@
 
 .google-play-download { display: inline-flex; align-items: center; }
 .google-play-download img { display: block; width: 160px; height: auto; }
-.iphone-availability { align-self: center; color: var(--text-muted); font-size: 13px; }
+.app-store-download { align-self: center; align-items: flex-start; }

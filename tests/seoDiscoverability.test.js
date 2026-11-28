@@ -158,3 +158,13 @@ test('the Messages hero picture is shown on phones (a compact one), not hidden, 
   assert.doesNotMatch(styles, /\.messages-hero \.hero-mascot\s*\{\s*display:\s*none/, 'nothing hides the picture at phone width');
   assert.match(branding, /@media \(max-width: 600px\) \{ \.messages-hero \.hero-mascot img \{ height: 170px; \} \}/, 'phones get the compact size');
 });
+
+test('both stores are offered on the website, nothing still says the iPhone app is coming, and iPhone Safari gets the App Store banner', async () => {
+  const app = squash(await read('src/App.jsx')), sell = await read('src/SellPage.jsx'), index = await read('index.html');
+  assert.match(app, /const APP_STORE_URL = 'https:\/\/apps\.apple\.com\/us\/app\/credabilia\/id6819971664';/);
+  assert.match(app, /href=\{APP_STORE_URL\} target="_blank" rel="noopener noreferrer"/);
+  assert.match(app, /YOUR KINGDOM\. NOW ON IPHONE AND ANDROID\./);
+  assert.doesNotMatch(app + sell, /iPhone app (is )?coming soon/i);
+  assert.match(sell, /on the App Store for iPhone and on Google Play for Android/);
+  assert.match(index, /<meta name="apple-itunes-app" content="app-id=6819971664" \/>/);
+});
