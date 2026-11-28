@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createDemoService } from './demo.js';
 import { listingInput, auditInput } from './domain.js';
 import { pushSupported, currentPushSubscription, enablePush, disablePush } from './push.js';
+import { createNativePush, nativePushPlatform } from './nativePush.js';
 import { handleNativeBack } from './nativeBack.js';
 import { trackEvent } from './events.js';
 import { NATIVE_REDIRECT, isNativeApp, parseAuthRedirect, cleanEmailCode, EMAIL_CODE_MIN, EMAIL_CODE_MAX, externalLinkUrl, APP_REVIEW_EMAIL, usesNativeAppleSignIn, usesNativeWebAuthSession, randomNonce, isAppleSignInCancelled } from './nativeAuth.js';
@@ -100,6 +101,28 @@ export function makeService() {
     if (result.error?.context?.status === 401) { try { await client.auth.signOut({ scope: 'local' }); } catch { /* already gone */ } }
     return result;
   }
+  // Push notifications in the phone apps (the website uses push.js). null on the website, and on an Android build without Google's Firebase file.
+  const phonePlatform=nativePushPlatform();
+  const phonePush=phonePlatform ? createNativePush({
+    platform: phonePlatform, storage: window.localStorage,
+    loadPlugin: () => import('@capacitor/push-notifications').then(module => ({ plugin: module.PushNotifications })),
+    saveDevice: async (platform, token) => { unwrap(await client.rpc('save_push_device',{p_platform:platform,p_token:token})); },
+    removeDevice: async token => { unwrap(await client.rpc('remove_push_device',{p_token:token})); },
+  }) : null;
+  const signedInUserId=async () => (await client.auth.getSession()).data.session?.user?.id || null;
+  // Before signing out, this phone or browser stops being the member's, so the next person to use it never gets their alerts.
+  // It never holds up signing out for more than a few seconds, or stops it.
+  async function leaveThisDevice() {
+    const cleanup=async () => {
+      if(isNativeApp()) { await phonePush?.signedOut(); return; }
+      const registration=await globalThis.navigator?.serviceWorker?.getRegistration?.();
+      const subscription=await registration?.pushManager?.getSubscription();
+      if(subscription) { await client.rpc('remove_push_subscription',{p_endpoint:subscription.endpoint}); await subscription.unsubscribe(); }
+    };
+    let timer;
+    try { await Promise.race([cleanup(), new Promise(done => { timer=setTimeout(done,4000); })]); } catch { /* sign out anyway */ }
+    finally { clearTimeout(timer); }
+  }
   return {
     mode: 'live', detailsEnabled: import.meta.env.VITE_LISTING_DETAILS_ENABLED === 'true',
     async getSession() {
@@ -153,7 +176,7 @@ export function makeService() {
       unwrap(await client.auth.verifyOtp({ email: email.trim(), token, type: 'email' }));
     },
     // Signing out here ends this browser's session only; the member's other devices stay signed in.
-    async signOut() { const { error } = await client.auth.signOut({ scope: 'local' }); if (error) throw error; },
+    async signOut() { await leaveThisDevice(); const { error } = await client.auth.signOut({ scope: 'local' }); if (error) throw error; },
     async profile(userId) {
       const [profile, permission, progress, stripeAccount] = await Promise.all([
         client.from('profiles').select('id,display_name,slug,shipping_address,phone_number,sms_opt_in').eq('id', userId).single(),
@@ -218,10 +241,13 @@ export function makeService() {
       return data;
     },
     async pushSubscriptionStatus() {
+      if(phonePush) return phonePush.status(await signedInUserId());
+      if(isNativeApp()) return {supported:false,subscribed:false};
       const subscription=await currentPushSubscription();
       return {supported:pushSupported(),subscribed:!!subscription};
     },
     async enableNotifications() {
+      if(phonePush) { await phonePush.enable(await signedInUserId()); return; }
       const vapidKey=import.meta.env.VITE_VAPID_PUBLIC_KEY;
       if(!vapidKey) throw new Error('Push notifications are not connected yet.');
       const subscription=await enablePush(vapidKey);
@@ -229,9 +255,15 @@ export function makeService() {
       unwrap(await client.rpc('save_push_subscription',{p_endpoint:json.endpoint,p_p256dh:json.keys.p256dh,p_auth:json.keys.auth}));
     },
     async disableNotifications() {
+      if(phonePush) { await phonePush.disable(); return; }
       const subscription=await disablePush();
-      if(subscription) await client.rpc('remove_push_subscription',{p_endpoint:subscription.endpoint}).catch(()=>{});
+      // The browser has already stopped listening; if the server can't be told now, send-push clears the dead entry on its next try.
+      if(subscription) { try { await client.rpc('remove_push_subscription',{p_endpoint:subscription.endpoint}); } catch { /* see above */ } }
     },
+    // The phone apps only: reconnect on opening the app, unhook if the session ended by itself, and open the right screen when an alert is tapped.
+    async refreshPushDevice() { if(phonePush) await phonePush.refresh(await signedInUserId()); },
+    async forgetPushDevice() { await phonePush?.forget(); },
+    onPushTap(handler) { return phonePush ? phonePush.onTap(handler) : () => {}; },
     async updateSmsPreferences(phone,optIn) { unwrap(await client.rpc('update_sms_preferences',{p_phone:phone,p_opt_in:optIn})); },
     async myAudits() { return unwrap(await client.from('audits').select('id,listing_id,verdict,explanation,created_at,listing_version').order('created_at', { ascending: false })); },
     async getTrivia(listingId) { return unwrap(await client.rpc('get_listing_trivia', { p_listing_id: listingId })); },

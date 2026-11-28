@@ -80,6 +80,9 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async pushSubscriptionStatus() {return {supported:false,subscribed:false};},
     async enableNotifications() {throw new Error('Push notifications require the connected app. Not available in this practice preview.');},
     async disableNotifications() {},
+    async refreshPushDevice() {},
+    async forgetPushDevice() {},
+    onPushTap() { return () => {}; },
     async updateSmsPreferences(phone,optIn) {
       requireUser();
       if(optIn) {

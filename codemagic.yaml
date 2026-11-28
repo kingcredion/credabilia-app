@@ -4,6 +4,8 @@
 #   2. Teams > Code signing identities > Android keystores: create/upload the Play upload keystore and name it "credabilia_upload".
 #   3. Environment variables > group "credabilia_build": the VITE_ values from .env.local (VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY,
 #      VITE_LISTING_DETAILS_ENABLED, VITE_APPLE_SIGNIN_ENABLED, VITE_GOOGLE_MAPS_API_KEY, VITE_VAPID_PUBLIC_KEY), marked secure, plus GCLOUD_SERVICE_ACCOUNT_CREDENTIALS for Play uploads later.
+# App notifications (docs/app-push-notifications-setup.md): the iPhone profile must be made AFTER Push Notifications is ticked on the app ID, or the build fails;
+# Android only gets notifications once android/app/google-services.json is in the project.
 workflows:
   ios-testflight:
     name: iPhone app to TestFlight

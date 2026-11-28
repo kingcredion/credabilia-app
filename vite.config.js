@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -20,6 +21,8 @@ function preloadAppChunk() {
 }
 
 export default defineConfig({
+  // The Android app may only register for notifications when Google's Firebase file is part of the build (see src/nativePush.js). Without it, registering crashes the app.
+  define: { __ANDROID_PUSH__: JSON.stringify(existsSync(new URL('./android/app/google-services.json', import.meta.url))) },
   plugins: [
     react(),
     preloadAppChunk(),

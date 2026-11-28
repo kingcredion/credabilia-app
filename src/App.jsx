@@ -39,6 +39,8 @@ import { setPageHead } from './pageHead.js';
 import { listingSeo, categoryDescription, HOME_DESCRIPTION, STATIC_PAGES } from './seoText.js';
 import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 import { BuyAssurance } from './BuyAssurance.jsx';
+import { pushLinkTarget } from './nativePush.js';
+import { PhoneAlertsPrompt } from './PhoneAlertsPrompt.jsx';
 import { LIST_INTENT_KEY, captureListIntent, hasFreshListIntent, isSellHost } from './listIntent.js';
 import { captureGiveawayParam, captureReferralParam, clearGiveawayIntent, clearReferral, hasFreshGiveawayIntent, readReferral, rememberGiveawayIntent } from './giveaway.js';
 import { FirstListingCard, FirstListingCelebration, PayoutIntro } from './FirstListing.jsx';
@@ -1535,7 +1537,8 @@ function NotificationSettings() {
   if (!status || !status.supported) return null;
   return <div className="evidence-box"><h3>Notifications</h3>
     {status.subscribed && <p className="saved-note" role="status"><Check size={15} aria-hidden="true"/>Notifications are on for this device</p>}
-    <p className="field-note">{status.subscribed ? 'You’ll get a push notification here for new messages and refund updates.' : 'Turn on push notifications for new messages and refund updates on this device.'}</p>
+    <p className="field-note">{status.subscribed ? 'You’ll get a notification here for messages, sales, shipping, bids and refunds.' : 'Get a notification on this device for messages, sales, shipping, bids and refunds.'}</p>
+    {status.blocked && !status.subscribed && <p className="field-note">Notifications are turned off for Credabilia in your phone’s Settings. Turn them on there first.</p>}
     {error && <p role="alert" className="error">{error}</p>}
     <button type="button" className="text-button" onClick={toggle} disabled={busy}>{busy ? 'Working…' : status.subscribed ? 'Turn off notifications' : 'Enable notifications'}</button>
   </div>;
@@ -2363,6 +2366,7 @@ export default function App() {
   const [conversations, setConversations] = useState([]), [focusConversationId, setFocusConversationId] = useState(null), [selectedConversationId, setSelectedConversationId] = useState(null);
   const [itemsHasMore, setItemsHasMore] = useState(false), [loadingMore, setLoadingMore] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [loadedRevision, setLoadedRevision] = useState(null), [pushTap, setPushTap] = useState(null); // a tapped phone notification waits here until the data is loaded
   const [soldPreview, setSoldPreview] = useState(null);
   const refresh = () => setRevision(v => v + 1);
   // Giveaway (docs/giveaway-and-tickets-spec.md): the pinned card, the member's own ticket numbers, a win banner, and the referral hand-off. Every call is optional so a
@@ -2408,7 +2412,7 @@ export default function App() {
     let alive = true; setLoading(true);
     Promise.all([service.listings(), session ? service.profile(session.user.id) : null, session ? service.myAudits() : [], session ? service.myFavoriteIds() : [], session ? service.myPurchases() : [], session ? service.mySales() : [], session ? service.myNotifications() : [], session ? service.myOpenBuyRequests() : [], session ? service.myBuyRequests() : [], session ? service.listConversations() : [], session ? service.myPayoutStatus().catch(() => []) : [], session ? service.myEndedListings().catch(() => []) : []])
       .then(([listings, account, myAudits, favorites, myPurchases, mySales, myNotifications, myOpenBuyRequests, myBuyRequests, myConversations, myPayoutStatus, myEnded]) => { if (alive) { setItems(listings); setItemsHasMore(listings.length >= LISTINGS_PAGE_SIZE); setProfile(account); setAudits(myAudits); setFavoriteIds(favorites); setPurchases(myPurchases); setSales(mySales); setNotifications(myNotifications); setBuyRequests(myOpenBuyRequests); setSellerBuyRequests(myBuyRequests); setConversations(myConversations); setPayoutStatus(myPayoutStatus); setEndedListings(myEnded); } })
-      .catch(err => { if (alive) setError(err.message); }).finally(() => { if (alive) setLoading(false); });
+      .catch(err => { if (alive) setError(err.message); }).finally(() => { if (alive) { setLoading(false); setLoadedRevision(revision); } });
     return () => { alive = false; };
   }, [session, revision, authReady]);
   // Photos: the links to them expire, and a phone app can sit in the background for hours. Fetch fresh links, quietly (no loading screen), when the app
@@ -2616,6 +2620,28 @@ export default function App() {
       setWorkspace('seller'); setSellerTab('requests'); setSelectedId(null);
     } catch { /* storage unavailable: the link just opens the site */ }
   }, [authReady, loading, session]);
+  // The phone apps' notifications. A tap (also the one that opens the app) reloads first, so the new sale, message or bid is there to open.
+  useEffect(() => service.onPushTap?.(url => { setPushTap({ url }); refresh(); }), []);
+  // Opening the app signed in keeps this phone's registration fresh; if the session ended by itself, this phone is unhooked.
+  useEffect(() => {
+    if (!authReady) return;
+    const job = session ? service.refreshPushDevice?.() : service.forgetPushDevice?.();
+    job?.catch(() => {}); // alerts are never a reason to show an error here
+  }, [authReady, session?.user?.id]);
+  useEffect(() => {
+    if (!pushTap || !authReady || !session || !profile || loading || loadedRevision !== revision) return;
+    setPushTap(null);
+    const target = pushLinkTarget(pushTap.url);
+    if (!target) return;
+    setModal(null);
+    if (target.kind === 'conversation') { setWorkspace('messages'); setSelectedId(null); setFocusConversationId(target.id); return; }
+    // The bell already knows where each kind of order alert leads (to ship, requests, ended auctions...).
+    const waiting = notifications.find(n => n.listing_id === target.id && n.kind !== 'message') || notifications.find(n => n.listing_id === target.id);
+    if (waiting) { focusNotification(waiting); return; }
+    if (items.some(item => item.id === target.id) || buyRequests.some(r => r.listing_id === target.id)) { setWorkspace('collector'); setSelectedId(target.id); return; }
+    const thread = conversations.find(c => c.listing_id === target.id);
+    setWorkspace('messages'); setSelectedId(null); if (thread) setFocusConversationId(thread.id);
+  }, [pushTap, authReady, session, profile, loading, loadedRevision, revision]);
   if (service.mode === 'unconfigured') return <main className="setup"><div className="brand"><Brand/></div><h1>The new foundation is ready to connect.</h1><p>Configure your Supabase project URL and public publishable key to enable email sign-in. Local development also includes a separate sample workspace.</p><p>See README.md for the Supabase setup steps. No real accounts are active in this build yet.</p></main>;
   if (legalPage === 'terms') return <TermsPage/>;
   if (legalPage === 'privacy') return <PrivacyPage/>;
@@ -2815,6 +2841,7 @@ export default function App() {
           <AuditQueue key={session?.user?.id || 'anon'} items={filtered} session={session} profile={profile} onNeedLogin={() => setModal('login')} onAudited={result => { setNotice(result.xp_earned ? 'Audit recorded. +5 participation XP.' : 'Your audit is already recorded.'); refresh(); }} focusItemId={focusAuditItemId} onFocused={() => setFocusAuditItemId(null)}/>
         </> : workspace === 'messages' ? <>
           {!selectedConversationId && <section className="hero messages-hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>YOUR CONVERSATIONS</p><h1>Every chat.<br/><em>In one place.</em></h1><p>Message a seller from any listing to ask a question or arrange a meetup — every conversation stays tied to the item it's about.</p></div><div className="hero-mascot"><img src="/brand/king-credion-messages-v4-960.webp" srcSet="/brand/king-credion-messages-v4-560.webp 560w, /brand/king-credion-messages-v4-960.webp 960w" sizes="(max-width: 720px) 360px, 460px" width="960" height="960" alt="King Credion receiving a wax-sealed letter from his crowned messenger pigeon" decoding="async"/></div></section>}
+          {!selectedConversationId && session && <PhoneAlertsPrompt service={service} userId={session.user.id}/>}
           <div className="clarity-contents" data-clarity-mask="True"><MessagesInbox conversations={conversations} session={session} service={service} focusConversationId={focusConversationId} onFocused={() => setFocusConversationId(null)} selectedConversationId={selectedConversationId} onSelect={setSelectedConversationId} onOpenListing={openListingFromThread} onRead={refresh} onClear={clearConversation} purchases={purchases} sales={sales} payoutByPurchase={payoutByPurchase} actionConversationIds={actionConversationIds} onOrderChanged={refresh}/></div>
         </> : selected ? <>
           <button className="back-button" onClick={() => setSelectedId(null)}><ArrowLeft size={17}/>Back to listings</button>

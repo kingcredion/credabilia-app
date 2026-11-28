@@ -1,5 +1,8 @@
 {
   "appId": "com.credabilia.app",
   "appName": "Credabilia",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["banner", "list", "sound"] }
+  }
 }

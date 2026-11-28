@@ -154,7 +154,7 @@ export function TermsPage() {
 }
 
 export function PrivacyPage() {
-  return <LegalShell title="Privacy Policy" current="privacy">
+  return <LegalShell title="Privacy Policy" current="privacy" updated="November 28, 2026">
     <section>
       <p>This Privacy Policy explains what information Credabilia LLC ("Credabilia," "we," "us," or "our") collects through credabilia.com, credabilia.app, and related apps (the "Service"), how we use it, and who we share it with. It's part of our <a href="/terms">Terms of Service</a>.</p>
     </section>
@@ -168,6 +168,7 @@ export function PrivacyPage() {
     <p>Messages you send to another user about an order, and messages you send to our AI support assistant, King Credion, including by phone if you call our support line. If you use "Report a problem", we also record the page you were on and your browser type to help us find the problem.</p>
     <h3>Mobile number and notification choices</h3>
     <p>If you opt in to text-message alerts, we collect your mobile number, the time you opted in, and your notification preferences. Adding a mobile number is optional, and alerts stay off unless you turn them on.</p>
+    <p>If you turn on notifications, we also store the identifier that Apple, Google, or your browser gives for that phone or browser, linked to your account, so we can send them. Notifications are off unless you turn them on. Turning them off, signing out on that device, or deleting your account disconnects it.</p>
     <h3>Community activity</h3>
     <p>Assessments you submit on other members' listings, and your trivia responses and participation/learning XP.</p>
     <h3>Information we don't collect</h3>
@@ -195,6 +196,7 @@ export function PrivacyPage() {
       <li><strong>Photoroom</strong> — removing the background from item photos you upload;</li>
       <li><strong>Klaviyo</strong> — sending the account and order emails described in our Terms;</li>
       <li><strong>Twilio</strong> — delivering text-message alerts you opt in to, and our phone support line;</li>
+      <li><strong>Apple, Google, and your browser's notification service</strong> — delivering notifications to your phone or browser if you turn them on. A notification can include an item title, another member's display name, or the start of a message;</li>
       <li><strong>Vapi</strong> — the voice assistant that answers calls to our phone support line, including converting speech to text;</li>
       <li><strong>Vercel</strong> — website hosting and privacy-friendly visit counts, as described in Section 5;</li>
       <li><strong>Microsoft</strong> — Microsoft Clarity, which records how visitors use our website so we can improve it, as described in Section 5;</li>

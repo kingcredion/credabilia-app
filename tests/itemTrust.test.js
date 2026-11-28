@@ -17,6 +17,7 @@ test('the note under the buy button says only what the Terms say, and never prom
   assert.match(shown, /href="\/terms#refunds"/);
   assert.match(legal, /<h2 id="refunds">10\. Refunds, returns, and disputes<\/h2>/);
   assert.match(legal, /window\.location\.hash\.slice\(1\)/, 'the link lands on the refund section');
+  assert.match(await read('src/showroom.css'), /\.legal-page h2\[id\] \{ scroll-margin-top: 100px; \}/, 'and the pinned bar at the top does not cover its heading');
 });
 
 test('it sits right under the buy button on a listing, but not on your own item or the giveaway prize', async () => {
