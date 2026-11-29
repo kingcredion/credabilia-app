@@ -33,15 +33,16 @@ function EnterButton({ giveaway, onEnter, busy, isAdmin }) {
   return <button type="button" className="giveaway-enter" disabled={busy} onClick={onEnter}>Enter the giveaway <ArrowRight size={16}/></button>;
 }
 
-// The prize itself on the closed banner: the small see-through copy of its photo, or the full photo if that fails.
-function PrizeCutout({ giveaway, item }) {
+// The prize itself, with nothing behind it. The closed banner uses the small see-through copy of its photo (or the full photo if that fails);
+// the open card shows it bigger, so it uses the full photo to stay sharp.
+function PrizeCutout({ giveaway, item, sharp = false }) {
   const photo = item?.media?.find(asset => asset.kind === 'item')?.url || item?.media?.[0]?.url;
   const [full, setFull] = useState(false);
   useEffect(() => setFull(false), [photo]);
   if (!photo) return null;
   const crop = prizeCrop(giveaway);
   return <span className={crop ? 'giveaway-cutout is-cropped' : 'giveaway-cutout'} style={crop?.frame} aria-hidden="true">
-    <img src={full ? photo : thumbUrl(item.id, photo)} onError={() => setFull(true)} alt="" style={crop?.image} decoding="async"/>
+    <img src={sharp || full ? photo : thumbUrl(item.id, photo)}onError={() => setFull(true)} alt="" style={crop?.image} decoding="async"/>
   </span>;
 }
 
@@ -59,7 +60,7 @@ export function GiveawayCard({ giveaway, item, onOpen, onEnter, busy, isAdmin, i
     </button>
     {expanded && <>
     <button type="button" className="giveaway-photo" onClick={onOpen} aria-label={`View the giveaway prize: ${giveaway.title}`}>
-      <ItemArt kind={item?.artwork} category={item?.category} photo={item?.media?.[0]?.url} thumbId={item?.id}/>
+      {item?.media?.length ? <PrizeCutout giveaway={giveaway} item={item} sharp/> : <ItemArt kind={item?.artwork} category={item?.category}/>}
     </button>
     <div className="giveaway-body">
       <h3>{giveaway.title}</h3>

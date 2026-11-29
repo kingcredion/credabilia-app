@@ -21,6 +21,9 @@ test('the home page has one giveaway banner, only while a giveaway is running: t
   assert.doesNotMatch(app + card, /GiveawayPromo/);
   assert.match(card, /<GiveawayRibbon\/>\s*\{!expanded && <><strong>\{prizeShortName\(giveaway\)\}<\/strong>/);
   assert.match(card, /\{!expanded && <PrizeCutout giveaway=\{giveaway\} item=\{item\}\/>\}/);
+  // Open, it is the same see-through prize straight on the green: no framed photo box behind it.
+  assert.match(card, /<PrizeCutout giveaway=\{giveaway\} item=\{item\} sharp\/>/);
+  assert.doesNotMatch(card.split('export function GiveawayCard')[1].split('export function GiveawayPanel')[0], /<ItemArt[^>]*photo=/);
 });
 
 test('the banner zooms in on the glove inside its see-through photo, and shows any other prize whole', () => {
