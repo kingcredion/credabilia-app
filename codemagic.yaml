@@ -5,7 +5,7 @@
 #   3. Environment variables > group "credabilia_build": the VITE_ values from .env.local (VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY,
 #      VITE_LISTING_DETAILS_ENABLED, VITE_APPLE_SIGNIN_ENABLED, VITE_GOOGLE_MAPS_API_KEY, VITE_VAPID_PUBLIC_KEY), marked secure, plus GCLOUD_SERVICE_ACCOUNT_CREDENTIALS for Play uploads later.
 # App notifications (docs/app-push-notifications-setup.md): the iPhone profile must be made AFTER Push Notifications is ticked on the app ID, or the build fails;
-# Android only gets notifications once android/app/google-services.json is in the project.
+# Android only gets notifications once the secure variable ANDROID_FIREBASE_CONFIG_BASE64 holds Google's google-services.json.
 workflows:
   ios-testflight:
     name: iPhone app to TestFlight
@@ -60,6 +60,16 @@ workflows:
       node: 22
       java: 21
     scripts:
+      # Google's Firebase settings file is not kept in the code. It comes from a secure Codemagic variable (group credabilia_build), and must be in place
+      # BEFORE the web app is built, which is when notifications are switched on for Android (see vite.config.js).
+      - name: Add Google's Firebase settings for app notifications
+        script: |
+          if [ -n "$ANDROID_FIREBASE_CONFIG_BASE64" ]; then
+            echo "$ANDROID_FIREBASE_CONFIG_BASE64" | base64 --decode > android/app/google-services.json
+            grep -q '"com.credabilia.app"' android/app/google-services.json || { echo "This Firebase file is not for com.credabilia.app"; exit 1; }
+          else
+            echo "ANDROID_FIREBASE_CONFIG_BASE64 is not set: this Android build will NOT offer notifications."
+          fi
       - name: Build the web app and copy it into the Android project
         script: |
           npm ci

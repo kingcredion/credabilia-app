@@ -52,8 +52,16 @@ At console.firebase.google.com. Cloud Messaging is free.
 
 1. Create a project named "Credabilia". Google Analytics is not needed, so leave it off.
 2. Add an **Android** app with the package name `com.credabilia.app`.
-3. Download **google-services.json**. This file goes into the project at `android/app/google-services.json`. It identifies the app and is not the secret key. Tell Claude where you saved it.
-4. Project settings → **Service accounts** → **Generate new private key**. This `.json` **is secret**. Paste its contents into `FCM_SERVICE_ACCOUNT` above, then delete the downloaded file.
+3. Download **google-services.json**. It stays out of the code (the code appears to be public). Copy it as one line of text with this PowerShell command, which shows nothing:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\Downloads\google-services.json")) | Set-Clipboard
+   ```
+
+   In Codemagic, add a variable named `ANDROID_FIREBASE_CONFIG_BASE64` in the group `credabilia_build`, marked **Secret**, and paste.
+4. The sender's key (done November 28). The key belongs to `credabilia-push@credabilia.iam.gserviceaccount.com`, which has only the **Firebase Cloud Messaging API Admin** role. Don't use Firebase's **Generate new private key** button: its built-in account can do much more. This `.json` **is secret**. Paste its contents into `FCM_SERVICE_ACCOUNT` above, then delete the downloaded file.
+
+   To replace the key later: the company rule `iam.disableServiceAccountKeyCreation` blocks new keys. At the company level, give your account **Organization Policy Administrator**. For the Credabilia project only, override the rule to **Not enforced**. Create the key under that account's **Keys** tab. Then set the rule back to **Inherit parent's policy**, remove the added role, and delete the old key.
 
 ## Store privacy answers
 

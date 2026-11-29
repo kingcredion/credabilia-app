@@ -92,7 +92,7 @@ test('the home page hero has a podcast button next to the store buttons, on the 
   const app = squash(await read('src/App.jsx'));
   assert.match(app, /workspace === 'collector' && !isNativeApp\(\) && <div className="store-links">/, 'website Discover only: the phone apps carry their own bundle and /podcast is a website page');
   const storeRow = app.split('<div className="store-links">')[1].split('</div>}')[0];
-  assert.match(storeRow, /href=\{APP_STORE_URL\}[\s\S]*app-store-badge-en\.svg[\s\S]*Download on the App Store[\s\S]*Get it on Google Play[\s\S]*<a className="store-link store-link-live store-link-podcast" href="\/podcast"><img src="\/brand\/podcast-microphone-96\.webp"[\s\S]*Listen to the[\s\S]*Podcast/, 'after the two store buttons');
+  assert.match(storeRow, /href=\{APP_STORE_URL\}[\s\S]*app-store-badge-en\.svg[\s\S]*Download on the App Store[\s\S]*Get it on Google Play[\s\S]*<a className="podcast-badge" href="\/podcast"><img src="\/brand\/kingdom-podcast-badge-v2-640\.webp"[^>]*alt="Listen to the Kingdom Podcast"/);
   assert.doesNotMatch(storeRow, /spotify/i, 'the player stays on /podcast and loads only when a visitor asks');
   assert.doesNotMatch(app, /PodcastBar|podcast-bar/, 'the separate bar is gone: the hero button replaced it');
 });

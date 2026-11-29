@@ -53,6 +53,10 @@
 .get-app { margin: 28px 0 0; padding: 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
 .get-app h2 { margin: 0 0 12px; font-size: 17px; }
 .get-app .store-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+/* The podcast badge is its own artwork: shown tall enough that "Listen to the" can be read, and never wider than the screen. */
+.podcast-badge { display: block; line-height: 0; border-radius: 11px; }
+.podcast-badge img { width: 230px; max-width: 100%; height: auto; }
+.podcast-badge:hover { box-shadow: 0 0 0 3px #f3b82347; }
 
 /* Store badges in the top bar: beside the account buttons on wider screens, in their own row under the logo on phones. */
 .top-badges { display: flex; flex-shrink: 0; align-items: center; gap: 10px; }
@@ -64,3 +68,12 @@
   .app .topbar.with-store-badges { flex-wrap: wrap; row-gap: 2px; min-height: 0; padding-bottom: 10px; }
   .with-store-badges .top-badges { order: 5; flex-basis: 100%; }
 }
+
+/* King's Collection items stand on their own display: the green spotlight and gold stand used in the King's Collection carousel. Other sellers' items keep the plain mat. */
+.discover-card.is-kings { border-color: #ad9156; }
+.discover-card.is-kings .discover-photo { position: relative; height: auto; aspect-ratio: 1; background: radial-gradient(ellipse 44% 42% at 50% 44%, #e8f5dc66, #e8f5dc26 55%, transparent 75%), #123c2c url('/brand/kings-collection-display-background-v1.webp') center / 100% 100% no-repeat; }
+/* The item sits with its lower edge on the stand. */
+.discover-card.is-kings .discover-photo > * { position: absolute; left: 3%; top: 0; width: 94%; height: 89%; min-height: 0; background: transparent; }
+.discover-card.is-kings .discover-photo img { object-fit: contain; object-position: center bottom; }
+/* A little shorter on phones, so the four items still fit on the first screen. */
+@media (max-width: 720px) { .discover-card.is-kings .discover-photo { height: auto; aspect-ratio: 4 / 3; } }

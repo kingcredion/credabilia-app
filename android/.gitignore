@@ -62,7 +62,8 @@ captures/
 .cxx/
 
 # Google Services (e.g. APIs or Firebase)
-# google-services.json
+# Kept out of the code: Codemagic adds it from a secure variable.
+app/google-services.json
 
 # Freeline
 freeline.py

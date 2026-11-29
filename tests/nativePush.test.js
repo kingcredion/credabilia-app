@@ -302,3 +302,11 @@ test('the app\'s notification code runs before the pages that finish early, as R
   const early = app.indexOf("if (service.mode === 'unconfigured') return <main");
   for (const hook of ['service.onPushTap?.(', 'service.refreshPushDevice?.()', 'const target = pushLinkTarget(pushTap.url);']) assert.ok(app.indexOf(hook) > 0 && app.indexOf(hook) < early, hook);
 });
+
+test("Google's Firebase file stays out of the code and reaches the Android build before the web app is built", async () => {
+  const yaml = await read('codemagic.yaml'), android = yaml.slice(yaml.indexOf('  android-play:'));
+  assert.match(await read('android/.gitignore'), /^app\/google-services\.json$/m);
+  assert.ok(android.indexOf('base64 --decode > android/app/google-services.json') > 0);
+  assert.ok(android.indexOf('base64 --decode > android/app/google-services.json') < android.indexOf('npm run build'));
+  assert.ok(android.includes(`grep -q '"com.credabilia.app"' android/app/google-services.json`), 'a file for another app stops the build');
+});

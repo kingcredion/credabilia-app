@@ -32,7 +32,7 @@ export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell }) {
     {(loading || featured.length > 0) && <div className="discover-featured">
       <h2>{loading && !featured.length ? 'Loading items…' : allKings ? 'From the King’s Collection' : 'On Credabilia now'}</h2>
       <div className="discover-grid">
-        {featured.length ? featured.map(item => <a key={item.id} className="discover-card" href={`/item/${item.id}`}
+        {featured.length ? featured.map(item => <a key={item.id} className={item.king_collection ? 'discover-card is-kings' : 'discover-card'} href={`/item/${item.id}`}
           onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); onOpen(item.id); }}>
           <span className="discover-photo"><ItemArt kind={item.artwork} category={item.category} photo={photoOf(item)} thumbId={item.id} eager/></span>
           <span className="discover-title">{item.title}</span>
