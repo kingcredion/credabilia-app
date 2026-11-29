@@ -47,7 +47,7 @@ export function MessageThread({ conversationId, service, session, counterpartyLa
       : !messages.length ? <p className="field-note">No messages yet. Say hello.</p>
       : <div className="chat-log" ref={logRef}>{messages.map(message => <div key={message.id} className={`recorded chat-bubble ${message.sender_id === session?.user.id ? 'mine' : 'theirs'}`}><div><strong>{message.sender_id === session?.user.id ? 'You' : message.sender_name}</strong><p>{message.body}</p></div></div>)}</div>}
     {error && <p role="alert" className="error">{error}</p>}
-    <form className="form-row" onSubmit={submit}>
+    <form className="message-composer" onSubmit={submit}>
       <label>Your message<textarea value={body} onChange={event => setBody(event.target.value)} rows={2} maxLength={2000} placeholder="Ask a question…" disabled={busy}/></label>
       <button className="primary" disabled={busy || !body.trim()}>{busy ? 'Sending…' : 'Send'}</button>
     </form>

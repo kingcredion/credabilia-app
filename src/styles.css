@@ -384,3 +384,13 @@ dialog.login-dialog::backdrop{background:radial-gradient(ellipse at 50% 38%,#c9a
 .marketplace-photo-trim{padding:12px;background:var(--marketplace-photo-bg)}
 .marketplace-photo-trim>.listing-cover,.marketplace-photo-trim>.item-art{background:var(--marketplace-photo-bg);border-radius:14px}
 .issuer-profile{margin:10px 0;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2,transparent)}.issuer-profile h4{margin:0 0 6px}.issuer-profile h5{margin:10px 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}.issuer-profile ul{margin:0;padding-left:18px}.issuer-profile li{margin:3px 0}
+
+/* A conversation keeps a readable width on desktop. The box to write in takes the row, with Send beside it. */
+.conversation-view{width:100%;max-width:860px;margin:0 auto}
+.conversation-view .thread-header-row{margin-bottom:14px}
+.conversation-view .thread-header-row .back-button{margin:0}
+.chat-bubble.recorded p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.message-composer{display:flex;align-items:flex-end;gap:10px;width:100%;margin-top:12px}
+.message-composer label{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.message-composer textarea{width:100%;min-height:52px;resize:vertical;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;font-weight:400;line-height:1.4}
+.message-composer button{flex:0 0 auto;justify-content:center;min-width:104px;min-height:52px;margin:0}

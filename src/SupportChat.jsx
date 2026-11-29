@@ -73,7 +73,7 @@ export function SupportChat({ service }) {
           {busy && <div className="support-message theirs"><img className="support-avatar" src="/brand/king-credion-assistant-v3-96.webp" alt=""/><div className="recorded typing-dots"><span/><span/><span/></div></div>}
         </div>}
     {error && <p role="alert" className="error">{error}</p>}
-    <form className="form-row" onSubmit={submit}>
+    <form className="message-composer" onSubmit={submit}>
       <label>Your message<textarea value={body} onChange={event => setBody(event.target.value)} rows={2} maxLength={2000} placeholder="Ask King Credion a question…" disabled={busy}/></label>
       <button className="primary" disabled={busy || !body.trim()}>{busy ? 'Sending…' : 'Send'}</button>
     </form>

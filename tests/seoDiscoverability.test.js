@@ -79,14 +79,14 @@ test('the client never adds structured data, so a crawler is never given a secon
 });
 
 test('item cards, category filters and the Kings Collection are real links, and a modified click is left to the browser', async () => {
-  const app = squash(await read('src/App.jsx')), carousel = squash(await read('src/KingsCollectionCarousel.jsx'));
+  const app = squash(await read('src/App.jsx')), hero = squash(await read('src/DiscoverHero.jsx'));
   assert.match(app, /\['All items', \.\.\.CATEGORIES\]\.map\(c => <a key=\{c\} href=\{pathForBrowse\(c\)\}/);
   assert.match(app, /const Card = collectionFilter === 'owned' \? 'button' : 'a'; return <Card \{\.\.\.\(Card === 'a' \? \{ href: `\/item\/\$\{item\.id\}` \} : \{\}\)\}/, 'the owned-items view keeps its order buttons');
   assert.match(app, /const isPlainClick = event => event\.button === 0 && !event\.metaKey && !event\.ctrlKey && !event\.shiftKey && !event\.altKey;/);
   assert.match(app, /event\.preventDefault\(\); event\.stopPropagation\(\); toggleFavorite\(item\.id\)/, 'the heart inside a link must not follow the link');
   assert.match(app, /event\.preventDefault\(\); event\.stopPropagation\(\); messageSeller\(item\.id\)/);
-  assert.match(carousel, /<a href=\{'\/item\/' \+ item\.id\} className="royal-product"/);
-  assert.doesNotMatch(carousel, /<button type="button" className="royal-product"/);
+  assert.match(hero, /<a key=\{item\.id\} className=\{item\.king_collection \? 'discover-card is-kings' : 'discover-card'\} href=\{`\/item\/\$\{item\.id\}`\}/);
+  assert.doesNotMatch(app, /KingsCollectionCarousel/, 'the home page shows the Kings Collection once, in the cards at the top');
 });
 
 test('podcast pages: the page links every episode, the sitemap lists only episodes open to search, and the footer links to /podcast', async () => {
