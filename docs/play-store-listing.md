@@ -34,7 +34,7 @@ Prefer local pickup? Items can be handed off at a police-station safe-exchange s
 MESSAGES, ALERTS AND MORE
 Ask a seller a question, arrange a meetup, and get notified about bids, orders and shipping. Rate sales and read real reviews from other collectors.
 
-Sign in with Google or an email code. Delete your account any time from Profile and settings.
+Sign in with Google or an email code. Delete your account any time from Profile > Privacy and account.
 
 Questions? support@credabilia.com or 1 (866) 750-0255.
 
@@ -43,7 +43,7 @@ Questions? support@credabilia.com or 1 (866) 750-0255.
 - Contact email (public): kingcredion@credabilia.com. Phone: +1 866 750 0255. Website: https://credabilia.com
 - Privacy policy URL: https://credabilia.com/privacy
 - Countries: United States only (matches the iPhone app).
-- Account deletion URL (Data safety requires a web link): https://credabilia.com/ (Profile and settings > Delete account); confirm a public help page exists before submitting (https://credabilia.com/help).
+- Account deletion URL (Data safety requires a web link): https://credabilia.com/ (Profile > Privacy and account > Delete account); confirm a public help page exists before submitting (https://credabilia.com/help).
 
 ## App access (Play review login)
 Select "All or some functionality is restricted". Instructions: on the sign-in screen tap "Review Team sign-in" (no code needed; the account is appreview@credabilia.com). Browsing Discover needs no sign-in. The review account can create private test listings, use the audit queue and messages; it cannot buy or bid. Real payments are live, so please do not buy real items.
@@ -73,4 +73,4 @@ Collected, linked to the user, not sold, required for the app to work unless not
 - App activity: items viewed, bids, searches in the app.
 - App info and performance: crash/diagnostic data if collected (web analytics are not used inside the app builds; confirm).
 Shared with third parties for app functions: Stripe (payments), Shippo (shipping), OpenAI and Photoroom (listing photos for AI drafting and background removal), Klaviyo and Twilio (email and SMS the user receives), Google (Maps and sign-in).
-Data deletion: users can delete their account in Profile and settings; request by email to support@credabilia.com.
+Data deletion: users can delete their account in Profile > Privacy and account; request by email to support@credabilia.com.

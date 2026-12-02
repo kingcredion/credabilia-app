@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check, Copy, Gift } from 'lucide-react';
+import { ArrowRight, Check, Copy, Gift, Share2 } from 'lucide-react';
 import { ItemArt, money } from './ItemArt.jsx';
 import { thumbUrl } from './thumbUrl.js';
 import { GIVEAWAY_REQUIREMENT, MAILIN_EMAIL, eligibleStates, elapsedPercent, minAgeFor, oddsLine, prizeCrop, prizeShortName, promoHeadline, referralLink, statesNote, ticketLine, timeLeft } from './giveaway.js';
@@ -35,7 +35,7 @@ function EnterButton({ giveaway, onEnter, busy, isAdmin }) {
 
 // The prize itself, with nothing behind it. The closed banner uses the small see-through copy of its photo (or the full photo if that fails);
 // the open card shows it bigger, so it uses the full photo to stay sharp.
-function PrizeCutout({ giveaway, item, sharp = false }) {
+export function PrizeCutout({ giveaway, item, sharp = false }) {
   const photo = item?.media?.find(asset => asset.kind === 'item')?.url || item?.media?.[0]?.url;
   const [full, setFull] = useState(false);
   useEffect(() => setFull(false), [photo]);
@@ -103,13 +103,14 @@ export function GiveawayPanel({ giveaway, item, referral, onEnter, busy, isAdmin
 }
 
 // The step after "Enter": agree to the rules, then (if needed) finish Stripe setup. The caller wraps it in the app's Modal.
-export function GiveawayEnterForm({ giveaway, onEnter, onConnectStripe, onDone }) {
-  const [agreed, setAgreed] = useState(false), [stateCode, setStateCode] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState(giveaway?.me?.entered ? giveaway : null);
+export function GiveawayEnterForm({ giveaway, onEnter, onConnectStripe, onDone, onShare }) {
+  const [agreed, setAgreed] = useState(false), [stateCode, setStateCode] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState(giveaway?.me?.entered ? giveaway : null), [shareNote, setShareNote] = useState(''), [shareLink, setShareLink] = useState('');
   const states = eligibleStates(giveaway.excluded_states);
+  async function share() { const outcome = await onShare?.(); if (outcome?.note) setShareNote(outcome.note); setShareLink(outcome?.link || ''); if (outcome?.done) onDone?.(); }
   async function confirm() { setBusy(true); setError(''); try { setResult(await onEnter(stateCode)); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   if (result?.me?.entered) return <div className="form-stack giveaway-form">
     {result.me.ready
-      ? <><h3><Check size={18}/> You're in!</h3><p>{ticketLine(result.me)}</p><p className="field-note">List an item, or share your link, to earn more tickets.</p><button type="button" className="primary" onClick={onDone}>Done</button></>
+      ? <><h3><Check size={18}/> You're in!</h3><p>{ticketLine(result.me)}</p><p className="field-note">Invite friends and family: everyone who joins through your link and finishes Stripe setup earns you a ticket. Listing an item earns tickets too.</p>{onShare && <button type="button" className="primary giveaway-share" onClick={share}><Share2 size={17}/> Share my link</button>}{shareNote && <p role="status" className="field-note">{shareNote}</p>}{shareLink && <code className="welcome-link">{shareLink}</code>}<button type="button" className={onShare ? 'text-button' : 'primary'} onClick={onDone}>Done</button></>
       : <><h3>One more step</h3><p>Your entry is saved. To confirm it, finish payout setup with Stripe. It is free, and Stripe collects the ID and bank details, so Credabilia never sees them. Your tickets start counting as soon as Stripe verifies your account.</p>
         <button type="button" className="primary" onClick={onConnectStripe}>Finish payout setup <ArrowRight size={16}/></button><button type="button" className="text-button" onClick={onDone}>Later</button></>}
   </div>;

@@ -3,5 +3,7 @@ Allow: /
 # Private or technical addresses, never meant to appear in search: the sign-in return page and the server functions. Item photos are served from /img/item/, which stays open.
 Disallow: /auth/
 Disallow: /api/
+# The member's own Account pages (dashboard, settings, admin) are private. Public profiles (credabilia.com/<link>) stay open.
+Disallow: /account
 
 Sitemap: https://credabilia.com/sitemap.xml

@@ -34,7 +34,7 @@ test('nothing on the site offers, badges or explains Founding 100 any more', asy
 });
 
 test('"founding" stays reserved, so no member can take the old address as a store name', async () => {
-  assert.match(await read('middleware.js'), /'marketplace', 'founding'\]\)/);
+  assert.match(await read('middleware.js'), /'marketplace', 'founding', 'account', 'profile', 'settings'\]\)/);
 });
 
 test('the private invitation list is not in any public or committed file', async () => {

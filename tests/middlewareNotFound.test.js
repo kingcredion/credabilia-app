@@ -35,7 +35,7 @@ test('a crawler asking for a storefront or item that does not exist is told 404 
 
 test('a real storefront and a real item still get their normal 200 page with their own title', async () => {
   const restore = withFetch({
-    get_storefront: () => ({body: {display_name: 'King Credion', sales_count: 0, listings: []}}),
+    get_storefront: () => ({body: {display_name: 'King Credion', sales_count: 0, listings: [{id: '22222222-2222-4222-8222-222222222222', title: 'Signed Bat', category: 'Sports', price_cents: 1000, media: []}]}}),
     get_listing_preview: () => ({body: {title: 'Signed Ball', price_cents: 5000, category: 'Sports', description: 'A ball.'}}),
   });
   try {

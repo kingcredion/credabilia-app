@@ -14,7 +14,7 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const SITE_ORIGIN = 'https://credabilia.com';
 const DEFAULT_IMAGE = SITE_ORIGIN + '/brand/app-icons/crown-c/web/icon-512.png';
-const RESERVED_SLUGS = new Set(['terms', 'privacy', 'help', 'auth', 'kingdom', 'kingcredion', 'item', 'sell', 'certificate', 'giveaway-rules', 'category', 'podcast', 'marketplace', 'founding']);
+const RESERVED_SLUGS = new Set(['terms', 'privacy', 'help', 'auth', 'kingdom', 'kingcredion', 'item', 'sell', 'certificate', 'giveaway-rules', 'category', 'podcast', 'marketplace', 'founding', 'account', 'profile', 'settings']);
 // Includes Google's other fetchers (Search Console's live URL test is "Google-InspectionTool", which does not say "bot"), speed-test tools, and spiders that call themselves spider or crawler.
 const BOT_UA = /bot|spider|crawl|google-|googleother|lighthouse|pagespeed|facebookexternalhit|facebookcatalog|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|applebot|pinterest|redditbot|vkshare|skypeuripreview|embedly|quora|outbrain|iframely|w3c_validator/i;
 export const isCrawler = userAgent => BOT_UA.test(userAgent || '');
@@ -270,12 +270,15 @@ async function buildMeta(pathname) {
     if (!ok) return null;
     if (!store) return NOT_FOUND;
     const firstListing = store.listings?.[0];
-    const image = firstListing?.media?.[0]?.path ? `${SITE_ORIGIN}/img/item/${firstListing.id}` : DEFAULT_IMAGE;
-    const description = `Browse ${store.display_name}'s collection on Credabilia${store.sales_count ? ` — ${store.sales_count} sale${store.sales_count === 1 ? '' : 's'}` : ''}.`;
+    const seller = !!(store.listings?.length || store.sales_count);
+    const image = firstListing?.media?.[0]?.path ? `${SITE_ORIGIN}/img/item/${firstListing.id}` : store.avatar_path ? `${SUPABASE_URL}/storage/v1/object/public/avatars/${store.avatar_path}` : DEFAULT_IMAGE;
+    const about = store.bio ? ' ' + String(store.bio).slice(0, 140) : '';
+    const description = (seller ? `Browse ${store.display_name}'s collection on Credabilia${store.sales_count ? ` — ${store.sales_count} sale${store.sales_count === 1 ? '' : 's'}` : ''}.` : `${store.display_name} on Credabilia.`) + about;
     const entries = (store.listings || []).filter(l => l.id && l.title);
     const url = SITE_ORIGIN + '/' + segments[0];
     return {
-      title: `${store.display_name} | Credabilia Storefront`, description, image,
+      title: `${store.display_name} | Credabilia${seller ? ' Storefront' : ''}`, description, image,
+      robots: seller || store.bio ? null : 'noindex, follow', // a profile with nothing on it stays out of search results
       body: '<main>' + breadcrumbHtml([['Home', '/'], [store.display_name, null]]) + '<h1>' + escapeHtml(store.display_name) + '</h1><p>' + escapeHtml(description) + '</p>' + (entries.length ? '<ul>' + listItems(entries, false) + '</ul>' : '') + CATEGORY_LINKS + NAV_LINKS + '</main>',
       jsonLd: [breadcrumbJsonLd([['Home', SITE_ORIGIN + '/'], [store.display_name, url]]), ...(entries.length ? [itemListJsonLd(entries)] : [])],
     };

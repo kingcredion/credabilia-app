@@ -1,4 +1,5 @@
 import { mediaInput } from './media.js';
+import { bioProblem, messageProblem } from './profileRules.js';
 import { editableFields } from './listingEdits.js';
 import { credibilityScore } from './credibility.js';
 import { auctionIncrement } from './auction.js';
@@ -26,7 +27,7 @@ const DEMO_PODCAST_EPISODES = [
 export function createDemoService(storage = window.localStorage) {
   const key = 'credabilia-next-demo-v2';
   let listeners = new Set();
-  const fresh = () => ({ userId: null, listings: sampleListings(), audits: [], uploads: {}, xp: {}, names: {}, favorites: {}, purchases: [], revisions: [], slugs: {}, shippingAddresses: {}, phones: {}, smsOptIns: {}, messages: [], conversations: [], credits: [], supportMessages: [], refundRequests: [], buyRequests: [], sellerRatings: [], bids: [], reports: [], blocks: [] });
+  const fresh = () => ({ userId: null, listings: sampleListings(), audits: [], uploads: {}, xp: {}, names: {}, favorites: {}, purchases: [], revisions: [], slugs: {}, bios: {}, avatars: {}, dmSettings: {}, directThreads: [], directMessages: [], shippingAddresses: {}, phones: {}, smsOptIns: {}, messages: [], conversations: [], credits: [], supportMessages: [], refundRequests: [], buyRequests: [], sellerRatings: [], bids: [], reports: [], blocks: [] });
 
   // Mirrors get_or_create_conversation(): one thread per (listing, buyer), findable either way.
   function getOrCreateConversation(listingId, buyerId, sellerId) {
@@ -39,7 +40,7 @@ export function createDemoService(storage = window.localStorage) {
   }
   let state;
   try { const saved = JSON.parse(storage.getItem(key)); state = saved && Array.isArray(saved.listings) && Array.isArray(saved.audits) ? saved : fresh(); } catch { state = fresh(); }
-  state.uploads ||= {}; state.names ||= {}; state.favorites ||= {}; state.purchases ||= []; state.revisions ||= []; state.slugs ||= {}; state.shippingAddresses ||= {}; state.phones ||= {}; state.smsOptIns ||= {}; state.messages ||= []; state.conversations ||= []; state.credits ||= []; state.supportMessages ||= []; state.refundRequests ||= []; state.buyRequests ||= []; state.sellerRatings ||= []; state.bids ||= []; state.reports ||= []; state.blocks ||= [];
+  state.uploads ||= {}; state.names ||= {}; state.favorites ||= {}; state.purchases ||= []; state.revisions ||= []; state.slugs ||= {}; state.bios ||= {}; state.avatars ||= {}; state.dmSettings ||= {}; state.directThreads ||= []; state.directMessages ||= []; state.shippingAddresses ||= {}; state.phones ||= {}; state.smsOptIns ||= {}; state.messages ||= []; state.conversations ||= []; state.credits ||= []; state.supportMessages ||= []; state.refundRequests ||= []; state.buyRequests ||= []; state.sellerRatings ||= []; state.bids ||= []; state.reports ||= []; state.blocks ||= [];
   // The practice preview always has a giveaway running so the pinned card can be tried without the connected app.
   state.giveaway ||= { id: 'demo-giveaway', listing_id: 'sample-1', status: 'active', starts_at: new Date(Date.now() - 10 * 86400000).toISOString(), ends_at: new Date(Date.now() + 170 * 86400000).toISOString(), rules_url: '/giveaway-rules' };
   state.giveawayEntries ||= {};
@@ -56,6 +57,33 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
   function validAddress(address) { return REQUIRED_ADDRESS_FIELDS.every(key => String(address?.[key] || '').trim()); }
   function save() { storage.setItem(key, JSON.stringify(state)); }
   const currentUser = () => DEMO_ACCOUNTS.find(user => user.id === state.userId);
+  // Every account has a page address from the start (the connected app gives each one member-xxxxxx); a chosen store name replaces it.
+  const slugOf = userId => userId ? (state.slugs[userId] || 'member-' + (String(userId).length === 36 ? String(userId).replace(/[^a-z0-9]/gi, '').slice(0, 6) : String(userId).replace(/[^a-z0-9]/gi, '')).toLowerCase()) : null;
+  const knownUserIds = () => [...new Set([...DEMO_ACCOUNTS.map(u => u.id), ...Object.keys(state.slugs), ...state.listings.map(l => l.seller_id)])];
+  const userIdForSlug = clean => knownUserIds().find(id => slugOf(id) === clean);
+  // Direct messages (the connected app keeps these in their own tables; the same rules apply here).
+  const nameOf = id => state.names[id] || DEMO_ACCOUNTS.find(u => u.id === id)?.display_name || state.listings.find(l => l.seller_id === id)?.seller_name || 'Royal Member';
+  const dmThread = (id, actor = state.userId) => state.directThreads.find(t => t.id === id && (t.user_a === actor || t.user_b === actor));
+  const dmOther = (t, actor = state.userId) => t.user_a === actor ? t.user_b : t.user_a;
+  const blockedBetween = (a, b) => (state.blocks || []).some(x => (x.blocker_id === a && x.blocked_id === b) || (x.blocker_id === b && x.blocked_id === a));
+  function dmRow(t) {
+    const mine = t.user_a === state.userId, other = dmOther(t), msgs = state.directMessages.filter(m => m.thread_id === t.id), last = msgs[msgs.length - 1];
+    const readAt = mine ? t.a_last_read_at : t.b_last_read_at;
+    return { id: t.id, kind: 'direct', status: t.status, incoming: t.initiator_id !== state.userId, counterparty_id: other, counterparty_name: nameOf(other), counterparty_slug: slugOf(other), counterparty_avatar_url: state.avatars[other] || null,
+      last_message_at: last?.created_at || t.created_at, last_message_body: last?.body || null, unread: !!(last && last.sender_id !== state.userId && (!readAt || last.created_at > readAt)) };
+  }
+  function dmSend(t, body, first = false) {
+    const clean = String(body || '').trim();
+    if (!clean || clean.length > 2000) throw new Error('Write a message between 1 and 2000 characters.');
+    const problem = messageProblem(clean); if (problem) throw new Error(problem);
+    const other = dmOther(t);
+    if (blockedBetween(state.userId, other)) throw new Error('You cannot message this person.');
+    if (!first && t.status === 'pending') { if (t.initiator_id === state.userId) throw new Error('Waiting for them to accept your request. They need to accept before you can keep chatting.'); t.status = 'accepted'; }
+    else if (!first && t.status === 'declined') { if (t.initiator_id === state.userId) throw new Error('This person is not accepting messages from you.'); t.status = 'accepted'; }
+    const message = { id: crypto.randomUUID(), thread_id: t.id, sender_id: state.userId, body: clean, created_at: new Date().toISOString() };
+    state.directMessages.push(message); save();
+    return { thread_id: t.id, status: t.status, message: { ...message, sender_name: nameOf(state.userId) } };
+  }
   const session = () => currentUser() ? { user: { id: state.userId } } : null;
   function requireUser() { if (!currentUser()) throw new Error('Sign in to continue.'); }
   return {
@@ -105,7 +133,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async signInWithApple() { throw new Error('Sign in with Apple is not available in this practice preview.'); },
     async signIn(userId = DEMO_USER.id) { if (!DEMO_ACCOUNTS.some(user => user.id === userId)) throw new Error('Choose a practice account.'); state.userId = userId; save(); listeners.forEach(fn => fn(session())); },
     async signOut() { state.userId = null; save(); listeners.forEach(fn => fn(null)); },
-    async profile() { requireUser(); return { ...currentUser(), display_name: state.names[state.userId] || currentUser().display_name, xp: state.xp[state.userId] || 0, learning_xp: 0, slug: state.slugs[state.userId] || null, shipping_address: state.shippingAddresses[state.userId] || null, phone_number: state.phones[state.userId] || null, sms_opt_in: !!state.smsOptIns[state.userId] }; },
+    async profile() { requireUser(); return { ...currentUser(), display_name: state.names[state.userId] || currentUser().display_name, xp: state.xp[state.userId] || 0, learning_xp: 0, slug: slugOf(state.userId), bio: state.bios[state.userId] || null, avatar_path: state.avatars[state.userId] || null, shipping_address: state.shippingAddresses[state.userId] || null, phone_number: state.phones[state.userId] || null, sms_opt_in: !!state.smsOptIns[state.userId], dm_setting: state.dmSettings[state.userId] || 'everyone' }; },
     async saveShippingAddress(address) {
       requireUser();
       if (!validAddress(address)) throw new Error('Fill in all required address fields.');
@@ -124,6 +152,23 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       if(!trimmed || trimmed.length>100) throw new Error('Use a display name between 1 and 100 characters.');
       state.names[state.userId]=trimmed; save();
     },
+    async updateProfileDetails(displayName,bio) {
+      requireUser();
+      const trimmed=String(displayName || '').trim();
+      if(!trimmed || trimmed.length>100) throw new Error('Use a display name between 1 and 100 characters.');
+      const problem=bioProblem(String(bio||'').trim());
+      if(problem) throw new Error(problem);
+      state.names[state.userId]=trimmed; state.bios[state.userId]=String(bio||'').trim() || null; save();
+    },
+    avatarUrl(path) { return path || null; },
+    async uploadAvatar(blob) {
+      requireUser();
+      const dataUrl=await new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(new Error('That photo could not be read.')); reader.readAsDataURL(blob); });
+      state.avatars[state.userId]=dataUrl; save();
+      return {path:dataUrl,url:dataUrl};
+    },
+    async removeAvatar() { requireUser(); delete state.avatars[state.userId]; save(); },
+    async adminClearProfileContent() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },
     async toggleFavorite(listingId) {
       requireUser();
       const mine=state.favorites[state.userId] ||= [];
@@ -345,12 +390,14 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     },
     async getMessages(conversationId) {
       requireUser();
+      { const dm = dmThread(conversationId); if (dm) return state.directMessages.filter(m => m.thread_id === dm.id).map(m => ({ ...m, sender_name: nameOf(m.sender_id) })); }
       const conv=state.conversations.find(c=>c.id===conversationId && (c.buyer_id===state.userId || c.seller_id===state.userId));
       if(!conv) throw new Error('Conversation not found.');
       return state.messages.filter(m=>m.conversation_id===conversationId).map(m=>({...m,sender_name:state.names[m.sender_id] || DEMO_ACCOUNTS.find(user=>user.id===m.sender_id)?.display_name || 'Royal Member'}));
     },
     async sendMessage(conversationId, body) {
       requireUser();
+      { const dm = dmThread(conversationId); if (dm) return dmSend(dm, body).message; }
       const conv=state.conversations.find(c=>c.id===conversationId && (c.buyer_id===state.userId || c.seller_id===state.userId));
       if(!conv) throw new Error('Conversation not found.');
       const other=conv.buyer_id===state.userId ? conv.seller_id : conv.buyer_id;
@@ -363,6 +410,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     },
     async markMessagesRead(conversationId) {
       requireUser();
+      { const dm = dmThread(conversationId); if (dm) { const now = new Date().toISOString(); if (dm.user_a === state.userId) dm.a_last_read_at = now; else dm.b_last_read_at = now; save(); return; } }
       const conv=state.conversations.find(c=>c.id===conversationId && (c.buyer_id===state.userId || c.seller_id===state.userId));
       if(!conv) throw new Error('Conversation not found.');
       const now=new Date().toISOString();
@@ -382,7 +430,9 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     },
     async listConversations() {
       requireUser();
-      return state.conversations.filter(c=>c.buyer_id===state.userId || c.seller_id===state.userId)
+      const direct = state.directThreads.filter(t => t.user_a === state.userId || t.user_b === state.userId).map(t => ({ t, row: dmRow(t) }))
+        .filter(({ t, row }) => row.last_message_at > ((t.user_a === state.userId ? t.a_cleared_at : t.b_cleared_at) || '')).map(({ row }) => row);
+      const items = state.conversations.filter(c=>c.buyer_id===state.userId || c.seller_id===state.userId)
         .filter(c=>{
           const mine=c.buyer_id===state.userId;
           const clearedAt=mine?c.buyer_cleared_at:c.seller_cleared_at;
@@ -403,15 +453,51 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
           const last=convMessages[convMessages.length-1];
           return {id:c.id,listing_id:item.id,listing_title:item.title,listing_status:item.status,listing_price_cents:item.price_cents,
             role:mine?'buyer':'seller',counterparty_name:state.names[mine?c.seller_id:c.buyer_id] || DEMO_ACCOUNTS.find(u=>u.id===(mine?c.seller_id:c.buyer_id))?.display_name || 'Royal Member',
+            counterparty_slug:slugOf(mine?c.seller_id:c.buyer_id),counterparty_avatar_url:state.avatars[mine?c.seller_id:c.buyer_id]||null,
             last_message_at:last?.created_at || null,last_message_body:last?.body || null,
             unread:!!(last && last.sender_id!==state.userId && (!lastRead || last.created_at>lastRead)),
             media:(item.media||[]).filter(asset=>asset.kind==='item').slice(0,1),
             pickup_enabled:!!item.pickup_enabled,
             pickup_station:item.pickup_enabled ? (DEMO_PICKUP_STATIONS.find(s=>s.id===item.pickup_station_id) || null) : null};
         });
+      return [...direct, ...items].sort((a, b) => String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')));
+    },
+    async startDirectThread(recipientId, body) {
+      requireUser();
+      if (!recipientId || recipientId === state.userId) throw new Error('You cannot message yourself.');
+      if (blockedBetween(state.userId, recipientId)) throw new Error('You cannot message this person.');
+      const clean = String(body || '').trim();
+      if (!clean || clean.length > 500) throw new Error('Write a first message between 1 and 500 characters.');
+      const problem = messageProblem(clean); if (problem) throw new Error(problem);
+      const [a, b] = state.userId < recipientId ? [state.userId, recipientId] : [recipientId, state.userId];
+      const existing = state.directThreads.find(t => t.user_a === a && t.user_b === b);
+      if (existing) return dmSend(existing, clean);
+      const setting = state.dmSettings[recipientId] || 'everyone';
+      if (setting === 'nobody') throw new Error('This person is not accepting new messages.');
+      if (setting === 'traded' && !state.conversations.some(c => (c.buyer_id === state.userId && c.seller_id === recipientId) || (c.buyer_id === recipientId && c.seller_id === state.userId))) throw new Error('This person only accepts messages from people they have bought from or sold to.');
+      if (state.directThreads.filter(t => t.initiator_id === state.userId && Date.now() - new Date(t.created_at).getTime() < 86400000).length >= 5) throw new Error('You have reached today\'s limit for new conversations. Try again tomorrow.');
+      const thread = { id: crypto.randomUUID(), user_a: a, user_b: b, initiator_id: state.userId, status: 'pending', created_at: new Date().toISOString() };
+      const result = dmSend(thread, clean, true); // the first message of a new request
+      state.directThreads.push(thread); save();
+      return result;
+    },
+    async respondDirectRequest(threadId, accept) {
+      requireUser();
+      const t = dmThread(threadId);
+      if (!t) throw new Error('Conversation not found.');
+      if (t.initiator_id === state.userId) throw new Error('Only the person who received the request can answer it.');
+      if (accept) { t.status = 'accepted'; save(); return 'accepted'; }
+      t.status = 'declined'; if (t.user_a === state.userId) t.a_cleared_at = new Date().toISOString(); else t.b_cleared_at = new Date().toISOString(); save();
+      return 'declined';
+    },
+    async setDmSetting(setting) {
+      requireUser();
+      if (!['everyone', 'traded', 'nobody'].includes(setting)) throw new Error('Choose who can message you.');
+      state.dmSettings[state.userId] = setting; save();
     },
     async clearConversation(conversationId) {
       requireUser();
+      { const dm = dmThread(conversationId); if (dm) { const now = new Date().toISOString(); if (dm.user_a === state.userId) dm.a_cleared_at = now; else dm.b_cleared_at = now; save(); return; } }
       const conv=state.conversations.find(c=>c.id===conversationId && (c.buyer_id===state.userId || c.seller_id===state.userId));
       if(!conv) throw new Error('Conversation not found.');
       const now=new Date().toISOString();
@@ -708,7 +794,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     },
     async getSellerReviews(slug, limit=20, offset=0) {
       const clean=String(slug || '').trim().toLowerCase();
-      const userId=Object.entries(state.slugs).find(([,value])=>value===clean)?.[0];
+      const userId=userIdForSlug(clean);
       if(!userId) return null;
       const {avg,count}=sellerRatingStats(userId);
       const all=state.sellerRatings.filter(r=>r.seller_id===userId).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -717,21 +803,25 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async getListingSellerReviews(listingId, limit=5, offset=0) {
       const listing=state.listings.find(item=>item.id===listingId);
       if(!listing) return null;
-      const slug=state.slugs[listing.seller_id] || null;
+      const slug=slugOf(listing.seller_id);
       const {avg,count}=sellerRatingStats(listing.seller_id);
       const all=state.sellerRatings.filter(r=>r.seller_id===listing.seller_id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
       return {seller_name:listing.seller_name || 'Royal Member',slug,rating_avg:avg,rating_count:count,reviews:all.slice(offset,offset+limit).map(r=>demoReview(r))};
     },
     async getStorefront(slug) {
       const clean=String(slug || '').trim().toLowerCase();
-      const userId=Object.entries(state.slugs).find(([,value])=>value===clean)?.[0];
+      const userId=userIdForSlug(clean);
       if(!userId) return null;
       const account=DEMO_ACCOUNTS.find(user=>user.id===userId);
+      const sampleSeller=state.listings.find(item=>item.seller_id===userId);
       const sellerListings=state.listings.filter(item=>item.seller_id===userId && item.status==='active');
       const {avg,count}=sellerRatingStats(userId);
       return {
-        display_name:state.names[userId] || account?.display_name || 'Royal Member',
+        id:userId,
+        display_name:state.names[userId] || account?.display_name || sampleSeller?.seller_name || 'Royal Member',
         slug:clean,
+        bio:state.bios[userId] || null,
+        avatar_url:state.avatars[userId] || null,
         member_since:new Date().toISOString(),
         sales_count:state.purchases.filter(p=>p.seller_id===userId).length,
         rating_avg:avg,rating_count:count,
@@ -758,7 +848,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       return item ? { id: item.id, title: item.title, category: item.category, media: item.media?.[0] ? [{ path: item.media[0].path, url: item.media[0].url }] : [] } : null;
     },
     async listings(after) {
-      const scored = state.listings.filter(item => item.status === 'active' || (item.status === 'needs_review' && item.seller_id === state.userId)).map(item => { const current=state.audits.filter(a => a.listing_id === item.id && (a.listing_version||1) === (item.version||1)); const {avg,count}=sellerRatingStats(item.seller_id); const signed=item.media?.some(asset=>asset.kind==='signature'); return { ...item, ...(signed ? credibilityScore(item,current) : {}), audit_count: current.length, seller_member_since:new Date().toISOString(), seller_sales_count:state.purchases.filter(p=>p.seller_id===item.seller_id).length, seller_rating_avg:avg, seller_rating_count:count }; })
+      const scored = state.listings.filter(item => item.status === 'active' || (item.status === 'needs_review' && item.seller_id === state.userId)).map(item => { const current=state.audits.filter(a => a.listing_id === item.id && (a.listing_version||1) === (item.version||1)); const {avg,count}=sellerRatingStats(item.seller_id); const signed=item.media?.some(asset=>asset.kind==='signature'); return { ...item, ...(signed ? credibilityScore(item,current) : {}), audit_count: current.length, seller_slug:slugOf(item.seller_id), seller_avatar_url:state.avatars[item.seller_id]||null, seller_member_since:new Date().toISOString(), seller_sales_count:state.purchases.filter(p=>p.seller_id===item.seller_id).length, seller_rating_avg:avg, seller_rating_count:count }; })
         .sort((a,b) => a.created_at === b.created_at ? (a.id < b.id ? 1 : -1) : (a.created_at < b.created_at ? 1 : -1));
       const shown = scored;
       if (!after) return shown;

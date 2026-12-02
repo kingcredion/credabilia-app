@@ -38,7 +38,7 @@ Prefer local pickup? Items can be handed off at a police-station safe-exchange s
 MESSAGES, ALERTS AND MORE
 Ask a seller a question, arrange a meetup, and get notified about bids, orders and shipping. Rate sales and read real reviews from other collectors.
 
-Sign in with Apple, Google, or an email code. Delete your account any time from Profile and settings.
+Sign in with Apple, Google, or an email code. Delete your account any time from Profile > Privacy and account.
 
 Questions? support@credabilia.com or 1 (866) 750-0255.
 
@@ -61,6 +61,6 @@ How to review: browse Discover without signing in. To test selling, auditing, me
 
 Permissions used: camera and photo library (listing photos), location (optional "Near me" search for local pickup, only when the user taps "Use my location").
 
-User-generated content: listings and messages can be reported, users can be blocked, and accounts can be deleted in Profile and settings. An operator reviews reports.
+User-generated content: listings and messages can be reported, users can be blocked, and accounts can be deleted in Profile > Privacy and account. An operator reviews reports.
 
 Payments: sellers connect a Stripe account to receive payouts. Real payments are live, so please do not buy real items. Test items are marked "do not purchase".

@@ -10,7 +10,7 @@ Suggested run, about 3 minutes:
 2. Tap Sign in > "Review Team sign-in" (no code needed), show signing in.
 3. Show a listing being created (photos, AI draft), the audit queue, and Messages.
 4. Show reporting and blocking: item or message > Report; user > Block.
-5. Profile and settings > Delete account (stop at the confirmation screen, do not delete the review account).
+5. Profile > Privacy and account > Delete account (stop at the confirmation screen, do not delete the review account).
 6. Show the checkout screen up to the Stripe payment step. Do not pay (payments are live).
 
 ## 2. Purpose and target audience
@@ -27,7 +27,7 @@ reporting and blocking, and account deletion.
 ## 3. How to access the main features
 Browsing Discover needs no account. To sign in: tap Sign in, then "Review Team sign-in" (no password or code). That signs in
 the review account appreview@credabilia.com. With it you can create a private test listing, use the community audit queue, use
-Messages, report and block users, and open Profile and settings > Delete account. The review account cannot buy or bid because
+Messages, report and block users, and open Profile > Privacy and account > Delete account. The review account cannot buy or bid because
 real payments are live, so please do not buy real items. Normal users sign in with Google or an email code.
 
 ## 4. External services used

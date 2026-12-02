@@ -394,3 +394,84 @@ dialog.login-dialog::backdrop{background:radial-gradient(ellipse at 50% 38%,#c9a
 .message-composer label{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 .message-composer textarea{width:100%;min-height:52px;resize:vertical;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;font-weight:400;line-height:1.4}
 .message-composer button{flex:0 0 auto;justify-content:center;min-width:104px;min-height:52px;margin:0}
+
+/* Profiles for everyone, the Account section and the links between them (see src/Storefront.jsx, src/ProfileEditor.jsx, AccountSection in src/App.jsx) */
+.profile-avatar{display:inline-grid;place-items:center;flex:0 0 auto;border-radius:50%;object-fit:cover;background:var(--selected-bg);color:var(--selected-text);font-weight:700;overflow:hidden;line-height:1}
+.avatar.has-photo{padding:0;overflow:hidden;background:none}
+.avatar.has-photo .profile-avatar{width:100%;height:100%}
+.profile-page,.account-section{width:100%;max-width:980px;margin:0 auto}
+.profile-header{display:flex;gap:26px;align-items:flex-start;padding:28px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:26px}
+.profile-header-copy{min-width:0;flex:1}
+.profile-header h1{font-size:34px;line-height:1.15;letter-spacing:-1px;margin:0 0 8px;overflow-wrap:anywhere}
+.profile-meta{font-size:12px;color:var(--text-muted);margin-bottom:12px}
+.profile-bio{font-size:14px;line-height:1.65;max-width:62ch;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}
+.profile-bio.is-empty{color:var(--text-muted);font-style:italic}
+.profile-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px}
+.seller-link{display:inline-flex;align-items:center;gap:6px;color:inherit;font-weight:600;text-decoration:underline;vertical-align:middle}
+.counterparty-link{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;text-decoration:none;margin-bottom:14px}
+.counterparty-link>span:not(.profile-avatar){display:flex;flex-direction:column;flex:1;min-width:0;font-size:14px}
+.counterparty-link em{font-style:normal;font-size:11px;color:var(--text-muted)}
+.account-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.account-header-copy{flex:1 1 200px;min-width:0}
+.account-header h1{font-size:26px;line-height:1.2;margin:0 0 2px;overflow-wrap:anywhere}
+.account-header .eyebrow{margin-bottom:6px}
+.account-tabs{margin-bottom:22px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.account-tabs a{font-size:12px;padding:10px 14px}
+.account-page{display:flex;flex-direction:column;gap:6px}
+.account-page h2{font-size:22px;margin:0 0 12px}
+.account-signout{margin:26px 0 8px}
+.profile-editor{display:flex;flex-direction:column;gap:22px;max-width:620px;margin-bottom:22px}
+.profile-editor-photo{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.profile-editor-photo-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.profile-editor-photo-actions .field-note{margin:0}
+.profile-editor textarea{width:100%;min-height:104px;resize:vertical;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;line-height:1.5}
+.profile-editor input:not([type=file]){width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:16px}
+.profile-editor label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+@media(max-width:600px){.profile-header{flex-direction:column;align-items:center;text-align:center;padding:22px;gap:16px}.profile-header h1{font-size:28px}.profile-actions{justify-content:center}.profile-bio{margin-inline:auto}.account-header{gap:12px}}
+/* Direct messages (message requests, the Message button, who can message you) */
+.dm-row-avatar{display:grid;place-items:center;width:56px;height:56px}
+.dm-request{margin-bottom:14px}
+.dm-request-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px}
+.dm-tools{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.dm-locked{margin:12px 0 0;padding:12px 14px;background:var(--surface-2);border:1px solid var(--surface-2-border);border-radius:10px}
+.dm-settings{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.dm-setting{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.dm-setting input{margin-top:4px}
+.dm-setting span{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.dm-setting em{font-style:normal;font-size:12px;color:var(--text-muted)}
+/* The adjust-your-photo screen (src/AvatarCropper.jsx) */
+.avatar-cropper{display:flex;flex-direction:column;gap:14px;max-width:320px}
+.avatar-cropper-frame{position:relative;width:min(300px,100%);aspect-ratio:1;border-radius:12px;overflow:hidden;background:#101914;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.avatar-cropper-frame:active{cursor:grabbing}
+.avatar-cropper-frame canvas{display:block;width:100%;height:100%;pointer-events:none}
+.avatar-cropper-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(8,18,12,.55);outline:2px solid rgba(255,255,255,.9);outline-offset:-2px;pointer-events:none}
+.avatar-cropper-zoom{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.avatar-cropper-zoom input{width:100%}
+.avatar-cropper-actions{display:flex;gap:16px;align-items:center}
+/* The giveaway welcome card (src/GiveawayWelcome.jsx): the prize's see-through picture sits straight on the pop-up, with no box behind it, and the whole card is sized to the
+   screen so it never needs scrolling (the picture and spacing shrink on short screens; scrolling is only a last resort for very small windows) */
+dialog.welcome-dialog{position:fixed;max-width:420px;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:14px 20px 14px}
+.welcome-dialog .dialog-header{position:absolute;top:8px;right:8px;margin:0;padding:0;border:0;z-index:2;min-height:0}
+.welcome-dialog .dialog-header h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.welcome-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
+.welcome-prize{display:flex;flex-direction:column;align-items:center;width:100%;background:none;border:0;box-shadow:none;padding:0}
+.welcome-prize .giveaway-ribbon{width:min(210px,62%);height:auto;margin-bottom:2px}
+.welcome-prize .giveaway-cutout{display:block;width:min(300px,84%,calc(24dvh * 1.68));margin:2px auto 4px}
+.welcome-prize .giveaway-cutout:not(.is-cropped){width:auto}
+.welcome-prize .giveaway-cutout:not(.is-cropped) img{max-height:clamp(90px,24dvh,240px);width:auto;max-width:100%}
+.welcome-prize .giveaway-cutout img{display:block;border-radius:0}
+.welcome-eyebrow{justify-content:center;margin:8px 0 4px}
+.welcome-title{font-size:clamp(20px,3.4dvh,25px);line-height:1.2;letter-spacing:-.5px;margin:0 0 6px}
+.welcome-note{font-size:12px;font-weight:600;color:var(--green);margin:0 0 4px}
+.welcome-body{font-size:clamp(12.5px,1.8dvh,14px);line-height:1.5;color:var(--text-muted);margin:0 0 12px;max-width:36ch}
+.welcome-actions{display:flex;flex-direction:column;gap:6px;width:100%}
+.welcome-primary{width:100%;gap:10px;min-height:44px}
+.welcome-secondary{width:100%;min-height:42px;border:1px solid var(--border);border-radius:7px;font-weight:600;font-size:13px;background:var(--surface);color:var(--text)}
+.welcome-quiet{padding:6px;font-size:13px;color:var(--text-muted)}
+.welcome-share-note{font-size:12px;margin:4px 0 0;color:var(--green);font-weight:600}
+.welcome-fine{font-size:10.5px;line-height:1.45;color:var(--text-muted);margin:6px 0 0}
+.welcome-fine a{color:inherit}
+.welcome-optout{display:inline;padding:0;font-size:10.5px;color:inherit;text-decoration:underline}
+@media(max-height:740px){.welcome-prize .giveaway-ribbon{display:none}.welcome-eyebrow{display:none}.welcome-prize .giveaway-cutout{width:min(300px,84%,calc(20dvh * 1.68))}.welcome-prize .giveaway-cutout:not(.is-cropped) img{max-height:20dvh}dialog.welcome-dialog{padding-top:10px}}
+@media(max-height:620px){.welcome-note{display:none}.welcome-body{font-size:12px;margin-bottom:8px}.welcome-fine{font-size:10px}.welcome-title{font-size:19px}}
+.welcome-link{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:11.5px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}

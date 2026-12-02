@@ -3,7 +3,7 @@ import { Bell } from 'lucide-react';
 
 // On the Messages screen in the iPhone and Android apps: offers notifications where a member can see why they would want them. The phone's own
 // permission box only appears after the button is pressed. Nothing shows on the website, once alerts are on, when the phone has them switched off,
-// or after "Not now". They can always be changed in Profile and settings.
+// or after "Not now". They can always be changed in Account, under Notifications.
 const DISMISSED = 'credabilia-phone-alerts-dismissed';
 const wasDismissed = () => { try { return localStorage.getItem(DISMISSED) === '1'; } catch { return false; } };
 

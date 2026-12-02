@@ -94,7 +94,7 @@ test('the congratulations popup carries the share section and gets the data it n
   const comp = readFileSync(new URL('../src/FirstListing.jsx', import.meta.url), 'utf8');
   assert.ok(comp.includes('celebrate-share') && comp.includes('navigator.clipboard.writeText(share.url)') && comp.includes('navigator.share'));
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.ok(app.includes('slug={profile?.slug} itemId={celebratedItemId} giveawayActive={!!giveaway}') && app.includes('setCelebratedItemId(celebrate ? id : null)'));
+  assert.ok(app.includes('slug={chosenStoreName(profile?.slug)} itemId={celebratedItemId} giveawayActive={!!giveaway}') && app.includes('setCelebratedItemId(celebrate ? id : null)'));
 });
 
 test('store names: 3 to 30 lowercase letters, numbers or hyphens, as the database requires', () => {

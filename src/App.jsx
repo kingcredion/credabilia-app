@@ -17,7 +17,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ArrowRight, Search, ShieldCheck, Plus, Store, Compass, ClipboardCheck, LogOut, X, Check, BookOpen, Sparkles, Layers, ArrowLeft, AlertCircle, Heart, Settings, RefreshCw, Package, Bell, MessageCircle, Sun, Moon, Monitor, Star, Flag, User, Crown, Share2, Copy, Lock, MapPin } from 'lucide-react';
 import { DEMO_ACCOUNTS } from './demo.js';
 import { makeService, openExternal, listenForExternalLinks } from './service.js';
-import { isNativeApp, EMAIL_CODE_MAX } from './nativeAuth.js';
+import { isNativeApp, EMAIL_CODE_MAX, APP_REVIEW_EMAIL } from './nativeAuth.js';
+import { GiveawayWelcome } from './GiveawayWelcome.jsx';
+import { WELCOME_KINDS, afterWelcomeShown, afterWelcomeSkipped, chooseWelcome, inviteMessage, readWelcomeState, welcomeCopy, writeWelcomeState } from './welcomeCard.js';
+import { shareInvite } from './shareInvite.js';
 import { publicOrigin } from './publicOrigin.js';
 const Storefront = React.lazy(() => import('./Storefront.jsx').then(module => ({ default: module.Storefront })));
 const TermsPage = React.lazy(() => import('./Legal.jsx').then(module => ({ default: module.TermsPage })));
@@ -34,7 +37,7 @@ import { trackItemListed, trackSignUpIfNew } from './analytics.js';
 import { trackEvent } from './events.js';
 import { AdminPodcast } from './AdminPodcast.jsx';
 import { SellPage } from './SellPage.jsx';
-import { setPageHead } from './pageHead.js';
+import { setPageHead, markNoIndex } from './pageHead.js';
 import { listingSeo, categoryDescription, HOME_DESCRIPTION, STATIC_PAGES } from './seoText.js';
 import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 import { BuyAssurance } from './BuyAssurance.jsx';
@@ -43,7 +46,7 @@ import { AdminReviewQueue } from './AdminReviewQueue.jsx';
 import { DiscoverHero, DiscoverChecks, TopStoreBadges, pickFeatured } from './DiscoverHero.jsx';
 import { PhoneAlertsPrompt } from './PhoneAlertsPrompt.jsx';
 import { LIST_INTENT_KEY, captureListIntent, hasFreshListIntent, isSellHost } from './listIntent.js';
-import { captureGiveawayParam, captureReferralParam, clearGiveawayIntent, clearReferral, hasFreshGiveawayIntent, readReferral, rememberGiveawayIntent } from './giveaway.js';
+import { captureGiveawayParam, captureReferralParam, clearGiveawayIntent, clearReferral, hasFreshGiveawayIntent, prizeShortName, readReferral, referralLink, rememberGiveawayIntent } from './giveaway.js';
 import { FirstListingCard, FirstListingCelebration, PayoutIntro } from './FirstListing.jsx';
 import { SaveButton, showSavedThen, useSavedFlash } from './SaveButton.jsx';
 import { categoryFromPath, categoryPageTitle, pathForBrowse } from './seoRoutes.js';
@@ -54,6 +57,9 @@ import { CATEGORIES, WORKSPACES, priceInCents } from './domain.js';
 import { formatWeight, formatLength } from './weight.js';
 import { OrderActionCard, payoutDate } from './OrderActionCard.jsx';
 import { SellerReviewsPeek } from './Reviews.jsx';
+import { Avatar } from './Avatar.jsx';
+import { ProfileEditor } from './ProfileEditor.jsx';
+import { routeFromPath, accountPath, profilePath, ACCOUNT_PAGES, chosenStoreName, hasChosenStoreName, messageProblem, MESSAGE_RULES_NOTE, FIRST_MESSAGE_MAX, DM_SETTINGS } from './profileRules.js';
 import { auctionIncrement, minimumNextBid } from './auction.js';
 
 const service = makeService();
@@ -129,7 +135,7 @@ function BottomNav({ session, workspace, onSwitchWorkspace, profile, onProfile, 
     ); })}
     {session ? <>
       <button type="button" className="bottom-nav-item" onClick={onProfile}>
-        <span className="bottom-nav-indicator"><span className="avatar bottom-nav-avatar">{profile?.display_name?.slice(0,1) || 'C'}</span></span><span>Profile</span>
+        <span className="bottom-nav-indicator"><span className={`avatar bottom-nav-avatar${profile?.avatar_path ? ' has-photo' : ''}`}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={28}/> : profile?.display_name?.slice(0,1) || 'C'}</span></span><span>Profile</span>
       </button>
     </> : <button type="button" className="bottom-nav-item" disabled={!authReady} onClick={onSignIn}>
       <span className="bottom-nav-indicator"><User size={22}/></span><span>Sign in</span>
@@ -821,7 +827,7 @@ function DashboardStats() {
 }
 
 function StorefrontSettings({ profile }) {
-  const [slug, setSlug] = useState(profile?.slug || '');
+  const [slug, setSlug] = useState(chosenStoreName(profile?.slug));
   // Tracked locally (not just re-read from `profile`) so saving shows the new link immediately
   // without closing the surrounding modal — the parent's onSaved is for the display-name form only.
   const [savedSlug, setSavedSlug] = useState(profile?.slug || '');
@@ -837,11 +843,11 @@ function StorefrontSettings({ profile }) {
     catch (err) { setError('Could not copy automatically. Copy the link above manually.'); }
   }
   const link = savedSlug ? `${publicOrigin()}/${savedSlug}` : '';
-  return <div className="evidence-box"><h3>Your storefront</h3>
-    <p className="field-note">A public page anyone can visit and share — no sign-in required.</p>
+  return <div className="evidence-box"><h3>Your profile link</h3>
+    <p className="field-note">Your public profile page. Anyone can visit and share it, no sign-in required. A store name makes the link easier to remember.</p>
     {link && <p><a href={link} target="_blank" rel="noreferrer">{link}</a> <button type="button" className="text-button" onClick={copyLink}>{copied ? 'Copied!' : 'Copy link'}</button></p>}
     <form className="form-row" onSubmit={submit}>
-      <label>{profile?.slug ? 'Change store name' : 'Choose a store name'}<input value={slug} onChange={event=>setSlug(event.target.value)} minLength={3} maxLength={30} placeholder="mystore" required/></label>
+      <label>{hasChosenStoreName(profile?.slug) ? 'Change store name' : 'Choose a store name'}<input value={slug} onChange={event=>setSlug(event.target.value)} minLength={3} maxLength={30} placeholder="mystore" required/></label>
       <SaveButton saving={saving} saved={saved}>Save</SaveButton>
     </form>
     {error && <p role="alert" className="error">{error}</p>}
@@ -1024,7 +1030,7 @@ function CheckoutAddress({ item, profile, busy, onClose, onConfirm }) {
     </div>}
     {isPickup
       ? <div className="muted pickup-safety-copy"><p>Meet the seller in person to pick up "{item.title}" — no shipping needed.</p><p><strong>Recommended:</strong> use the designated safe-exchange location below. You may arrange another public meeting place with the seller through Credabilia messages, but Credabilia does not verify or supervise alternate locations.</p><p>Payment stays online through Credabilia so the transaction record and buyer protections remain in place. Never send payment outside Credabilia.</p></div>
-      : <p className="muted">Where should "{item.title}" be shipped? This is for this order only — your saved default lives in Profile settings.</p>}
+      : <p className="muted">Where should "{item.title}" be shipped? This is for this order only — your saved default lives in Account, under Payouts and shipping.</p>}
     <form className="form-stack" onSubmit={submit}>
       {isPickup
         ? <div className="evidence-box"><h3>Recommended safe-exchange location</h3><p>{item.pickup_station?.jurisdiction}</p><p>{[item.pickup_station?.city, item.pickup_station?.state, item.pickup_station?.country].filter(Boolean).join(', ')}</p>{item.pickup_station?.notes && <p className="field-note">{item.pickup_station.notes}</p>}<p className="field-note">This is a recommended public meeting location. Confirm the details with the seller in Credabilia messages before meeting.</p></div>
@@ -1069,7 +1075,7 @@ function ReportButton({ targetType, targetId, label }) {
   </>;
 }
 
-function BlockSellerButton({ sellerId }) {
+function BlockSellerButton({ sellerId, noun = 'seller' }) {
   const [blocked, setBlocked] = useState(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   useEffect(() => { let alive = true; service.myBlockedUsers().then(list => { if (alive) setBlocked(list.some(b => b.user_id === sellerId)); }).catch(() => { if (alive) setBlocked(false); }); return () => { alive = false; }; }, [sellerId]);
@@ -1079,7 +1085,7 @@ function BlockSellerButton({ sellerId }) {
     catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   return <span>
-    <button type="button" className="text-button" onClick={toggle} disabled={busy || blocked === null}>{blocked ? 'Unblock seller' : 'Block seller'}</button>
+    <button type="button" className="text-button" onClick={toggle} disabled={busy || blocked === null}>{blocked ? 'Unblock ' + noun : 'Block ' + noun}</button>
     {error && <span role="alert" className="error">{error}</span>}
   </span>;
 }
@@ -1485,29 +1491,92 @@ function SoldItemCard({ sale, payout, session, onShipped, onRefundChanged, focus
 // A click that should open the page in place; a modified click (new tab, new window, download) is left to the browser, which is what makes these real links.
 const isPlainClick = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-function MessagesInbox({ conversations, session, service, focusConversationId, onFocused, selectedConversationId, onSelect, onOpenListing, onRead, onClear, purchases = [], sales = [], payoutByPurchase = {}, actionConversationIds = new Set(), onOrderChanged }) {
+function MessagesInbox({ onOpenProfile, conversations, session, service, focusConversationId, onFocused, selectedConversationId, onSelect, onOpenListing, onRead, onClear, purchases = [], sales = [], payoutByPurchase = {}, actionConversationIds = new Set(), onOrderChanged }) {
   useEffect(() => { if (focusConversationId) { onSelect(focusConversationId); onFocused?.(); } }, [focusConversationId]);
   if (!session) return <div className="empty-state"><MessageCircle size={34}/><h3>Sign in to see your messages.</h3><p>Conversations with buyers and sellers live here.</p></div>;
   const selected = conversations.find(c => c.id === selectedConversationId);
   if (selected) return <div className="conversation-view">
     <div className="thread-header-row"><button className="back-button" onClick={() => onSelect(null)}><ArrowLeft size={17}/>Back to messages</button><button type="button" className="text-button" onClick={() => onClear(selected.id)}><X size={16}/>Clear</button></div>
+    {selected.counterparty_slug && <a className="counterparty-link" href={profilePath(selected.counterparty_slug)} onClick={event => { if (isPlainClick(event)) { event.preventDefault(); onOpenProfile?.(selected.counterparty_slug); } }}><Avatar name={selected.counterparty_name} url={selected.counterparty_avatar_url} size={36}/><span><strong>{selected.counterparty_name}</strong><em>View profile</em></span><ArrowRight size={15}/></a>}
+    {selected.kind === 'direct' && <DirectRequestBar thread={selected} onAnswered={onRead}/>}
     {(() => {
       const bought = purchases.find(p => p.conversation_id === selected.id), sold = sales.find(x => x.conversation_id === selected.id);
       const order = bought || sold;
       return order ? <OrderActionCard role={bought ? 'buyer' : 'seller'} order={order} payout={payoutByPurchase[bought ? bought.purchase_id : sold.id]} service={service} onChanged={onOrderChanged}/> : null;
     })()}
-    <MessageThread key={selected.id} conversationId={selected.id} service={service} session={session} counterpartyLabel={selected.role === 'buyer' ? 'seller' : 'buyer'} forceOpen pinnedListing={selected} onOpenListing={onOpenListing} onRead={onRead} pickupStation={selected.pickup_enabled ? selected.pickup_station : null}/>
+    <MessageThread key={selected.id} conversationId={selected.id} service={service} session={session} counterpartyLabel={selected.kind === 'direct' ? selected.counterparty_name : selected.role === 'buyer' ? 'seller' : 'buyer'} forceOpen pinnedListing={selected.kind === 'direct' ? null : selected} onOpenListing={onOpenListing} onRead={onRead} pickupStation={selected.pickup_enabled ? selected.pickup_station : null} locked={selected.kind === 'direct' ? directLockedNote(selected) : null} placeholder={selected.kind === 'direct' ? (selected.status === 'pending' && selected.incoming ? 'Reply to accept and start chatting…' : 'Write a message…') : undefined}/>
+    {selected.kind === 'direct' && selected.counterparty_id && <div className="dm-tools"><ReportButton targetType="user" targetId={selected.counterparty_id} label="Report"/><BlockSellerButton sellerId={selected.counterparty_id} noun="user"/></div>}
   </div>;
   if (!conversations.length) return <div className="empty-state"><MessageCircle size={34}/><h3>No conversations yet.</h3><p>Message a seller from any listing to start one.</p></div>;
   return <div className="items-grid conversation-list">{conversations.map(c => <button key={c.id} className={`item-card conversation-row${actionConversationIds.has(c.id) ? ' needs-action attention-glow' : ''}`} onClick={() => onSelect(c.id)}>{actionConversationIds.has(c.id) && <span className="action-badge">Action needed</span>}
     <span role="button" tabIndex={0} className="icon-button conversation-clear" aria-label="Clear conversation" onClick={event => { event.stopPropagation(); onClear(c.id); }}><X size={14}/></span>
-    <ItemArt photo={c.media?.[0]?.url}/>
+    {c.kind === 'direct' ? <div className="dm-row-avatar"><Avatar name={c.counterparty_name} url={c.counterparty_avatar_url} size={56}/></div> : <ItemArt photo={c.media?.[0]?.url}/>}
     <div className="item-card-content">
-      <div className="card-meta"><span>{c.role === 'buyer' ? 'Seller' : 'Buyer'}: {c.counterparty_name}</span>{c.unread && <span className="unread-dot" aria-label="Unread"/>}</div>
-      <h3>{c.listing_status === 'sold' ? c.listing_title : c.listing_status && c.listing_status !== 'active' ? 'No longer available' : c.listing_title}{c.listing_status === 'sold' && <span className="sold-tag"> · Sold</span>}</h3>
+      <div className="card-meta"><span>{c.kind === 'direct' ? (c.status === 'pending' ? (c.incoming ? 'Message request' : 'Waiting for a reply') : c.status === 'declined' ? 'Not accepted' : 'Direct message') : (c.role === 'buyer' ? 'Seller' : 'Buyer') + ': ' + c.counterparty_name}</span>{c.unread && <span className="unread-dot" aria-label="Unread"/>}</div>
+      <h3>{c.kind === 'direct' ? c.counterparty_name : c.listing_status === 'sold' ? c.listing_title : c.listing_status && c.listing_status !== 'active' ? 'No longer available' : c.listing_title}{c.listing_status === 'sold' && <span className="sold-tag"> · Sold</span>}</h3>
       <p>{c.last_message_body || 'No messages yet — say hello.'}</p>
     </div>
   </button>)}</div>;
+}
+
+// What a direct conversation says when you cannot write yet (waiting for the other person to accept, or they did not).
+function directLockedNote(thread) {
+  if (thread.status === 'pending' && !thread.incoming) return `Waiting for ${thread.counterparty_name} to accept your request. They need to accept before you can keep chatting.`;
+  if (thread.status === 'declined' && !thread.incoming) return `${thread.counterparty_name} is not accepting messages from you.`;
+  return null;
+}
+
+// A message request you received: accept it (or just reply), decline it, or decline and block the sender.
+function DirectRequestBar({ thread, onAnswered }) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  if (thread.status !== 'pending' || !thread.incoming) return null;
+  async function answer(accept, block) {
+    setBusy(true); setError('');
+    try { await service.respondDirectRequest(thread.id, accept); if (block && thread.counterparty_id) await service.blockUser(thread.counterparty_id); onAnswered?.(); }
+    catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+  return <div className="evidence-box dm-request"><h3>{thread.counterparty_name} wants to message you</h3>
+    <p className="field-note">This is their one message until you accept. Accept to start chatting, or just reply. Decline and they cannot send you another request.</p>
+    <div className="dm-request-actions"><button type="button" className="primary compact" onClick={() => answer(true)} disabled={busy}>Accept</button><button type="button" className="text-button" onClick={() => answer(false)} disabled={busy}>Decline</button><button type="button" className="text-button" onClick={() => answer(false, true)} disabled={busy}>Decline and block</button></div>
+    {error && <p role="alert" className="error">{error}</p>}</div>;
+}
+
+// The Message button on someone's profile: the first message is a request they have to accept.
+function MessageMemberButton({ store, onStarted }) {
+  const [open, setOpen] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const problem = text.trim() ? messageProblem(text.trim()) : null;
+  async function send(event) {
+    event.preventDefault(); if (busy || problem || !text.trim()) return;
+    setBusy(true); setError('');
+    try { const result = await service.startDirectThread(store.id, text.trim()); setOpen(false); setText(''); onStarted(result.thread_id, result.status); }
+    catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+  return <>
+    <button type="button" className="primary compact" onClick={() => setOpen(true)}><MessageCircle size={15}/>Message</button>
+    {open && <Modal title={`Message ${store.display_name}`} onClose={() => setOpen(false)}>
+      <form className="form-stack" onSubmit={send} data-clarity-mask="True">
+        <p className="field-note">Your first message is a request. {store.display_name} has to accept before you can keep chatting, so make it a good hello.</p>
+        <label>Your message<textarea value={text} onChange={event => setText(event.target.value)} rows={4} maxLength={FIRST_MESSAGE_MAX} placeholder="Hi! I saw your collection and…" disabled={busy}/></label>
+        <p className="field-note">{text.length}/{FIRST_MESSAGE_MAX} · {MESSAGE_RULES_NOTE}</p>
+        {problem && <p role="alert" className="error">{problem}</p>}
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="primary" disabled={busy || !!problem || !text.trim()}>{busy ? 'Sending…' : 'Send request'}</button>
+      </form></Modal>}
+  </>;
+}
+
+// Account > Privacy: who may start a new conversation with you from your profile (messages about your listings always work).
+function MessagePrivacy({ profile, onChanged }) {
+  const [value, setValue] = useState(profile?.dm_setting || 'everyone'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [saved, flashSaved] = useSavedFlash();
+  async function choose(next) {
+    setBusy(true); setError('');
+    try { await service.setDmSetting(next); setValue(next); flashSaved(); onChanged?.(); }
+    catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+  return <div className="evidence-box"><h3>Who can message you</h3>
+    <p className="field-note">This is about starting a new conversation from your profile. Buyers can always message you about your listings.</p>
+    <div role="radiogroup" aria-label="Who can message you" className="dm-settings">{DM_SETTINGS.map(option => <label key={option.value} className="dm-setting"><input type="radio" name="dm-setting" checked={value === option.value} onChange={() => choose(option.value)} disabled={busy}/><span><strong>{option.label}</strong><em>{option.note}</em></span></label>)}</div>
+    {saved && <p role="status" className="field-note">Saved.</p>}{error && <p role="alert" className="error">{error}</p>}</div>;
 }
 
 function NotificationSettings() {
@@ -1624,6 +1693,7 @@ function AdminReportRow({ report, onResolve }) {
     {report.target_type === 'listing' && !report.listing && <p className="field-note">This listing no longer exists.</p>}
     {report.member && <p className="field-note">Member: {report.member.slug ? <a href={'/' + report.member.slug} target="_blank" rel="noopener noreferrer">{report.member.name}</a> : report.member.name}{report.member.banned ? ' · banned' : ''}{report.member.deleted ? ' · deleted' : ''}</p>}
     {report.target_type === 'user' && !report.member && <p className="field-note">This member no longer exists.</p>}
+    {report.direct_messages?.length > 0 && <div className="field-note"><p><strong>Direct messages between them</strong> (shared by the reporter, latest 20):</p>{report.direct_messages.map((m, i) => <p key={i}><em>{m.from === 'reporter' ? 'Reporter' : 'Reported member'}:</em> {m.body}</p>)}</div>}
     {report.message && <div className="field-note">
       <p>“{report.message.body}”</p>
       <p>Sent by {report.message.sender_name} · {new Date(report.message.sent_at).toLocaleString()} · about <a href={'/item/' + report.message.listing_id} target="_blank" rel="noopener noreferrer">{report.message.listing_title} ↗</a></p>
@@ -2091,23 +2161,12 @@ function DeleteAccount({ onDeleted }) {
   </div>;
 }
 
-function ProfileSettings({ profile, session, onSaved, onSignOut, onConnectPayouts }) {
-  // A seller who hasn't connected payouts yet needs to see that prompt first, not a wall of zeros.
-  const needsPayoutSetup = service.mode === 'live' && !profile?.stripe_charges_enabled && !profile?.stripe_details_submitted;
-  const [tab, setTab] = useState(needsPayoutSetup ? 'settings' : 'dashboard');
-  // Glows (and scrolls into view) until payouts are fully connected, so a seller who has not finished cannot miss it.
+// The Payouts box: connect Stripe, check on it, open the Stripe dashboard. Glows until payouts are fully connected, so a seller who has not finished cannot miss it.
+function PayoutsSection({ profile, onConnectPayouts }) {
   const payoutPending = service.mode === 'live' && !!profile && !profile.stripe_charges_enabled;
   const payoutBox = useRef(null);
-  useEffect(() => { if (payoutPending && tab === 'settings') payoutBox.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [name, setName] = useState(profile?.display_name || '');
-  const [saving, setSaving] = useState(false), [saved, setSaved] = useState(false), [error, setError] = useState('');
+  useEffect(() => { if (payoutPending) payoutBox.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [stripeBusy, setStripeBusy] = useState(false), [stripeError, setStripeError] = useState('');
-  async function submit(event) {
-    event.preventDefault(); if (saving) return;
-    setSaving(true); setError('');
-    try { await service.updateProfile(name); setSaving(false); await showSavedThen(setSaved, onSaved); }
-    catch (err) { setError(err.message); } finally { setSaving(false); }
-  }
   async function connectStripe() {
     setStripeBusy(true); setStripeError('');
     try { const { url } = await service.startStripeOnboarding(); await openExternal(url, { onClosed: () => service.refreshStripeOnboardingStatus().catch(() => {}) }); setStripeBusy(false); }
@@ -2118,34 +2177,39 @@ function ProfileSettings({ profile, session, onSaved, onSignOut, onConnectPayout
     try { const { url } = await service.openStripeDashboard(); if (isNativeApp()) await openExternal(url); else window.open(url, '_blank'); }
     catch (err) { setStripeError(err.message); } finally { setStripeBusy(false); }
   }
-  const isAdmin = session?.user?.email === 'kingcredion@credabilia.com';
-  return <div className="form-stack">
-    <div className="categories" role="group" aria-label="Profile sections">
-      <button aria-pressed={tab === 'dashboard'} className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Dashboard</button>
-      <button aria-pressed={tab === 'settings'} className={tab === 'settings' ? 'active' : ''} onClick={() => setTab('settings')}>Settings</button>
-      {isAdmin && <button aria-pressed={tab === 'admin'} className={tab === 'admin' ? 'active' : ''} onClick={() => setTab('admin')}>Admin</button>}
-    </div>
-    {tab === 'dashboard' ? <DashboardStats/> : tab === 'admin' ? <AdminDashboard/> : <>
-      <form className="form-stack" onSubmit={submit}>
-        <label>Display name<input value={name} onChange={event=>setName(event.target.value)} minLength={1} maxLength={100} required/></label>
-        <label>Email<input value={session?.user?.email || ''} readOnly disabled/></label>
-        {error && <p role="alert" className="error">{error}</p>}
-        <SaveButton saving={saving} saved={saved} disabled={saved}>Save name</SaveButton>
-      </form>
-      <StorefrontSettings profile={profile}/>
-      <ShippingSettings profile={profile}/>
-      <NotificationSettings/>
-      <SmsNotificationSettings profile={profile}/>
-      <div ref={payoutBox} className={`evidence-box${payoutPending ? ' attention-glow' : ''}`}><h3>Payouts</h3>
-        {service.mode !== 'live' ? <p className="field-note">Coming soon. You'll be able to add bank details here before real checkout launches — nothing is collected yet.</p>
-          : profile?.stripe_charges_enabled ? <><p className="field-note">Payments are connected. Your sales pay out to your own Stripe account.</p><button type="button" className="text-button" onClick={openDashboard} disabled={stripeBusy}>{stripeBusy ? 'Opening…' : 'Open your Stripe dashboard'}</button></>
-          : profile?.stripe_details_submitted ? <p className="field-note">Stripe is still reviewing your account. Check back soon.</p>
-          : <><p className="field-note">Connect a Stripe account to receive payouts before buyers can purchase your listings.</p><button type="button" className="text-button" onClick={onConnectPayouts || connectStripe} disabled={stripeBusy}>{stripeBusy ? 'Opening…' : 'Connect payouts with Stripe'}</button></>}
-        {stripeError && <p role="alert" className="error">{stripeError}</p>}
-      </div>
-      <DeleteAccount onDeleted={onSignOut}/>
-    </>}
-    <button type="button" className="text-button" onClick={onSignOut}><LogOut size={16}/>Sign out</button>
+  return <div ref={payoutBox} className={`evidence-box${payoutPending ? ' attention-glow' : ''}`}><h3>Payouts</h3>
+    {service.mode !== 'live' ? <p className="field-note">Coming soon. You'll be able to add bank details here before real checkout launches — nothing is collected yet.</p>
+      : profile?.stripe_charges_enabled ? <><p className="field-note">Payments are connected. Your sales pay out to your own Stripe account.</p><button type="button" className="text-button" onClick={openDashboard} disabled={stripeBusy}>{stripeBusy ? 'Opening…' : 'Open your Stripe dashboard'}</button></>
+      : profile?.stripe_details_submitted ? <p className="field-note">Stripe is still reviewing your account. Check back soon.</p>
+      : <><p className="field-note">Connect a Stripe account to receive payouts before buyers can purchase your listings.</p><button type="button" className="text-button" onClick={onConnectPayouts || connectStripe} disabled={stripeBusy}>{stripeBusy ? 'Opening…' : 'Connect payouts with Stripe'}</button></>}
+    {stripeError && <p role="alert" className="error">{stripeError}</p>}
+  </div>;
+}
+
+// The Account section: its own pages (not a pop-up), each with its own address under /account. Room for the analytics and tools that will come later.
+function AccountSection({ page, profile, session, onNavigate, onSignOut, onConnectPayouts, onChanged }) {
+  const isAdmin = session?.user?.email === 'kingcredion@credabilia.com'; // the database also requires an operator for every admin action
+  useEffect(() => { setPageHead({ title: 'Your account | Credabilia', description: 'Your Credabilia account.' }); const undo = markNoIndex(); return () => { undo(); document.title = 'Credabilia | The Memorabilia Kingdom'; }; }, []);
+  if (!session) return <div className="empty-state"><User size={34}/><h3>Sign in to see your account.</h3><p>Your profile, dashboard and settings live here.</p></div>;
+  const pages = ACCOUNT_PAGES.filter(entry => !entry.operatorOnly || isAdmin);
+  const current = pages.find(entry => entry.key === page) || pages[0];
+  const go = to => event => { if (isPlainClick(event)) { event.preventDefault(); onNavigate(to); } };
+  return <div className="account-section">
+    <header className="account-header">
+      <Avatar name={profile?.display_name} url={service.avatarUrl(profile?.avatar_path)} size={64}/>
+      <div className="account-header-copy"><p className="eyebrow">YOUR ACCOUNT</p><h1>{profile?.display_name || 'Your account'}</h1><p className="field-note">{session.user.email}</p></div>
+      {profile?.slug && <a className="text-button" href={profilePath(profile.slug)} onClick={go(profilePath(profile.slug))}>View my public profile <ArrowUpRight size={14}/></a>}
+    </header>
+    <nav className="categories account-tabs" aria-label="Account sections">{pages.map(entry => <a key={entry.key} href={entry.path} aria-current={entry.key === current.key ? 'page' : undefined} className={entry.key === current.key ? 'active' : ''} onClick={go(entry.path)}>{entry.label}</a>)}</nav>
+    <section className="account-page">
+      {current.key === 'dashboard' ? <><h2>Dashboard</h2><DashboardStats/></>
+        : current.key === 'profile' ? <><h2>Edit profile</h2><ProfileEditor key={profile?.id || 'me'} service={service} profile={profile} onChanged={onChanged}/><StorefrontSettings profile={profile}/></>
+        : current.key === 'payouts' ? <><h2>Payouts and shipping</h2><PayoutsSection profile={profile} onConnectPayouts={onConnectPayouts}/><ShippingSettings profile={profile}/></>
+        : current.key === 'notifications' ? <><h2>Notifications</h2><NotificationSettings/><SmsNotificationSettings profile={profile}/></>
+        : current.key === 'privacy' ? <><h2>Privacy and account</h2><MessagePrivacy key={profile?.dm_setting || 'everyone'} profile={profile} onChanged={onChanged}/><div className="evidence-box"><h3>Sign-in</h3><p className="field-note">You sign in with {session.user.email}.</p></div><DeleteAccount onDeleted={onSignOut}/></>
+        : <><h2>Admin</h2><AdminDashboard/></>}
+    </section>
+    <button type="button" className="text-button account-signout" onClick={onSignOut}><LogOut size={16}/>Sign out</button>
   </div>;
 }
 
@@ -2296,7 +2360,7 @@ function EmailLogin() {
 export default function App() {
   // Computed once per load (this app never navigates client-side between routes) so the
   // storefront route can skip the main app's data-fetch effects entirely below.
-  const storefrontSlug = (() => { const segments = window.location.pathname.split('/').filter(Boolean); return segments.length === 1 && segments[0] !== 'auth' ? segments[0] : null; })();
+  const storefrontSlug = null; // a member's page now lives inside the app (see `view` below), so nothing here is skipped for it any more
   // /terms, /privacy, and /help are standalone, no-login-required pages -- checked before
   // storefrontSlug so they can never be shadowed by a seller's store name (also reserved server-side).
   const legalPage = window.location.pathname === '/terms' ? 'terms' : window.location.pathname === '/privacy' ? 'privacy' : window.location.pathname === '/help' ? 'help' : window.location.pathname === '/certificate' ? 'certificate' : window.location.pathname === '/giveaway-rules' ? 'giveaway-rules' : window.location.pathname === '/podcast' ? 'podcast' : /^\/podcast\/[^/]+\/?$/.test(window.location.pathname) ? 'podcast-episode' : (window.location.pathname === '/sell' || window.location.pathname === '/founding' /* the closed Founding 100 page: old links show the seller page */ || (isSellHost(window.location.hostname) && window.location.pathname === '/')) ? 'sell' : null;
@@ -2318,9 +2382,23 @@ export default function App() {
   const [workspace, setWorkspace] = useState('collector'), [items, setItems] = useState([]), [audits, setAudits] = useState([]);
   const [cardsShown, setCardsShown] = useState(CARDS_PER_VIEW);
   const [category, setCategory] = useState(() => categoryFromPath(window.location.pathname) || 'All items'), [query, setQuery] = useState(''), [selectedId, setSelectedId] = useState(null);
+  // Pages with their own address inside the app: a member's public profile (credabilia.com/<link>) and the Account section (/account/...). The address and `path` move together.
+  const [path, setPath] = useState(() => window.location.pathname);
+  const view = routeFromPath(path), viewKey = view ? view.kind + ':' + (view.slug || view.page) : '';
+  const softNavs = useRef(0), lastPop = useRef(0);
+  function navigate(to) { if (window.location.pathname !== to) { window.history.pushState(null, '', to); softNavs.current += 1; } setPath(to); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+  function leaveView(target = pathForBrowse(category)) { if (!view) return; if (window.location.pathname !== target) window.history.pushState(null, '', target); setPath(target); }
+  function goBack() { if (softNavs.current > 0) { softNavs.current -= 1; window.history.back(); } else { setSelectedId(null); navigate('/'); } }
+  const openProfileLink = slug => event => { if (!isPlainClick(event)) return; event.preventDefault(); navigate(profilePath(slug)); };
   const [modal, setModal] = useState(null), [createWhenReady, setCreateWhenReady] = useState(null), [busy, setBusy] = useState(false), [loading, setLoading] = useState(true), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [favoriteIds, setFavoriteIds] = useState([]), [purchases, setPurchases] = useState([]), [collectionFilter, setCollectionFilter] = useState('all');
   useEffect(() => { setCardsShown(CARDS_PER_VIEW); }, [category, query, workspace, collectionFilter]); // a new view starts back at the first batch
+  const lastShown = useRef({ selectedId, workspace, category });
+  useEffect(() => { // an item opened, a workspace or a category chosen while a page is showing: go back to the marketplace (not when the browser's own back/forward did it)
+    const before = lastShown.current; lastShown.current = { selectedId, workspace, category };
+    if (Date.now() - lastPop.current < 100) return;
+    if (view && (before.selectedId !== selectedId || before.workspace !== workspace || before.category !== category)) leaveView();
+  }, [selectedId, workspace, category]);
   const [sales, setSales] = useState([]), [sellerTab, setSellerTab] = useState('active'), [endedListings, setEndedListings] = useState([]);
   const [payoutStatus, setPayoutStatus] = useState([]);
   const [giveaway, setGiveaway] = useState(null), [giveawayBusy, setGiveawayBusy] = useState(false), [giveawayWin, setGiveawayWin] = useState(null), [referralInfo, setReferralInfo] = useState(null);
@@ -2380,6 +2458,41 @@ export default function App() {
     if (!session || !profile || !giveaway || giveaway.me?.entered || !hasFreshGiveawayIntent()) return;
     clearGiveawayIntent(); setModal('giveaway-enter');
   }, [session?.user?.id, !!profile, giveaway?.id]);
+  // The giveaway welcome card (see src/welcomeCard.js for who sees which card and when). It waits for the page to settle, never opens over another pop-up or the sign-in handoff,
+  // and is never shown to the store reviewers' account. In development only, ?welcome=first|share|update|prize shows a card on demand for design checks.
+  const [welcome, setWelcome] = useState(null), [welcomeNote, setWelcomeNote] = useState(''), [welcomeLink, setWelcomeLink] = useState(''), [appVersion, setAppVersion] = useState(undefined), forcedWelcomeShown = useRef(false);
+  useEffect(() => {
+    if (!isNativeApp()) { setAppVersion(null); return; }
+    import('@capacitor/app').then(({ App }) => App.getInfo()).then(info => setAppVersion(info?.version || null)).catch(() => setAppVersion(null));
+  }, []);
+  useEffect(() => {
+    if (welcome || legalPage || soldPreview || !authReady || loading || modal || listHandoff || !giveaway || appVersion === undefined) return;
+    const native = isNativeApp(), signedIn = !!session, now = Date.now(), state = readWelcomeState(window.localStorage);
+    const forced = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('welcome') : null;
+    if (forced && forcedWelcomeShown.current) return; // the design-check card shows once per page load, then closes like any other
+    const decision = WELCOME_KINDS.includes(forced) ? { kind: forced } : chooseWelcome({ giveaway, signedIn, userId: session?.user?.id || null, userCreatedAt: session?.user?.created_at || null, entered: !!giveaway.me?.entered, isReviewAccount: session?.user?.email === APP_REVIEW_EMAIL, native, appVersion, state, now });
+    if (!decision) { writeWelcomeState(window.localStorage, afterWelcomeSkipped(state, { appVersion, giveaway, native, now })); return; }
+    if (signedIn && decision.kind !== 'first' && !referralInfo) return; // the card carries the member's invite link: wait for it
+    const timer = setTimeout(() => { writeWelcomeState(window.localStorage, afterWelcomeShown(state, { kind: decision.kind, userId: session?.user?.id || null, appVersion, giveaway, now })); setWelcomeNote(''); if (forced) forcedWelcomeShown.current = true; setWelcome(decision.kind); }, 1200);
+    return () => clearTimeout(timer);
+  }, [welcome, legalPage, soldPreview, authReady, loading, modal, listHandoff, giveaway?.id, session?.user?.id, referralInfo, appVersion]);
+  function closeWelcome(optOut = false) { setWelcome(null); setWelcomeNote(''); setWelcomeLink(''); if (optOut) writeWelcomeState(window.localStorage, { ...readWelcomeState(window.localStorage), optOut: true }); }
+  // Sharing the member's own invite link (or, for someone with no account yet, a link to the giveaway). Returns what to tell them.
+  async function shareLinkNow(generic = false) {
+    const link = generic ? publicOrigin() + '/?giveaway=1' : referralLink(referralInfo);
+    if (!link) return { note: 'Your invite link is still loading. Try again in a moment.' };
+    const result = await shareInvite({ title: 'A free giveaway on Credabilia', text: inviteMessage(prizeShortName(giveaway)), url: link }, { native: isNativeApp() });
+    if (result === 'copied') return { note: 'Link copied. Paste it into a message to a friend.' };
+    if (result === 'shared') return { done: true, note: 'Thanks for sharing!' };
+    if (result === 'failed') return { note: 'Sharing did not open here. Copy your link:', link };
+    return {};
+  }
+  async function welcomeAct(which) {
+    if (which === 'join' || which === 'enter') { closeWelcome(); openGiveawayEntry(); return; }
+    const outcome = await shareLinkNow(which === 'shareGeneric');
+    if (outcome.done) { closeWelcome(); setNotice(which === 'shareGeneric' ? 'Thanks for sharing!' : 'Thanks for sharing! Every friend who joins and finishes Stripe setup earns you a ticket.'); }
+    else { setWelcomeNote(outcome.note || ''); setWelcomeLink(outcome.link || ''); }
+  }
   useEffect(() => listenForExternalLinks(), []); // phone app: outside links open in the in-app browser
   useEffect(() => {
     if (service.mode === 'unconfigured' || storefrontSlug || legalPage) return;
@@ -2535,7 +2648,7 @@ export default function App() {
   // they all already just call setSelectedId. Skipped on the storefront/legal-page branches below,
   // which never touch selectedId and would otherwise have this overwrite their own URL with '/'.
   useEffect(() => {
-    if (!authReady || storefrontSlug || legalPage) return;
+    if (!authReady || storefrontSlug || legalPage || viewKey) return;
     // A direct /item/<id> load must wait for the deep-link effect above to resolve it (items has
     // to fetch first) before this starts managing the URL -- otherwise this fires first with
     // selectedId still null and immediately overwrites the good incoming URL with '/'.
@@ -2544,7 +2657,7 @@ export default function App() {
     // A category has its own address (/category/sports), so a filtered view can be shared and opened directly.
     const target = selectedId ? `/item/${selectedId}` : pathForBrowse(category);
     if (window.location.pathname !== target) window.history.pushState(null, '', target);
-  }, [selectedId, category, authReady, items, soldPreview]);
+  }, [selectedId, category, authReady, items, soldPreview, viewKey]);
   // Share-link previews (crawlers) get real per-page meta from the Vercel routing middleware --
   // this just keeps the browser tab title honest for an actual visitor, who never sees that HTML.
   // The same title, description and canonical a crawler is given (middleware.js), so the page's head always matches its address. Pages that manage their own head (the seller
@@ -2556,16 +2669,17 @@ export default function App() {
       if (page) setPageHead({ title: page.title, description: page.description });
       return;
     }
-    if (storefrontSlug) return; // the storefront sets its own once the store has loaded
+    if (storefrontSlug || viewKey) return; // a member's page and the Account pages set their own
     const item = selectedId && items.find(x => x.id === selectedId);
     if (item) { const seo = listingSeo(item); setPageHead({ title: seo.title, description: seo.description, pathname: '/item/' + item.id }); }
     else if (selectedId || (itemPathId && !appliedItemParam.current)) return; // an item is opening but has not loaded: keep what is there rather than flash the home page's text
     else if (category !== 'All items') setPageHead({ title: categoryPageTitle(category), description: categoryDescription(category, items.filter(x => x.category === category && x.status === 'active').length), pathname: pathForBrowse(category) });
     else setPageHead({ title: 'Credabilia | The Memorabilia Kingdom', description: HOME_DESCRIPTION, pathname: '/' });
-  }, [selectedId, items, category]);
+  }, [selectedId, items, category, viewKey]);
   // Restores native browser back/forward support for item views.
   useEffect(() => {
     const onPopState = () => {
+      lastPop.current = Date.now(); setPath(window.location.pathname);
       const segments = window.location.pathname.split('/').filter(Boolean);
       setSelectedId(segments.length === 2 && segments[0] === 'item' ? segments[1] : null);
       setCategory(categoryFromPath(window.location.pathname) || 'All items'); // back/forward restores the category view too
@@ -2641,7 +2755,6 @@ export default function App() {
   if (legalPage === 'podcast-episode') return <PodcastEpisodePage service={service} slug={window.location.pathname.slice('/podcast/'.length).replace(/\/+$/, '').toLowerCase()}/>;
   if (legalPage === 'sell') return <SellPage/>;
   if (soldPreview) return <SoldItemPage item={soldPreview} onBack={() => { window.location.href = '/'; }}/>;
-  if (storefrontSlug) return <Storefront slug={storefrontSlug} service={service} onBack={() => { window.location.href = '/'; }}/>;
 
   const selected = items.find(item => item.id === selectedId);
   const ownedItem = !selected ? purchases.find(item => item.id === selectedId) : null;
@@ -2688,7 +2801,7 @@ export default function App() {
   const ownedNeedsAction = id => notifications.some(n => BUYER_ORDER_KINDS.includes(n.kind) && n.listing_id === id);
   const actionConversationIds = new Set(notifications.flatMap(n => BUYER_ORDER_KINDS.includes(n.kind) && n.conversation_id ? [n.conversation_id]
     : n.kind === 'pickup_awaiting_handoff' ? [sales.find(x => x.id === n.purchase_id)?.conversation_id].filter(Boolean) : []));
-  const switchWorkspace = value => { if (value === 'seller') markSeen(notifications.filter(isKind(SELLER_KINDS))); if (value === 'messages') markSeen(notifications.filter(isKind(MESSAGES_KINDS))); setWorkspace(value); setSelectedId(null); setSelectedConversationId(null); setCategory('All items'); setQuery(''); setError(''); setCollectionFilter('all'); setSellerTab(value === 'seller' ? (soldAttention ? 'sold' : requestsAttention ? 'requests' : endedAttention ? 'ended' : 'active') : 'active'); window.scrollTo({ top: 0 }); };
+  const switchWorkspace = value => { leaveView('/'); if (value === 'seller') markSeen(notifications.filter(isKind(SELLER_KINDS))); if (value === 'messages') markSeen(notifications.filter(isKind(MESSAGES_KINDS))); setWorkspace(value); setSelectedId(null); setSelectedConversationId(null); setCategory('All items'); setQuery(''); setError(''); setCollectionFilter('all'); setSellerTab(value === 'seller' ? (soldAttention ? 'sold' : requestsAttention ? 'requests' : endedAttention ? 'ended' : 'active') : 'active'); window.scrollTo({ top: 0 }); };
   function auditItem(id) { setFocusAuditItemId(id); switchWorkspace('auditor'); }
   async function messageSeller(listingId) {
     if (!session) { setModal('login'); return; }
@@ -2727,7 +2840,7 @@ export default function App() {
   }
   async function beginPayoutSetup() {
     setWorkspace('seller'); setSellerTab('active'); setSelectedId(null);
-    if (service.mode !== 'live' || profile?.stripe_details_submitted) { if (profile?.stripe_charges_enabled) setNotice('Your payouts are already connected.'); else if (service.mode === 'live') finishPayoutSetup(); else setModal('profile'); return; }
+    if (service.mode !== 'live' || profile?.stripe_details_submitted) { if (profile?.stripe_charges_enabled) setNotice('Your payouts are already connected.'); else if (service.mode === 'live') finishPayoutSetup(); else navigate(accountPath('payouts')); return; }
     if (profile?.stripe_charges_enabled) { setNotice('Your payouts are already connected.'); return; }
     setModal('payout-intro'); // a plain-language screen about what Stripe asks for, before the Stripe page opens
   }
@@ -2747,16 +2860,19 @@ export default function App() {
     else if (n.kind === 'listing_changes') { setWorkspace('collector'); setSelectedId(n.listing_id); }
     else if (n.kind === 'auction_relist') { setWorkspace('seller'); setSellerTab('ended'); setSelectedId(null); }
     else if (n.kind === 'payout_setup') { beginPayoutSetup(); }
-    else if (n.role === 'operator') { setModal('profile'); }
+    else if (n.role === 'operator') { navigate(accountPath('admin')); }
     else { setWorkspace('seller'); setSellerTab('sold'); setSelectedId(null); }
   }
   async function signIn(userId) { setBusy(true); setError(''); try { await service.signIn(userId); setModal(null); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   async function signInApple() { setBusy(true); setError(''); try { await service.signInWithApple(); setModal(null); } catch (err) { setError(err.message); } finally { setBusy(false); } }
+  // After the first message to someone: show the new conversation in Messages.
+  function openDirectThread(threadId) { leaveView('/'); setWorkspace('messages'); setSelectedId(null); setSelectedConversationId(null); setFocusConversationId(threadId); setNotice('Your request is sent. They need to accept before you can keep chatting.'); refresh(); }
+  const reloadProfile = () => session ? service.profile(session.user.id).then(setProfile).catch(() => {}) : Promise.resolve();
   async function signOut() { try { await service.signOut(); switchWorkspace('collector'); setNotice('You’re signed out.'); } catch (err) { setError(err.message); } }
   const giveawayItem = giveaway ? items.find(item => item.id === giveaway.listing_id) : null;
   // Opening an item replaces the list on the same page, so the browser keeps the old scroll position and the item page used to appear part-way down. Always start at the top.
   useEffect(() => { if (selectedId) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }, [selectedId]);
-  const isAdminUser = session?.user?.email === 'kingcredion@credabilia.com'; // same check as the Admin tab in Profile and settings; the database also requires an operator
+  const isAdminUser = session?.user?.email === 'kingcredion@credabilia.com'; // same check as the Admin page in the Account section; the database also requires an operator
   const [firstListingUntil, setFirstListingUntil] = useState(() => firstListingDismissedUntil());
   const [celebratedItemId, setCelebratedItemId] = useState(null);
   const showFirstListing = shouldShowFirstListing({ live: service.mode === 'live' || service.mode === 'demo', session, profile, isAdmin: isAdminUser, workspace, hasListed: hasEverListed({ items, endedListings, sales, userId: session?.user.id }), dismissedUntil: firstListingUntil });
@@ -2813,12 +2929,12 @@ export default function App() {
       <button className="brand" onClick={() => switchWorkspace('collector')} aria-label="Credabilia home"><Brand plain/></button>
       <nav aria-label="Main navigation"><button className={workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Community audits</button></nav>
       {showTopBadges && <TopStoreBadges/>}
-      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v3-96.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen}/>}{session ? <><button className="avatar" aria-label="Profile and settings" title={profile?.display_name} onClick={() => setModal('profile')}>{profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
+      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v3-96.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your account" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
     </header>
     <div className="page-layout">
       <aside className="sidebar">
         <p className="eyebrow">YOUR WORKSPACE</p>
-        <div className="workspace-list" role="group" aria-label="Choose workspace">{WORKSPACES.map((value, index) => { const Icon = [Compass, Store, ClipboardCheck, MessageCircle][index]; const label = { collector: 'Collect', seller: 'Sell', auditor: 'Audit', messages: 'Messages' }[value]; return <button key={value} aria-pressed={workspace === value} onClick={() => switchWorkspace(value)} className={`${workspace === value ? 'workspace selected' : 'workspace'}${value === 'seller' && workspace !== 'seller' ? sellGlow : value === 'messages' && workspace !== 'messages' ? messagesGlow : ''}`}><Icon size={19}/><span>{label}</span>{workspace === value && <span className="selected-dot"/>}</button>; })}</div>
+        <div className="workspace-list" role="group" aria-label="Choose workspace">{WORKSPACES.map((value, index) => { const Icon = [Compass, Store, ClipboardCheck, MessageCircle][index]; const label = { collector: 'Discover', seller: 'Sell', auditor: 'Audit', messages: 'Messages' }[value]; return <button key={value} aria-pressed={workspace === value} onClick={() => switchWorkspace(value)} className={`${workspace === value ? 'workspace selected' : 'workspace'}${value === 'seller' && workspace !== 'seller' ? sellGlow : value === 'messages' && workspace !== 'messages' ? messagesGlow : ''}`}><Icon size={19}/><span>{label}</span>{workspace === value && <span className="selected-dot"/>}</button>; })}</div>
         <p className="workspace-note">One account.<br/>Every side of collecting.</p>
         <div className="learning-card"><BookOpen size={23}/><h3>Build your eye.</h3><p>Look closely. Ask questions. Let the evidence guide you.</p><button onClick={() => setModal('learn')}>A guide to auditing <ArrowUpRight size={15}/></button></div>
         <div className="progress-card"><span>PARTICIPATION XP</span><strong>{profile?.xp ?? '—'} <Sparkles size={17}/></strong><p>Learning and participation.<br/>Not an expertise rating.</p></div>
@@ -2829,15 +2945,17 @@ export default function App() {
         {error && <div className="message error" role="alert"><AlertCircle size={18}/><span>{error}</span><button onClick={() => setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
         {giveawayWin && <GiveawayWinBanner win={giveawayWin} onClaim={() => setModal('giveaway-claim')}/>}
         {notice && <div className="message success" role="status"><Check size={18}/><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss notification"><X size={16}/></button></div>}
-        {workspace === 'auditor' ? <>
+        {view?.kind === 'profile' ? <React.Suspense fallback={<p role="status" className="empty-state">Loading this profile…</p>}><Storefront key={view.slug} slug={view.slug} service={service} session={session} isAdmin={isAdminUser} onBack={goBack} onEdit={() => navigate(accountPath('profile'))} onJoin={() => setModal('login')} renderVisitorActions={store => <><MessageMemberButton store={store} onStarted={openDirectThread}/><ReportButton targetType="user" targetId={store.id} label="Report"/><BlockSellerButton sellerId={store.id} noun="user"/></>}/></React.Suspense>
+        : view?.kind === 'account' ? <AccountSection page={view.page} profile={profile} session={session} onNavigate={navigate} onSignOut={signOut} onConnectPayouts={() => setModal('payout-intro')} onChanged={reloadProfile}/>
+        : workspace === 'auditor' ? <>
           {showFirstListing && <FirstListingCard onStart={openCreate} onDismiss={() => { dismissFirstListing(); setFirstListingUntil(firstListingDismissedUntil()); }} payoutsReady={!!profile?.stripe_charges_enabled} compact/>}
           <section className="hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>OBSERVATION OVER ASSUMPTION</p><h1>Look closer.<br/><em>Share what you see.</em></h1><p>Help collectors make informed decisions. Review evidence, explain your reasoning, and keep learning.</p></div><div className="hero-mascot"><img src={HERO_IMAGES.auditor.src} width={HERO_IMAGES.auditor.width} height={HERO_IMAGES.auditor.height} alt={HERO_IMAGES.auditor.alt}/></div></section>
           <section className="community-note"><div className="note-icon"><BookOpen size={25}/></div><div><h3>Look closer before you decide.</h3><p>A quick guide to observing evidence, checking the story, and naming what's missing.</p></div><button className="icon-button" aria-label="Read the auditing guide" onClick={() => setModal('learn')}><ArrowUpRight size={24}/></button></section>
           <AuditQueue key={session?.user?.id || 'anon'} items={filtered} session={session} profile={profile} onNeedLogin={() => setModal('login')} onAudited={result => { setNotice(result.xp_earned ? 'Audit recorded. +5 participation XP.' : 'Your audit is already recorded.'); refresh(); }} focusItemId={focusAuditItemId} onFocused={() => setFocusAuditItemId(null)}/>
         </> : workspace === 'messages' ? <>
-          {!selectedConversationId && <section className="hero messages-hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>YOUR CONVERSATIONS</p><h1>Every chat.<br/><em>In one place.</em></h1><p>Message a seller from any listing to ask a question or arrange a meetup — every conversation stays tied to the item it's about.</p></div><div className="hero-mascot"><img src="/brand/king-credion-messages-v4-960.webp" srcSet="/brand/king-credion-messages-v4-560.webp 560w, /brand/king-credion-messages-v4-960.webp 960w" sizes="(max-width: 720px) 360px, 460px" width="960" height="960" alt="King Credion receiving a wax-sealed letter from his crowned messenger pigeon" decoding="async"/></div></section>}
+          {!selectedConversationId && <section className="hero messages-hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>YOUR CONVERSATIONS</p><h1>Every chat.<br/><em>In one place.</em></h1><p>Message a seller from any listing to ask a question or arrange a meetup, or say hello to a collector from their profile.</p></div><div className="hero-mascot"><img src="/brand/king-credion-messages-v4-960.webp" srcSet="/brand/king-credion-messages-v4-560.webp 560w, /brand/king-credion-messages-v4-960.webp 960w" sizes="(max-width: 720px) 360px, 460px" width="960" height="960" alt="King Credion receiving a wax-sealed letter from his crowned messenger pigeon" decoding="async"/></div></section>}
           {!selectedConversationId && session && <PhoneAlertsPrompt service={service} userId={session.user.id}/>}
-          <div className="clarity-contents" data-clarity-mask="True"><MessagesInbox conversations={conversations} session={session} service={service} focusConversationId={focusConversationId} onFocused={() => setFocusConversationId(null)} selectedConversationId={selectedConversationId} onSelect={setSelectedConversationId} onOpenListing={openListingFromThread} onRead={refresh} onClear={clearConversation} purchases={purchases} sales={sales} payoutByPurchase={payoutByPurchase} actionConversationIds={actionConversationIds} onOrderChanged={refresh}/></div>
+          <div className="clarity-contents" data-clarity-mask="True"><MessagesInbox onOpenProfile={slug => navigate(profilePath(slug))} conversations={conversations} session={session} service={service} focusConversationId={focusConversationId} onFocused={() => setFocusConversationId(null)} selectedConversationId={selectedConversationId} onSelect={setSelectedConversationId} onOpenListing={openListingFromThread} onRead={refresh} onClear={clearConversation} purchases={purchases} sales={sales} payoutByPurchase={payoutByPurchase} actionConversationIds={actionConversationIds} onOrderChanged={refresh}/></div>
         </> : selected ? <>
           <button className="back-button" onClick={() => setSelectedId(null)}><ArrowLeft size={17}/>Back to listings</button>
           {/* The giveaway details and rules are the first thing on the prize's page, above the photo. */}
@@ -2845,7 +2963,7 @@ export default function App() {
           {own && selected.status==='needs_review' && <p className="field-note">Only visible to you right now — this needs a quick review before buyers can see it. {selected.needs_review_reason || "It didn't clearly look like a collectible."} Edit it to add more detail and resubmit.</p>}
           {own && profile?.can_sell && <button className="text-button" onClick={()=>setModal('edit')}>Edit listing</button>}
           {own && profile?.can_sell && <DeleteListingButton item={selected} onDeleted={()=>{setSelectedId(null);setNotice('Your listing has been deleted.');refresh();}}/>}
-          <div className="detail-grid item-layout"><div className="detail-media"><div className="detail-photo"><ReservedPhoto reserved={selected.status === 'pending' && !buyRequests.some(r => r.listing_id === selected.id)}><LockedPhoto locked={listingLocked(selected)}>{selected.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={selected.id} media={selected.media} title={selected.title}/> : <ItemArt kind={selected.artwork} category={selected.category} large/>}</LockedPhoto></ReservedPhoto></div><div className="detail-proof"><PhotoGallery service={service} key={selected.id+'cert'} media={selected.media} kind="certificate" title={selected.title}/>{selected.media?.some(asset=>asset.kind==='signature') && <div className="evidence-box"><p className="field-note">Signature close-up</p><PhotoGallery service={service} key={selected.id+'sig'} media={selected.media} kind="signature" title={selected.title}/>{selected.signature_ai_label ? <KingOpinion label={selected.signature_ai_label} note={selected.signature_ai_note}/> : <p className="field-note">King Credion has not given an opinion on this signature yet.</p>}</div>}</div></div><section className="item-info"><span className="pill">{selected.category}</span>{selected.king_collection && <span className="king-badge"><Crown size={12}/>King's Collection</span>}<h1>{selected.title}</h1>{selected.attributes?.subject && selected.media?.some(asset=>asset.kind==='signature') && <p className="signer-badge"><img className="signed-by-quill" src="/brand/signed-by-quill-v2-600.webp" alt="" aria-hidden="true"/> Signed by {selected.attributes.subject}</p>}<p className="seller-name">Shared by {selected.seller_name}{selected.seller_rating_count > 0 && <> · <RatingStars value={selected.seller_rating_avg} count={selected.seller_rating_count}/></>} · Member since {new Date(selected.seller_member_since).getFullYear()}{selected.seller_sales_count > 0 && <> · {selected.seller_sales_count} {selected.seller_sales_count === 1 ? 'sale' : 'sales'}</>}</p><SellerReviewsPeek key={`seller-reviews-${selected.id}`} listingId={selected.id} count={selected.seller_rating_count} service={service}/>{!(giveaway && selected.id === giveaway.listing_id) && <p className="detail-price">{money(selected.price_cents)}</p>}{selected.listing_type==='auction' && <p className="field-note">{selected.bid_count===0 ? 'Starting bid · ' : 'Current bid · '}{selected.bid_count} {selected.bid_count===1?'bid':'bids'} · {auctionTimeLeft(selected.auction_ends_at)}</p>}{isAdminUser && selected.king_collection && <GiveawayItemControl item={selected} giveaway={giveaway} service={service} onChanged={() => { loadGiveaway(); refresh(); }}/>}{giveaway && selected.id === giveaway.listing_id ? null : !own && <ItemActions item={selected} session={session} service={service} busy={busy} request={myRequest} onCheckout={()=>setModal('checkout-address')} onRequestToBuy={requestToBuy} onMessage={messageSeller} onSignIn={()=>setModal('login')} onBid={refresh}/>}{!own && !(giveaway && selected.id === giveaway.listing_id) && <BuyAssurance item={selected}/>}{session && !own && <button type="button" className="text-button item-save" aria-pressed={favoriteIds.includes(selected.id)} onClick={()=>toggleFavorite(selected.id)}><Heart size={16} fill={favoriteIds.includes(selected.id) ? 'currentColor' : 'none'}/>{favoriteIds.includes(selected.id) ? 'Saved' : 'Save to collection'}</button>}<p>{selected.description}</p>{session && !own && <div className="item-safety"><ReportButton targetType="listing" targetId={selected.id} label="Report listing"/><BlockSellerButton sellerId={selected.seller_id}/></div>}<div className="item-more">{selected.pickup_enabled && <PickupMeetup station={selected.pickup_station}/>}<ListingDetailSummary item={selected}/><div className="evidence-box"><h3><ShieldCheck size={18}/>Evidence notes</h3><p>{selected.evidence || 'No evidence has been provided yet. Ask for more information before reaching a conclusion.'}</p></div><CertificateDetails item={selected}/><CredibilityDetails item={selected} service={service} session={session} own={own} auditedLabel={previousAudit ? LABELS[previousAudit.verdict] : null} onAudit={()=>auditItem(selected.id)}/><ItemHistory key={selected.id+selected.version} item={selected} service={service}/><TriviaPanel key={selected.id} item={selected} service={service} signedIn={!!session}/><p className="field-note">Community assessments are opinions, not professional authentication.</p></div></section></div>
+          <div className="detail-grid item-layout"><div className="detail-media"><div className="detail-photo"><ReservedPhoto reserved={selected.status === 'pending' && !buyRequests.some(r => r.listing_id === selected.id)}><LockedPhoto locked={listingLocked(selected)}>{selected.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={selected.id} media={selected.media} title={selected.title}/> : <ItemArt kind={selected.artwork} category={selected.category} large/>}</LockedPhoto></ReservedPhoto></div><div className="detail-proof"><PhotoGallery service={service} key={selected.id+'cert'} media={selected.media} kind="certificate" title={selected.title}/>{selected.media?.some(asset=>asset.kind==='signature') && <div className="evidence-box"><p className="field-note">Signature close-up</p><PhotoGallery service={service} key={selected.id+'sig'} media={selected.media} kind="signature" title={selected.title}/>{selected.signature_ai_label ? <KingOpinion label={selected.signature_ai_label} note={selected.signature_ai_note}/> : <p className="field-note">King Credion has not given an opinion on this signature yet.</p>}</div>}</div></div><section className="item-info"><span className="pill">{selected.category}</span>{selected.king_collection && <span className="king-badge"><Crown size={12}/>King's Collection</span>}<h1>{selected.title}</h1>{selected.attributes?.subject && selected.media?.some(asset=>asset.kind==='signature') && <p className="signer-badge"><img className="signed-by-quill" src="/brand/signed-by-quill-v2-600.webp" alt="" aria-hidden="true"/> Signed by {selected.attributes.subject}</p>}<p className="seller-name">Shared by {selected.seller_slug ? <a className="seller-link" href={profilePath(selected.seller_slug)} onClick={openProfileLink(selected.seller_slug)}><Avatar name={selected.seller_name} url={selected.seller_avatar_url} size={22}/>{selected.seller_name}</a> : selected.seller_name}{selected.seller_rating_count > 0 && <> · <RatingStars value={selected.seller_rating_avg} count={selected.seller_rating_count}/></>} · Member since {new Date(selected.seller_member_since).getFullYear()}{selected.seller_sales_count > 0 && <> · {selected.seller_sales_count} {selected.seller_sales_count === 1 ? 'sale' : 'sales'}</>}</p><SellerReviewsPeek key={`seller-reviews-${selected.id}`} listingId={selected.id} count={selected.seller_rating_count} service={service}/>{!(giveaway && selected.id === giveaway.listing_id) && <p className="detail-price">{money(selected.price_cents)}</p>}{selected.listing_type==='auction' && <p className="field-note">{selected.bid_count===0 ? 'Starting bid · ' : 'Current bid · '}{selected.bid_count} {selected.bid_count===1?'bid':'bids'} · {auctionTimeLeft(selected.auction_ends_at)}</p>}{isAdminUser && selected.king_collection && <GiveawayItemControl item={selected} giveaway={giveaway} service={service} onChanged={() => { loadGiveaway(); refresh(); }}/>}{giveaway && selected.id === giveaway.listing_id ? null : !own && <ItemActions item={selected} session={session} service={service} busy={busy} request={myRequest} onCheckout={()=>setModal('checkout-address')} onRequestToBuy={requestToBuy} onMessage={messageSeller} onSignIn={()=>setModal('login')} onBid={refresh}/>}{!own && !(giveaway && selected.id === giveaway.listing_id) && <BuyAssurance item={selected}/>}{session && !own && <button type="button" className="text-button item-save" aria-pressed={favoriteIds.includes(selected.id)} onClick={()=>toggleFavorite(selected.id)}><Heart size={16} fill={favoriteIds.includes(selected.id) ? 'currentColor' : 'none'}/>{favoriteIds.includes(selected.id) ? 'Saved' : 'Save to collection'}</button>}<p>{selected.description}</p>{session && !own && <div className="item-safety"><ReportButton targetType="listing" targetId={selected.id} label="Report listing"/><BlockSellerButton sellerId={selected.seller_id}/></div>}<div className="item-more">{selected.pickup_enabled && <PickupMeetup station={selected.pickup_station}/>}<ListingDetailSummary item={selected}/><div className="evidence-box"><h3><ShieldCheck size={18}/>Evidence notes</h3><p>{selected.evidence || 'No evidence has been provided yet. Ask for more information before reaching a conclusion.'}</p></div><CertificateDetails item={selected}/><CredibilityDetails item={selected} service={service} session={session} own={own} auditedLabel={previousAudit ? LABELS[previousAudit.verdict] : null} onAudit={()=>auditItem(selected.id)}/><ItemHistory key={selected.id+selected.version} item={selected} service={service}/><TriviaPanel key={selected.id} item={selected} service={service} signedIn={!!session}/><p className="field-note">Community assessments are opinions, not professional authentication.</p></div></section></div>
         </> : ownedItem ? <>
           <button className="back-button" onClick={() => setSelectedId(null)}><ArrowLeft size={17}/>Back to listings</button>
           <div className="detail-grid"><div>{ownedItem.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={ownedItem.id} media={ownedItem.media} title={ownedItem.title}/> : <ItemArt category={ownedItem.category} large/>}<PhotoGallery service={service} key={ownedItem.id+'cert'} media={ownedItem.media} kind="certificate" title={ownedItem.title}/>{ownedItem.media?.some(asset=>asset.kind==='signature') && <div className="evidence-box"><p className="field-note">Signature close-up</p><PhotoGallery service={service} key={ownedItem.id+'sig'} media={ownedItem.media} kind="signature" title={ownedItem.title}/>{ownedItem.signature_ai_label ? <KingOpinion label={ownedItem.signature_ai_label} note={ownedItem.signature_ai_note}/> : <p className="field-note">King Credion has not given an opinion on this signature yet.</p>}</div>}</div><section className="item-info"><span className="pill">{ownedItem.category}</span><h1>{ownedItem.title}</h1>{ownedItem.attributes?.subject && ownedItem.media?.some(asset=>asset.kind==='signature') && <p className="signer-badge"><img className="signed-by-quill" src="/brand/signed-by-quill-v2-600.webp" alt="" aria-hidden="true"/> Signed by {ownedItem.attributes.subject}</p>}<p className="seller-name">Purchased {new Date(ownedItem.purchased_at).toLocaleDateString()}</p><p className="detail-price">{money(ownedItem.price_cents)}</p><p>{ownedItem.description}</p><ListingDetailSummary item={ownedItem}/><PurchasedItemFulfillment item={ownedItem} payout={payoutByPurchase[ownedItem.purchase_id]} onOpenMessages={openOrderConversation}/><BuyerRefundPanel item={ownedItem} onRequested={refresh}/><SellerRatingForm item={ownedItem} onRated={refresh}/><MessageThread conversationId={ownedItem.conversation_id} service={service} session={session} counterpartyLabel="seller" messageCount={ownedItem.message_count} autoOpen={focusConversationId === ownedItem.conversation_id} onFocused={() => setFocusConversationId(null)} onRead={refresh} pickupStation={ownedItem.fulfillment_method === 'pickup' ? ownedItem.pickup_station : null}/><CertificateDetails item={ownedItem}/><button className="primary" onClick={()=>setModal('relist')}><RefreshCw size={16}/>Relist this item</button></section></div>
@@ -2862,7 +2980,7 @@ export default function App() {
           <section id="listings" className="listings-section"><div className="section-heading"><div><p className="eyebrow">{workspace === 'auditor' ? 'A FRESH PERSPECTIVE' : 'THE COLLECTION'}</p><h2>{workspace === 'seller' ? (sellerTab === 'sold' ? 'Sold items' : sellerTab === 'requests' ? 'Buy requests' : 'Your listings') : workspace === 'auditor' ? 'Ready for a closer look' : collectionFilter === 'owned' ? 'Items you own' : collectionFilter === 'saved' ? 'Items you saved' : 'Discover something worth keeping'}</h2></div><span className="item-count">{workspace === 'seller' && sellerTab === 'sold' ? sales.length : workspace === 'seller' && sellerTab === 'requests' ? sellerBuyRequests.length : collectionItems.length} {(workspace === 'seller' && sellerTab === 'sold' ? sales.length : workspace === 'seller' && sellerTab === 'requests' ? sellerBuyRequests.length : collectionItems.length) === 1 ? 'item' : 'items'}</span></div>
             {workspace === 'seller' && session && service.mode === 'live' && profile && !profile.stripe_charges_enabled && <div className="evidence-box lock-banner" role="status"><h3><Lock size={16}/> Your listings are locked</h3><p className="field-note">Buyers can see them, but nobody can buy or bid until you connect payouts with Stripe. It takes about five minutes, you can stop and finish later, and everything opens automatically when you're done.</p><button type="button" className="primary" onClick={beginPayoutSetup}>{profile.stripe_details_submitted ? 'Check payout status' : 'Set up payouts'}<ArrowRight size={16}/></button></div>}
             {workspace === 'seller' && session && <div className="categories" aria-label="Your listings"><button aria-pressed={sellerTab === 'active'} className={sellerTab === 'active' ? 'active' : ''} onClick={() => setSellerTab('active')}>Active</button><button aria-pressed={sellerTab === 'requests'} className={`${sellerTab === 'requests' ? 'active' : ''}${sellerTab !== 'requests' ? requestsTabGlow : ''}`} onClick={() => { markSeen(notifications.filter(isKind(['buy_request_pending']))); setSellerTab('requests'); }}>Requests {sellerBuyRequests.length ? `(${sellerBuyRequests.length})` : ''}</button><button aria-pressed={sellerTab === 'sold'} className={`${sellerTab === 'sold' ? 'active' : ''}${sellerTab !== 'sold' ? soldTabGlow : ''}`} onClick={() => { markSeen(notifications.filter(isKind(['ship_pending', 'pickup_awaiting_handoff', 'refund_pending']))); setSellerTab('sold'); }}>Sold {sales.length ? `(${sales.length})` : ''}</button>{(endedListings.length > 0 || sellerTab === 'ended') && <button aria-pressed={sellerTab === 'ended'} className={`${sellerTab === 'ended' ? 'active' : ''}${sellerTab !== 'ended' ? endedTabGlow : ''}`} onClick={() => { markSeen(notifications.filter(isKind(['auction_relist']))); setSellerTab('ended'); }}>Ended {endedListings.length ? `(${endedListings.length})` : ''}</button>}</div>}
-            {workspace === 'seller' && sellerTab === 'active' && session && <SellerStorefrontBanner slug={profile?.slug} onSetup={() => setModal('profile')}/>}
+            {workspace === 'seller' && sellerTab === 'active' && session && <SellerStorefrontBanner slug={profile?.slug} onSetup={() => navigate(accountPath('profile'))}/>}
             {workspace === 'seller' && sellerTab === 'active' && session && giveaway && <ReferralCard service={service}/>}
             {workspace === 'collector' && session && <div className="categories" aria-label="My collection"><button aria-pressed={collectionFilter === 'all'} className={collectionFilter === 'all' ? 'active' : ''} onClick={() => setCollectionFilter('all')}>All items</button><button aria-pressed={collectionFilter === 'saved'} className={collectionFilter === 'saved' ? 'active' : ''} onClick={() => setCollectionFilter('saved')}><Heart size={14}/> Saved</button><button aria-pressed={collectionFilter === 'owned'} className={`${collectionFilter === 'owned' ? 'active' : ''}${collectionFilter !== 'owned' ? ownedGlow : ''}`} onClick={() => { markSeen(notifications.filter(isKind(BUYER_ORDER_KINDS))); setCollectionFilter('owned'); }}>Owned</button></div>}
             {workspace === 'seller' && sellerTab === 'ended' ? <EndedListings items={endedListings} onChanged={() => { setSellerTab('active'); setNotice('Your item is listed again.'); refresh(); }}/>
@@ -2881,18 +2999,18 @@ export default function App() {
         <footer><span>© {new Date().getFullYear()} Credabilia LLC · 732 S 6th St, Ste 7531, Las Vegas, NV 89101</span><img className="footer-tagline" src="/brand/the-memorabilia-kingdom-gold-quill-v1-optimized.webp" alt="The Memorabilia Kingdom" width="2172" height="724"/><span className="footer-legal"><a href="tel:+18667500255">1 (866) 750-0255</a><a href="/podcast">Podcast</a><a href={isNativeApp() ? 'https://credabilia.com/kingdom' : '/kingdom'}>The Memorabilia Kingdom</a><a href="/help">Help</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></span></footer>
       </main>
     </div>
-    <BottomNav sellGlow={sellGlow} messagesGlow={messagesGlow} session={session} workspace={workspace} onSwitchWorkspace={switchWorkspace} profile={profile} authReady={authReady} onProfile={() => setModal('profile')} onSignIn={() => setModal('login')}/>
+    <BottomNav sellGlow={sellGlow} messagesGlow={messagesGlow} session={session} workspace={workspace} onSwitchWorkspace={switchWorkspace} profile={profile} authReady={authReady} onProfile={() => navigate('/account')} onSignIn={() => setModal('login')}/>
     {modal === 'login' && <Modal className="login-dialog" title={listHandoff ? 'Sign in to list your item' : <img className="login-title-img" src="/brand/the-memorabilia-kingdom-gold-quill-v1-trimmed.webp" width="1024" height="163" alt="The Memorabilia Kingdom"/>} onClose={() => { setModal(null); setListHandoff(false); }}><div className="login-layout"><div className="login-art"><div className="login-sparks" aria-hidden="true">{LOGIN_SPARKS.map((spark, index) => <i key={index} style={{ '--x': spark.x + '%', '--s': spark.size + 'px', '--d': spark.duration + 's', '--delay': spark.delay + 's', '--drift': spark.drift + 'px' }}/>)}</div><img src="/brand/royal-sign-in-gate-v3.webp" width="640" height="640" alt="Open emerald and gold royal gate"/></div><div className="login-form"><p className="muted login-intro">{listHandoff ? 'One quick sign-in, then King Credion drafts your listing from your photos. You pay a fee only when it sells.' : 'Sign in or join to collect, sell, and explore.'}</p>{service.mode === 'demo' ? <><div className="evidence-box"><h3>Try the local preview</h3><p>These two separate practice accounts stay in this browser. Each can switch between all three workspaces. Real sign-in is available when the Supabase project is connected.</p></div><div className="form-stack">{DEMO_ACCOUNTS.map(account => <button key={account.id} className="primary full-width" onClick={() => signIn(account.id)} disabled={busy}>{busy ? 'Opening…' : `Continue as ${account.display_name}`}<ArrowRight size={18}/></button>)}</div></> : <><button className="primary full-width" onClick={() => signIn()} disabled={busy}>{busy ? 'Opening…' : 'Continue with Google'}<ArrowRight size={18}/></button>{APPLE_SIGNIN_ENABLED && <button type="button" className="apple-signin full-width" onClick={signInApple} disabled={busy}><AppleLogo/> Continue with Apple</button>}<div className="login-divider"><span>or use email</span></div><EmailLogin/><p className="field-note">By continuing, you agree to Credabilia's <a href="/terms" target="_blank" rel="noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</p></>}</div></div></Modal>}
     {modal === 'checkout-address' && (selected || pendingBuy) && <CheckoutAddress item={selected || pendingBuy} profile={profile} busy={busy} onClose={() => setModal(null)} onConfirm={(address, applyCreditCents, wantInsurance, fulfillmentMethod, shippingChoice, disclosureAck) => { const id = selected?.id || pendingBuy?.listing_id; setModal(null); buyNow(id, address, applyCreditCents, wantInsurance, fulfillmentMethod, shippingChoice, disclosureAck); }}/>}
     {modal === 'create' && <CreateListing onClose={() => setModal(null)} onCreated={(id,fit) => { const celebrate = shouldCelebrateFirstListing({ live: service.mode === 'live', profile, held: !!fit, hadListedBefore: hasEverListed({ items, endedListings, sales, userId: session?.user.id }) }); setCelebratedItemId(celebrate ? id : null); setModal(celebrate ? 'first-listing-celebrate' : null); setNotice(celebrate ? '' : fit ? `Your listing was saved, but it needs a quick review before buyers can see it — ${fit.reason || "it didn't clearly look like a collectible."}` : service.mode === 'live' && profile && !profile.stripe_charges_enabled ? 'Your listing is published, but it is locked until you connect payouts with Stripe. Buyers can see it, and it opens for sale automatically when you are done. Open Sell to set up payouts.' : 'Your listing is published.'); setSelectedId(id); refresh(); }}/>}
     {modal === 'bulk-create' && <BulkListing onClose={() => setModal(null)} onAllDone={() => { setModal(null); setNotice('Bulk listing complete.'); refresh(); }}/>}
     {modal === 'relist' && ownedItem && <CreateListing relistFrom={ownedItem} onClose={() => setModal(null)} onCreated={(id,fit) => { setModal(null); setNotice(fit ? `Your relisted item was saved, but it needs a quick review before buyers can see it — ${fit.reason || "it didn't clearly look like a collectible."}` : 'Your relisted item is published.'); switchWorkspace('seller'); setSelectedId(id); refresh(); }}/>}
     {modal === 'edit' && selected && own && <EditListing key={selected.id} item={selected} onClose={()=>setModal(null)} onSaved={()=>{setModal(null);setNotice('Your listing changes are saved.');refresh();}}/>}
-    {modal === 'giveaway-enter' && giveaway && <Modal title="Enter the giveaway" onClose={() => setModal(null)}><GiveawayEnterForm giveaway={giveaway} onEnter={enterGiveaway} onConnectStripe={() => { setModal(null); beginPayoutSetup(); }} onDone={() => setModal(null)}/></Modal>}
-    {modal === 'first-listing-celebrate' && <Modal className="celebrate-dialog" title="Your first listing is live!" onClose={() => setModal(null)}><FirstListingCelebration service={service} slug={profile?.slug} itemId={celebratedItemId} giveawayActive={!!giveaway} onStoreNameSaved={() => refresh()} onSetUpPayouts={() => { setModal(null); beginPayoutSetup(); }} onLater={() => { setModal(null); setNotice('Your listing is published, but it is locked until you connect payouts with Stripe. You can set it up any time from Sell.'); }}/></Modal>}
+    {modal === 'giveaway-enter' && giveaway && <Modal title="Enter the giveaway" onClose={() => setModal(null)}><GiveawayEnterForm giveaway={giveaway} onEnter={enterGiveaway} onConnectStripe={() => { setModal(null); beginPayoutSetup(); }} onDone={() => setModal(null)} onShare={() => shareLinkNow(false)}/></Modal>}
+    {modal === 'first-listing-celebrate' && <Modal className="celebrate-dialog" title="Your first listing is live!" onClose={() => setModal(null)}><FirstListingCelebration service={service} slug={chosenStoreName(profile?.slug)} itemId={celebratedItemId} giveawayActive={!!giveaway} onStoreNameSaved={() => refresh()} onSetUpPayouts={() => { setModal(null); beginPayoutSetup(); }} onLater={() => { setModal(null); setNotice('Your listing is published, but it is locked until you connect payouts with Stripe. You can set it up any time from Sell.'); }}/></Modal>}
     {modal === 'payout-intro' && <Modal title="Set up payouts" onClose={() => setModal(null)}><PayoutIntro onContinue={() => { setModal(null); startPayoutOnboarding(); }} onLater={() => setModal(null)}/></Modal>}
     {modal === 'giveaway-claim' && giveawayWin && <Modal title="Claim your prize" onClose={() => setModal(null)}><GiveawayClaimForm onSubmit={async address => { await service.claimGiveawayPrize(address); setGiveawayWin(await service.myGiveawayWin()); }} onDone={() => setModal(null)}/></Modal>}
-    {modal === 'profile' && <Modal title="Profile and settings" onClose={() => setModal(null)}><ProfileSettings profile={profile} session={session} onSaved={() => { setModal(null); setNotice('Your profile is saved.'); refresh(); }} onSignOut={() => { setModal(null); signOut(); }} onConnectPayouts={() => setModal('payout-intro')}/></Modal>}
+    {welcome && giveaway && <Modal className="welcome-dialog" title="Free giveaway" onClose={() => closeWelcome()}><GiveawayWelcome kind={welcome} giveaway={giveaway} item={giveawayItem} signedIn={!!session} entered={!!giveaway.me?.entered} shareNote={welcomeNote} manualLink={welcomeLink} onPrimary={() => welcomeAct(welcomeCopy(welcome, { signedIn: !!session }).primary)} onSecondary={() => welcomeAct('enter')} onClose={() => closeWelcome()} onOptOut={() => closeWelcome(true)}/></Modal>}
     {modal === 'support' && <Modal title="Ask King Credion" onClose={() => setModal(null)}><SupportChat service={service}/></Modal>}
     {modal === 'learn' && <Modal title="Start with the evidence" onClose={() => setModal(null)}><ol className="guide"><li><strong>Observe before deciding.</strong><p>Look at condition, markings, materials, and the description. Record what you can actually see.</p></li><li><strong>Check the story.</strong><p>Provenance and certificates need verification. A familiar name alone does not prove authenticity.</p></li><li><strong>Say what is missing.</strong><p>Ask for clearer photos or documentation. Uncertainty is more useful than unsupported confidence.</p></li></ol><p className="field-note">Participation XP does not certify expertise.</p></Modal>}
   </div>;

@@ -71,7 +71,7 @@ At console.firebase.google.com. Cloud Messaging is free.
 ## Testing
 
 1. Install the new build (TestFlight on iPhone).
-2. Sign in, open **Messages**, and tap **Turn on notifications**, then **Allow**. The same switch is under Profile and settings → Settings.
+2. Sign in, open **Messages**, and tap **Turn on notifications**, then **Allow**. The same switch is under Account > Notifications.
 3. Lock the phone and ask Claude to **send the test**, saying which account you used. The server's reply shows `sent`, `removed`, `failed` and a short reason for anything that failed.
 4. Tap the notification. It should open Credabilia.
 5. Then try a real one: send a message from your other account, and tap it. It should open that conversation.

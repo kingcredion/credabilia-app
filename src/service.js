@@ -6,6 +6,7 @@ import { listingInput, auditInput } from './domain.js';
 import { pushSupported, currentPushSubscription, enablePush, disablePush } from './push.js';
 import { createNativePush, nativePushPlatform } from './nativePush.js';
 import { handleNativeBack } from './nativeBack.js';
+import { avatarPublicUrl } from './profileRules.js';
 import { trackEvent } from './events.js';
 import { NATIVE_REDIRECT, isNativeApp, parseAuthRedirect, cleanEmailCode, EMAIL_CODE_MIN, EMAIL_CODE_MAX, externalLinkUrl, APP_REVIEW_EMAIL, usesNativeAppleSignIn, usesNativeWebAuthSession, randomNonce, isAppleSignInCancelled } from './nativeAuth.js';
 
@@ -71,6 +72,7 @@ function unwrap({ data, error }) { if (error) throw error; return data; }
 export function makeService() {
   if (demo) return createDemoService();
   if (!url || !key) return { mode: 'unconfigured' };
+  const directIds = new Set();
   const client = createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true } });
   // In the apps, the system browser hands the finished Google sign-in (or an emailed link) back through NATIVE_REDIRECT.
   if (isNativeApp()) {
@@ -179,7 +181,7 @@ export function makeService() {
     async signOut() { await leaveThisDevice(); const { error } = await client.auth.signOut({ scope: 'local' }); if (error) throw error; },
     async profile(userId) {
       const [profile, permission, progress, stripeAccount] = await Promise.all([
-        client.from('profiles').select('id,display_name,slug,shipping_address,phone_number,sms_opt_in').eq('id', userId).single(),
+        client.from('profiles').select('id,display_name,slug,bio,avatar_path,moderation_note,dm_setting,shipping_address,phone_number,sms_opt_in').eq('id', userId).single(),
         client.from('account_permissions').select('can_sell,can_audit').eq('user_id', userId).single(),
         client.from('user_progress').select('xp,learning_xp').eq('user_id', userId).single(),
         client.from('stripe_accounts').select('charges_enabled,details_submitted').eq('user_id', userId).maybeSingle(),
@@ -188,7 +190,7 @@ export function makeService() {
       return { ...unwrap(profile), ...unwrap(permission), ...unwrap(progress),
         stripe_charges_enabled: stripe?.charges_enabled || false, stripe_details_submitted: stripe?.details_submitted || false };
     },
-    async listings(after) { return signMedia(unwrap(await client.rpc('browse_listings_with_certificates', after ? { p_after_created_at: after.created_at, p_after_id: after.id } : {}))); },
+    async listings(after) { return (await signMedia(unwrap(await client.rpc('browse_listings_with_certificates', after ? { p_after_created_at: after.created_at, p_after_id: after.id } : {})))).map(item => ({ ...item, seller_avatar_url: avatarPublicUrl(url, item.seller_avatar_path) })); },
     // A sold listing's minimal public view (null if it isn't sold) -- see get_sold_listing().
     async soldListing(id) {
       const sold = unwrap(await client.rpc('get_sold_listing', { p_id: id }));
@@ -317,6 +319,26 @@ export function makeService() {
       return unwrap(await client.rpc('submit_audit', { p_listing_id: listingId, p_verdict: value.verdict, p_explanation: value.explanation }));
     },
     async updateProfile(displayName) { unwrap(await client.rpc('update_profile', { p_display_name: displayName })); },
+    // The public profile: name and short bio together (the database refuses links, emails, phone numbers and payment apps in the bio), and the photo.
+    async updateProfileDetails(displayName, bio) { unwrap(await client.rpc('update_profile_details', { p_display_name: displayName, p_bio: bio || '' })); },
+    avatarUrl(path) { return avatarPublicUrl(url, path); },
+    async uploadAvatar(blob) {
+      const user = unwrap(await client.auth.getUser()).user;
+      if (!user) throw new Error('Sign in to add a photo.');
+      const path = user.id + '/' + crypto.randomUUID() + '.jpg';
+      unwrap(await client.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
+      let old = null;
+      try { const before = unwrap(await client.from('profiles').select('avatar_path').eq('id', user.id).single()); old = before?.avatar_path || null; } catch { /* the old file just stays */ }
+      try { unwrap(await client.rpc('set_profile_avatar', { p_path: path })); }
+      catch (err) { await client.storage.from('avatars').remove([path]).catch(() => {}); throw err; }
+      if (old) await client.storage.from('avatars').remove([old]).catch(() => {}); // best effort: the previous photo is not kept
+      return { path, url: avatarPublicUrl(url, path) };
+    },
+    async removeAvatar() {
+      const old = unwrap(await client.rpc('clear_profile_avatar'));
+      if (old) await client.storage.from('avatars').remove([old]).catch(() => {});
+    },
+    async adminClearProfileContent(userId) { unwrap(await client.rpc('admin_clear_profile_content', { p_user_id: userId })); },
     async toggleFavorite(listingId) { return unwrap(await client.rpc('toggle_favorite', { p_listing_id: listingId })); },
     async myFavoriteIds() { return unwrap(await client.rpc('my_favorite_ids')); },
     async myPurchases() { return signMedia(unwrap(await client.rpc('my_purchases'))); },
@@ -368,7 +390,7 @@ export function makeService() {
     async getStorefront(slug) {
       const storefront = unwrap(await client.rpc('get_storefront', { p_slug: slug }));
       if (!storefront) return null;
-      return { ...storefront, listings: await signMedia(storefront.listings) };
+      return { ...storefront, avatar_url: avatarPublicUrl(url, storefront.avatar_path), listings: await signMedia(storefront.listings) };
     },
     // "Show more" on a storefront, and the item page's peek at the seller's latest reviews.
     async getSellerReviews(slug, limit = 20, offset = 0) { return unwrap(await client.rpc('get_seller_reviews', { p_slug: slug, p_limit: limit, p_offset: offset })); },
@@ -392,12 +414,22 @@ export function makeService() {
       if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not buy this label right now.'); }
       return data;
     },
-    async getMessages(conversationId) { return unwrap(await client.rpc('get_messages', { p_conversation_id: conversationId })); },
-    async sendMessage(conversationId, body) { return unwrap(await client.rpc('send_message', { p_conversation_id: conversationId, p_body: body })); },
-    async markMessagesRead(conversationId) { return unwrap(await client.rpc('mark_messages_read', { p_conversation_id: conversationId })); },
+    // Direct messages (no item) are separate in the database; the app sees them as more conversations. directIds remembers which ones they are.
+    async getMessages(conversationId) { return directIds.has(conversationId) ? unwrap(await client.rpc('get_direct_messages', { p_thread: conversationId })) : unwrap(await client.rpc('get_messages', { p_conversation_id: conversationId })); },
+    async sendMessage(conversationId, body) { return directIds.has(conversationId) ? unwrap(await client.rpc('send_direct_message', { p_thread: conversationId, p_body: body })).message : unwrap(await client.rpc('send_message', { p_conversation_id: conversationId, p_body: body })); },
+    async markMessagesRead(conversationId) { return directIds.has(conversationId) ? unwrap(await client.rpc('mark_direct_read', { p_thread: conversationId })) : unwrap(await client.rpc('mark_messages_read', { p_conversation_id: conversationId })); },
+    async startDirectThread(recipientId, body) { const result = unwrap(await client.rpc('start_direct_thread', { p_recipient: recipientId, p_body: body })); directIds.add(result.thread_id); return result; },
+    async respondDirectRequest(threadId, accept) { return unwrap(await client.rpc('respond_direct_request', { p_thread: threadId, p_accept: accept })); },
+    async setDmSetting(setting) { unwrap(await client.rpc('set_dm_setting', { p_setting: setting })); },
     async getOrCreateConversation(listingId) { return (await signMedia([unwrap(await client.rpc('get_or_create_conversation', { p_listing_id: listingId }))]))[0]; },
-    async listConversations() { return signMedia(unwrap(await client.rpc('list_conversations'))); },
-    async clearConversation(conversationId) { unwrap(await client.rpc('clear_conversation', { p_conversation_id: conversationId })); },
+    async listConversations() {
+      const [itemRows, directRows] = await Promise.all([client.rpc('list_conversations'), client.rpc('list_direct_threads')]);
+      const items = (await signMedia(unwrap(itemRows))).map(c => ({ ...c, counterparty_avatar_url: avatarPublicUrl(url, c.counterparty_avatar_path) }));
+      const direct = (directRows.error ? [] : unwrap(directRows)).map(c => ({ ...c, counterparty_avatar_url: avatarPublicUrl(url, c.counterparty_avatar_path) })); // an older database without direct messages just shows none
+      directIds.clear(); for (const row of direct) directIds.add(row.id);
+      return [...direct, ...items].sort((a, b) => String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')));
+    },
+    async clearConversation(conversationId) { if (directIds.has(conversationId)) unwrap(await client.rpc('clear_direct_thread', { p_thread: conversationId })); else unwrap(await client.rpc('clear_conversation', { p_conversation_id: conversationId })); },
     async myNotifications() { return unwrap(await client.rpc('my_notifications')); },
     async getSupportMessages() { return unwrap(await client.rpc('get_support_messages')); },
     async sendSupportMessage(body) {

@@ -166,7 +166,7 @@ export function PrivacyPage() {
     <h3>Marketplace and transaction information</h3>
     <p>Listings you create (title, description, category, photos, price, certificate details, package dimensions); your purchase and sales history; the shipping address you provide for an order (name, street address, city, state, ZIP, country, and phone number if you provide one); and refund, return, and shipment tracking details tied to your orders.</p>
     <h3>Messages and support</h3>
-    <p>Messages you send to another user about an order, and messages you send to our AI support assistant, King Credion, including by phone if you call our support line. If you use "Report a problem", we also record the page you were on and your browser type to help us find the problem.</p>
+    <p>Messages you send to another user about an item or order, and in direct conversations with other members (a first message is a request the other person must accept; only the two of you can read the conversation unless one of you reports it, in which case our team can read the reported person's messages to the reporter). The display name, optional photo and short bio you add to your profile, which are public on your profile page. Messages you send to our AI support assistant, King Credion, including by phone if you call our support line. If you use "Report a problem", we also record the page you were on and your browser type to help us find the problem.</p>
     <h3>Mobile number and notification choices</h3>
     <p>If you opt in to text-message alerts, we collect your mobile number, the time you opted in, and your notification preferences. Adding a mobile number is optional, and alerts stay off unless you turn them on.</p>
     <p>If you turn on notifications, we also store the identifier that Apple, Google, or your browser gives for that phone or browser, linked to your account, so we can send them. Notifications are off unless you turn them on. Turning them off, signing out on that device, or deleting your account disconnects it.</p>
@@ -185,7 +185,7 @@ export function PrivacyPage() {
     </ul>
 
     <h2>3. AI-assisted features</h2>
-    <p>Certain content you submit — including listing photos, certificate photos, and text — may be sent to our AI provider, OpenAI, to draft listing content, read certificate details, generate trivia questions, or power the King Credion support assistant. We configure these requests so OpenAI does not use this data to train its models. Avoid including sensitive personal information in photos or messages beyond what's needed for the feature you're using.</p>
+    <p>Certain content you submit — including listing photos, certificate photos, and text — may be sent to our AI provider, OpenAI, to draft listing content, to check that profile photos and bios follow our community guidelines (using OpenAI's moderation service), read certificate details, generate trivia questions, or power the King Credion support assistant. We configure these requests so OpenAI does not use this data to train its models. Avoid including sensitive personal information in photos or messages beyond what's needed for the feature you're using.</p>
 
     <h2>4. Who we share information with</h2>
     <p>We share information with the service providers who help us run Credabilia, and only as needed for them to provide their service to us:</p>
@@ -205,7 +205,7 @@ export function PrivacyPage() {
       <li><strong>Meta</strong> — advertising measurement on Instagram and Facebook, as described in Section 5;</li>
       <li><strong>Spotify</strong> — the optional episode player on our podcast page, and the audio hosting for our podcast episodes, as described in Section 5.</li>
     </ul>
-    <p>We also share the information a transaction requires with the other party to it — for example, a seller receives the buyer's shipping address to ship an order, and a buyer can see a seller's storefront name. We may disclose information if required by law, or to protect the rights, safety, or property of Credabilia or our users. We do not sell your personal information. We do not share your mobile number or your text-message opt-in with third parties or affiliates for their own marketing or promotional purposes; it is used only to send you the alerts you asked for.</p>
+    <p>We also share the information a transaction requires with the other party to it — for example, a seller receives the buyer's shipping address to ship an order, and every member has a public profile page showing the display name, photo and bio they choose (never their email, address or phone number). We may disclose information if required by law, or to protect the rights, safety, or property of Credabilia or our users. We do not sell your personal information. We do not share your mobile number or your text-message opt-in with third parties or affiliates for their own marketing or promotional purposes; it is used only to send you the alerts you asked for.</p>
 
     <h2>5. Cookies and tracking</h2>
     <p>We use your browser's local storage to keep you signed in between visits.</p>
