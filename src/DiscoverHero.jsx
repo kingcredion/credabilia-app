@@ -1,4 +1,5 @@
 import React from 'react';
+import { Share2 } from 'lucide-react';
 import { ItemArt } from './ItemArt.jsx';
 import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 import './discover.css';
@@ -18,7 +19,7 @@ export function pickFeatured(items, { locked = () => false, skipId = null, now =
   return [...usable.filter(item => item.king_collection), ...usable.filter(item => !item.king_collection)].slice(0, FEATURED);
 }
 
-export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell }) {
+export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell, onShare }) {
   const allKings = featured.length > 0 && featured.every(item => item.king_collection);
   return <section className="discover-hero">
     <div className="discover-copy">
@@ -35,6 +36,7 @@ export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell }) {
         {featured.length ? featured.map(item => <a key={item.id} className={item.king_collection ? 'discover-card is-kings' : 'discover-card'} href={`/item/${item.id}`}
           onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); onOpen(item.id); }}>
           <span className="discover-photo"><ItemArt kind={item.artwork} category={item.category} photo={photoOf(item)} thumbId={item.id} eager/></span>
+          {onShare && <span role="button" tabIndex={0} className="discover-share" aria-label={`Share ${item.title}`} onClick={event => { event.preventDefault(); event.stopPropagation(); onShare(item); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onShare(item); } }}><Share2 size={16}/></span>}
           <span className="discover-title">{item.title}</span>
           <span className="discover-price">{item.listing_type === 'auction' ? <><small>Auction · from </small>{dollars(item.price_cents)}</> : dollars(item.price_cents)}</span>
         </a>)

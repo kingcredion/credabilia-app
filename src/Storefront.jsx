@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Layers, Pencil } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Copy, Layers, Pencil, Share2 } from 'lucide-react';
 import { Avatar } from './Avatar.jsx';
 import { ItemArt, money, RatingStars } from './ItemArt.jsx';
 import { ReviewList } from './Reviews.jsx';
@@ -9,7 +9,7 @@ import { setPageHead, markNoIndex } from './pageHead.js';
 
 // A member's public page: photo, name, short bio and (for sellers) what they have for sale and what buyers say. Every account has one, at credabilia.com/<link>.
 // It lives inside the app (header, menus and Back button around it), and is the same page signed-out visitors and search engines get.
-export function Storefront({ slug, service, session, onBack, onEdit, onJoin, isAdmin = false, renderVisitorActions }) {
+export function Storefront({ slug, service, session, onBack, onEdit, onJoin, onShare, onCopyLink, isAdmin = false, renderVisitorActions }) {
   const [store, setStore] = useState(undefined);
   const [error, setError] = useState('');
   const [adminBusy, setAdminBusy] = useState(false), [adminNote, setAdminNote] = useState('');
@@ -57,6 +57,8 @@ export function Storefront({ slug, service, session, onBack, onEdit, onJoin, isA
             {store.bio ? <p className="profile-bio">{store.bio}</p> : isOwn && <p className="profile-bio is-empty">Add a short bio so other collectors know who you are.</p>}
             <div className="profile-actions">
               {isOwn && onEdit && <button type="button" className="primary compact" onClick={onEdit}><Pencil size={15}/>Edit profile</button>}
+              {onShare && <button type="button" className={isOwn ? 'compact profile-share-own' : 'text-button profile-share'} onClick={() => onShare(store, isOwn)}><Share2 size={15}/>{isOwn ? 'Share my profile' : 'Share'}</button>}
+              {isOwn && onCopyLink && <button type="button" className="text-button" onClick={() => onCopyLink(store)}><Copy size={15}/>Copy link</button>}
               {!isOwn && session && renderVisitorActions?.(store)}
               {!session && onJoin && <button type="button" className="primary compact" onClick={onJoin}>Join Credabilia <ArrowUpRight size={16}/></button>}
               {isAdmin && !isOwn && (store.bio || store.avatar_url) && <button type="button" className="text-button" onClick={clearContent} disabled={adminBusy}>{adminBusy ? 'Clearing…' : 'Admin: clear photo and bio'}</button>}

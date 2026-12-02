@@ -77,3 +77,6 @@
 .discover-card.is-kings .discover-photo img { object-fit: contain; object-position: center bottom; }
 /* A little shorter on phones, so the four items still fit on the first screen. */
 @media (max-width: 720px) { .discover-card.is-kings .discover-photo { height: auto; aspect-ratio: 4 / 3; } }
+.discover-card { position: relative; }
+.discover-share { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #ffffffd9; color: #0d3b2c; box-shadow: 0 1px 6px #0000002e; cursor: pointer; }
+.discover-share:hover, .discover-share:focus-visible { background: #fff; }
