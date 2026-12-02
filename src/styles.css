@@ -489,3 +489,85 @@ dialog.welcome-dialog{position:fixed;max-width:420px;width:min(420px,calc(100vw 
 .get-app-badges .badge-google img{height:40px}
 .get-app-close{position:absolute;top:6px;right:6px;width:28px;height:28px}
 .profile-share-own{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;min-height:40px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-weight:600;font-size:13px}
+/* On a phone the Account page tabs are an even grid, two to a row, each the same size; an odd last one takes the full row */
+@media(max-width:600px){
+  .account-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
+  .account-tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:10px 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;line-height:1.25;white-space:normal}
+  .account-tabs a.active{border-color:var(--green)}
+  .account-tabs a:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* The Account dashboard (src/Dashboard.jsx): attention first, revenue as the headline with a 30-day chart, numbers grouped by what you are doing, latest sales, quick actions */
+.dash{display:flex;flex-direction:column;gap:18px}
+.dash h3{font-size:14px;letter-spacing:-.2px;margin:0 0 10px}
+.dash-attention{border:1px solid var(--surface-2-border);background:var(--surface-2);border-radius:12px;padding:14px 16px}
+.dash-attention.is-clear{background:var(--surface);border-color:var(--border)}
+.dash-attention h3{display:flex;align-items:center;gap:8px}
+.dash-attention p{margin:0}
+.dash-attention ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dash-attention li button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:13px;font-weight:600;text-align:left}
+.dash-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:22px;padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.dash-hero-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-muted)}
+.dash-hero-money strong{display:block;font-family:Manrope,sans-serif;font-size:40px;line-height:1.1;letter-spacing:-1.5px;margin:6px 0;font-variant-numeric:tabular-nums}
+.dash-hero-money small{font-size:12px;color:var(--text-muted)}
+.dash-chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.dash-chart-head strong{color:var(--text);font-variant-numeric:tabular-nums}
+.dash-chart svg{display:block;width:100%;height:84px}
+.dash-chart rect.on{fill:var(--green)}
+.dash-chart rect.off{fill:var(--border)}
+.dash-chart-axis{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:4px}
+.dash-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dash-group{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface)}
+.dash-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dash-tile{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2px 8px;padding:10px;border:1px solid var(--surface-2-border);border-radius:10px;background:var(--surface-2)}
+.dash-tiles .dash-tile:only-child{grid-column:1/-1}
+.dash-tile-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--surface);color:var(--green)}
+.dash-tile-label{font-size:11px;font-weight:600;color:var(--text-muted);line-height:1.25}
+.dash-tile-value{grid-column:1/-1;font-family:Manrope,sans-serif;font-size:22px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:2px}
+.dash-recent{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface)}
+.dash-recent ul{list-style:none;margin:0;padding:0}
+.dash-recent li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border-faint)}
+.dash-recent li:first-child{border-top:0}
+.dash-recent-main{display:flex;flex-direction:column;min-width:0}
+.dash-recent-main strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-recent-main small{font-size:11px;color:var(--text-muted)}
+.dash-recent-price{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.dash-pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--surface-3);color:var(--text-muted);white-space:nowrap}
+.dash-pill.is-action{background:var(--brand-gold);color:#1b1b1b}
+.dash-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px 8px;color:var(--text-muted)}
+.dash-empty p{margin:0;font-size:13px}
+.dash-actions{display:flex;flex-wrap:wrap;gap:10px}
+.dash-actions button,.dash-actions a{display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:13px;font-weight:600;color:var(--text);text-decoration:none}
+@media(max-width:900px){.dash-hero{grid-template-columns:minmax(0,1fr)}.dash-groups{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.dash-hero{padding:16px}.dash-hero-money strong{font-size:34px}.dash-actions button,.dash-actions a{flex:1 1 calc(50% - 10px);justify-content:center}}
+.dash-tiles .dash-tile:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:901px) and (max-width:1280px){.dash-tiles{grid-template-columns:minmax(0,1fr)}}
+/* Navigation icons (Sell, Messages, the bell, the bottom bar): when something new needs the member, only the ICON glows. It fades slowly from its normal colour to blue with a soft
+   glow and back again, over and over. The button around it is left alone. (Tabs, cards and buttons with a label keep the outline glow above.) Reduced motion: the icon stays blue. */
+@keyframes icon-attention{
+  0%,100%{color:inherit;filter:none}
+  50%{color:#0f62fe;filter:drop-shadow(0 0 4px rgba(15,98,254,.9)) drop-shadow(0 0 9px rgba(15,98,254,.55))}
+}
+.workspace.attention-glow,.bottom-nav-item.attention-glow,.icon-button.attention-glow{animation:none;outline:none;box-shadow:none;border-radius:inherit}
+.workspace.attention-glow>svg,.bottom-nav-item.attention-glow .bottom-nav-indicator svg,.icon-button.attention-glow>svg{animation:icon-attention 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  .workspace.attention-glow>svg,.bottom-nav-item.attention-glow .bottom-nav-indicator svg,.icon-button.attention-glow>svg{animation:none;color:#0f62fe;filter:none}
+}
+/* The bell's Alerts panel (src/alertsPanel.js): a header with the count, then one calm row per kind of alert: a round icon, a short action in bold, the item underneath, and how long ago.
+   Blue dot = new since you last looked; a gold edge = it costs someone money or time to wait. */
+.notif-panel{display:flex;flex-direction:column;padding:0;border-radius:14px;overflow:hidden}
+@media(min-width:601px){.notif-panel{width:360px}}
+.notif-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:13px 16px 10px;border-bottom:1px solid var(--border-faint)}
+.notif-head strong{font-size:14px;letter-spacing:-.2px}
+.notif-head span{font-size:12px;color:var(--text-muted)}
+.notif-panel ul{list-style:none;margin:0;padding:6px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.notif-panel .notif-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:10px 10px 10px 14px;border-radius:10px;font-size:13px;font-weight:400;background:transparent}
+.notif-panel .notif-row:hover{background:var(--hover-bg)}
+.notif-row.is-urgent::before{content:'';position:absolute;left:3px;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--brand-gold)}
+.notif-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--surface-2);color:var(--brand-teal)}
+.notif-panel .notif-row .notif-icon svg{margin-top:0}
+.notif-text{display:flex;flex-direction:column;min-width:0;gap:1px}
+.notif-text strong{font-size:13px;line-height:1.3}
+.notif-text small{font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notif-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:44px}
+.notif-side time{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.notif-dot{display:block;width:8px;height:8px;border-radius:50%;background:#0f62fe;box-shadow:0 0 0 3px rgba(15,98,254,.18)}

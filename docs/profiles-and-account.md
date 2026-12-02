@@ -8,6 +8,9 @@ Built 2026-12-02. **Nothing here is live until it is deployed** (see "To go live
 - **Names are links.** The other person's name opens their profile from Messages (a "View profile" bar above the chat) and on the item page ("Shared by ..."). Profiles open inside the app with a **Back** button that returns to the exact chat or item.
 - Public pages that are empty (no listings, no bio) say `noindex`.
 
+## Dashboard (redesigned 2026-12-02)
+`/account` shows: a **Needs your attention** list (the bell's alerts grouped with counts, each opens where the bell would), **Revenue earned** as the headline with a 30-day sales chart, numbers grouped as **Selling / Buying / Community**, the **latest 5 sales** with a status pill (To ship, Shipped, Paid out, Refunded...), and quick actions. Built from data the app already loads (`src/Dashboard.jsx`, arithmetic in `src/dashboardData.js`), so no new database calls. Real analytics (views, conversion) need tracking we do not collect yet.
+
 ## Direct messages (added 2026-12-02)
 A **Message** button on every other member's profile. Separate from item conversations (those are untouched); the Messages inbox shows both.
 - **Requests:** the first message is a request (one message, max 500 characters). The other person sees Accept / Decline / Decline and block, or just replies (replying accepts). Until then the sender cannot write more. A declined request can never be sent again; it leaves the decliner's inbox.

@@ -14,7 +14,7 @@ import { TriviaPanel } from './Trivia.jsx';
 import { ItemHistory } from './ItemHistory.jsx';
 import CertificateDetails, { CertificateFields } from './CertificateDetails.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ArrowRight, Search, ShieldCheck, Plus, Store, Compass, ClipboardCheck, LogOut, X, Check, BookOpen, Sparkles, Layers, ArrowLeft, AlertCircle, Heart, Settings, RefreshCw, Package, Bell, MessageCircle, Sun, Moon, Monitor, Star, Flag, User, Crown, Share2, Copy, Lock, MapPin } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Search, ShieldCheck, Plus, Store, Compass, ClipboardCheck, LogOut, X, Check, BookOpen, Sparkles, Layers, ArrowLeft, AlertCircle, Heart, Settings, RefreshCw, Package, Bell, MessageCircle, Sun, Moon, Monitor, Star, Flag, User, Crown, Share2, Copy, Lock, MapPin, Repeat, Wallet } from 'lucide-react';
 import { DEMO_ACCOUNTS } from './demo.js';
 import { makeService, openExternal, listenForExternalLinks } from './service.js';
 import { isNativeApp, EMAIL_CODE_MAX, APP_REVIEW_EMAIL } from './nativeAuth.js';
@@ -23,6 +23,8 @@ import { WELCOME_KINDS, afterWelcomeShown, afterWelcomeSkipped, chooseWelcome, i
 import { shareInvite } from './shareInvite.js';
 import { itemShareLink, itemShareText } from './shareItem.js';
 import { GetAppStrip } from './GetAppStrip.jsx';
+import { Dashboard } from './Dashboard.jsx';
+import { alertRows } from './alertsPanel.js';
 import { publicOrigin } from './publicOrigin.js';
 const Storefront = React.lazy(() => import('./Storefront.jsx').then(module => ({ default: module.Storefront })));
 const TermsPage = React.lazy(() => import('./Legal.jsx').then(module => ({ default: module.TermsPage })));
@@ -96,8 +98,11 @@ function Modal({ title, children, onClose, className }) {
   </dialog>;
 }
 
-function NotificationBell({ notifications, onNavigate, variant, glow = '', onOpen }) {
-  const [open, setOpen] = useState(false);
+// The alert kinds' icons. Messages get a bubble, anything about money or shipping a box, payouts a wallet, relisting arrows; everything else a plain alert mark.
+const ALERT_ICONS = { message: MessageCircle, ship_pending: Package, pickup_awaiting_handoff: Package, refund_pending: Package, return_required: Package, partial_offered: Package, payout_setup: Wallet, auction_relist: Repeat };
+
+function NotificationBell({ notifications, onNavigate, variant, glow = '', onOpen, freshKeys = [] }) {
+  const [open, setOpen] = useState(false), [fresh, setFresh] = useState(() => new Set());
   const wrap = useRef(null);
   useEffect(() => {
     if (!open) return;
@@ -107,17 +112,23 @@ function NotificationBell({ notifications, onNavigate, variant, glow = '', onOpe
   }, [open]);
   const bottomBar = variant === 'bottombar';
   const label = `Notifications${notifications.length ? ` (${notifications.length} need attention)` : ''}`;
+  // Opening the panel marks everything as seen (the icon stops glowing), so what was new at that moment is remembered for the blue dots while the panel is open.
+  const rows = alertRows(notifications, { freshKeys: fresh });
   return <div className={bottomBar ? 'bottom-nav-item-wrap' : 'notif-wrap header-bell'} ref={wrap}>
-    <button className={`${bottomBar ? 'bottom-nav-item' : 'icon-button'}${glow}`} aria-label={label} title="Notifications" onClick={() => { if (!open) onOpen?.(notifications); setOpen(o => !o); }}>
+    <button className={`${bottomBar ? 'bottom-nav-item' : 'icon-button'}${glow}`} aria-label={label} title="Notifications" onClick={() => { if (!open) { setFresh(new Set(freshKeys)); onOpen?.(notifications); } setOpen(o => !o); }}>
       {bottomBar
         ? <><span className="bottom-nav-indicator"><Bell size={22}/>{notifications.length > 0 && <span className="notif-badge">{notifications.length}</span>}</span><span>Alerts</span></>
         : <>{<Bell size={18}/>}{notifications.length > 0 && <span className="notif-badge">{notifications.length}</span>}</>}
     </button>
     {open && <div className={bottomBar ? 'notif-panel bottom-nav-panel' : 'notif-panel'} role="menu">
-      {!notifications.length ? <p className="notif-empty field-note">Nothing needs your attention.</p>
-        : notifications.map(n => <button key={notificationKey(n)} type="button" className={n.kind === 'ship_pending' ? 'notif-row notif-row-urgent' : 'notif-row'} role="menuitem" onClick={() => { onNavigate(n); setOpen(false); }}>
-            {n.kind === 'message' ? <MessageCircle size={16}/> : n.kind === 'ship_pending' ? <Package size={16}/> : <AlertCircle size={16}/>}<span>{n.message}</span>
-          </button>)}
+      <header className="notif-head"><strong>Alerts</strong>{notifications.length > 0 && <span>{notifications.length} {notifications.length === 1 ? 'needs' : 'need'} you</span>}</header>
+      {!rows.length ? <p className="notif-empty field-note">Nothing needs your attention.</p>
+        : <ul>{rows.map(row => { const Icon = ALERT_ICONS[row.kind] || AlertCircle; return <li key={row.key}>
+            <button type="button" className={`notif-row${row.urgent ? ' is-urgent' : ''}`} role="menuitem" onClick={() => { onNavigate(row.notification); setOpen(false); }}>
+              <span className="notif-icon" aria-hidden="true"><Icon size={17}/></span>
+              <span className="notif-text"><strong>{row.title}</strong>{row.sub && <small>{row.sub}</small>}</span>
+              <span className="notif-side">{row.fresh && <i className="notif-dot" role="img" aria-label="New"/>}{row.time && <time>{row.time}</time>}</span>
+            </button></li>; })}</ul>}
     </div>}
   </div>;
 }
@@ -807,25 +818,6 @@ function EditListing({item:currentItem,onClose,onSaved}) {
       <SaveButton saving={saving} saved={saved} disabled={working||saved}>Save changes</SaveButton>
     </form>
   </Modal>;
-}
-
-function DashboardStats() {
-  const [stats, setStats] = useState(undefined), [error, setError] = useState('');
-  const [credit, setCredit] = useState(null);
-  const [openDisputes, setOpenDisputes] = useState(null);
-  useEffect(() => { service.myDashboardStats().then(setStats).catch(err => setError(err.message)); service.myCreditBalance().then(setCredit).catch(() => {}); service.operatorOpenDisputeCount().then(setOpenDisputes).catch(() => {}); }, []);
-  if (error) return <p role="alert" className="error">{error}</p>;
-  if (!stats) return <p role="status">Loading your stats…</p>;
-  const rows = [
-    ['Items sold', stats.items_sold], ['Revenue earned', money(stats.revenue_cents)],
-    ['Items bought', stats.items_bought], ['Items relisted', stats.items_relisted],
-    ['Audits given', stats.audits_given], ['Audits received', stats.audits_received],
-    ['Credion Coins', money(credit || 0)],
-  ];
-  // Only ever non-null for the platform operator's own account -- operator_open_dispute_count()
-  // self-gates server-side, so this tile is real access control, not just hidden in the UI.
-  if (openDisputes !== null) rows.push(['Open disputes', openDisputes]);
-  return <div className="stat-grid">{rows.map(([label, value]) => <div key={label} className={label === 'Credion Coins' ? 'evidence-box coin-tile' : 'evidence-box'}><span className="field-note">{label}</span><strong>{value}</strong></div>)}</div>;
 }
 
 function StorefrontSettings({ profile }) {
@@ -2189,7 +2181,7 @@ function PayoutsSection({ profile, onConnectPayouts }) {
 }
 
 // The Account section: its own pages (not a pop-up), each with its own address under /account. Room for the analytics and tools that will come later.
-function AccountSection({ page, profile, session, onNavigate, onSignOut, onConnectPayouts, onChanged }) {
+function AccountSection({ page, profile, session, onNavigate, onSignOut, onConnectPayouts, onChanged, sales, notifications, items, onOpenNotification, onCreate }) {
   const isAdmin = session?.user?.email === 'kingcredion@credabilia.com'; // the database also requires an operator for every admin action
   useEffect(() => { setPageHead({ title: 'Your account | Credabilia', description: 'Your Credabilia account.' }); const undo = markNoIndex(); return () => { undo(); document.title = 'Credabilia | The Memorabilia Kingdom'; }; }, []);
   if (!session) return <div className="empty-state"><User size={34}/><h3>Sign in to see your account.</h3><p>Your profile, dashboard and settings live here.</p></div>;
@@ -2204,7 +2196,7 @@ function AccountSection({ page, profile, session, onNavigate, onSignOut, onConne
     </header>
     <nav className="categories account-tabs" aria-label="Account sections">{pages.map(entry => <a key={entry.key} href={entry.path} aria-current={entry.key === current.key ? 'page' : undefined} className={entry.key === current.key ? 'active' : ''} onClick={go(entry.path)}>{entry.label}</a>)}</nav>
     <section className="account-page">
-      {current.key === 'dashboard' ? <><h2>Dashboard</h2><DashboardStats/></>
+      {current.key === 'dashboard' ? <><h2>Dashboard</h2><Dashboard service={service} userId={session.user.id} sales={sales} notifications={notifications} items={items} onOpenNotification={onOpenNotification} onCreate={onCreate} onNavigate={onNavigate} profilePath={profile?.slug ? profilePath(profile.slug) : null}/></>
         : current.key === 'profile' ? <><h2>Edit profile</h2><ProfileEditor key={profile?.id || 'me'} service={service} profile={profile} onChanged={onChanged}/><StorefrontSettings profile={profile}/></>
         : current.key === 'payouts' ? <><h2>Payouts and shipping</h2><PayoutsSection profile={profile} onConnectPayouts={onConnectPayouts}/><ShippingSettings profile={profile}/></>
         : current.key === 'notifications' ? <><h2>Notifications</h2><NotificationSettings/><SmsNotificationSettings profile={profile}/></>
@@ -2952,7 +2944,7 @@ export default function App() {
       <button className="brand" onClick={() => switchWorkspace('collector')} aria-label="Credabilia home"><Brand plain/></button>
       <nav aria-label="Main navigation"><button className={workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Community audits</button></nav>
       {showTopBadges && <TopStoreBadges/>}
-      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v3-96.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your account" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
+      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v3-96.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen} freshKeys={loud.map(notificationKey)}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your account" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
     </header>
     <div className="page-layout">
       <aside className="sidebar">
@@ -2969,7 +2961,7 @@ export default function App() {
         {giveawayWin && <GiveawayWinBanner win={giveawayWin} onClaim={() => setModal('giveaway-claim')}/>}
         {notice && <div className="message success" role="status"><Check size={18}/><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss notification"><X size={16}/></button></div>}
         {view?.kind === 'profile' ? <React.Suspense fallback={<p role="status" className="empty-state">Loading this profile…</p>}><Storefront key={view.slug} slug={view.slug} service={service} session={session} isAdmin={isAdminUser} onBack={goBack} onEdit={() => navigate(accountPath('profile'))} onJoin={() => setModal('login')} onShare={shareProfile} onCopyLink={copyProfileLink} renderVisitorActions={store => <><MessageMemberButton store={store} onStarted={openDirectThread}/><ReportButton targetType="user" targetId={store.id} label="Report"/><BlockSellerButton sellerId={store.id} noun="user"/></>}/></React.Suspense>
-        : view?.kind === 'account' ? <AccountSection page={view.page} profile={profile} session={session} onNavigate={navigate} onSignOut={signOut} onConnectPayouts={() => setModal('payout-intro')} onChanged={reloadProfile}/>
+        : view?.kind === 'account' ? <AccountSection page={view.page} profile={profile} session={session} onNavigate={navigate} onSignOut={signOut} onConnectPayouts={() => setModal('payout-intro')} onChanged={reloadProfile} sales={sales} notifications={notifications} items={items} onOpenNotification={focusNotification} onCreate={openCreate}/>
         : workspace === 'auditor' ? <>
           {showFirstListing && <FirstListingCard onStart={openCreate} onDismiss={() => { dismissFirstListing(); setFirstListingUntil(firstListingDismissedUntil()); }} payoutsReady={!!profile?.stripe_charges_enabled} compact/>}
           <section className="hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>OBSERVATION OVER ASSUMPTION</p><h1>Look closer.<br/><em>Share what you see.</em></h1><p>Help collectors make informed decisions. Review evidence, explain your reasoning, and keep learning.</p></div><div className="hero-mascot"><img src={HERO_IMAGES.auditor.src} width={HERO_IMAGES.auditor.width} height={HERO_IMAGES.auditor.height} alt={HERO_IMAGES.auditor.alt}/></div></section>

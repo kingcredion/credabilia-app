@@ -39,3 +39,12 @@ test('the signature changes when an item appears or finishes, not otherwise', ()
   assert.notEqual(a, notificationSignature([]));
   assert.notEqual(a, notificationSignature([item(), item({purchase_id: 'p2'})]));
 });
+
+test('on navigation icons only the icon glows (a slow blue pulse that fades back), never the whole button', async () => {
+  const {readFileSync} = await import('node:fs');
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /@keyframes icon-attention\{\s*0%,100%\{color:inherit;filter:none\}\s*50%\{color:#0f62fe;filter:drop-shadow/);
+  assert.match(css, /\.workspace\.attention-glow,\.bottom-nav-item\.attention-glow,\.icon-button\.attention-glow\{animation:none;outline:none;box-shadow:none/, 'the button itself stays still');
+  assert.match(css, /\.workspace\.attention-glow>svg,\.bottom-nav-item\.attention-glow \.bottom-nav-indicator svg,\.icon-button\.attention-glow>svg\{animation:icon-attention 2\.6s ease-in-out infinite\}/, 'the icon pulses');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\s*\.workspace\.attention-glow>svg[^}]*animation:none;color:#0f62fe/, 'reduced motion: a steady blue icon');
+});

@@ -519,7 +519,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       for(const p of state.purchases) {
         if(p.seller_id!==state.userId || p.fulfillment_method==='pickup' || p.escrow_status!=='held' || p.shipped_at) continue;
         const item=state.listings.find(x=>x.id===p.listing_id);
-        if(item) notifications.push({kind:'ship_pending',role:'seller',purchase_id:p.id,listing_id:item.id,title:item.title,message:`Ship "${item.title}" — your buyer is waiting`,conversation_id:null});
+        if(item) notifications.push({kind:'ship_pending',role:'seller',purchase_id:p.id,listing_id:item.id,title:item.title,message:`Ship "${item.title}" — your buyer is waiting`,conversation_id:null,at:p.created_at});
       }
       for(const c of state.conversations) {
         const item=state.listings.find(x=>x.id===c.listing_id);
