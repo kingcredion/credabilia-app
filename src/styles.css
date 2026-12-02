@@ -415,7 +415,7 @@ dialog.login-dialog::backdrop{background:radial-gradient(ellipse at 50% 38%,#c9a
 .account-header-copy{flex:1 1 200px;min-width:0}
 .account-header h1{font-size:26px;line-height:1.2;margin:0 0 2px;overflow-wrap:anywhere}
 .account-header .eyebrow{margin-bottom:6px}
-.account-tabs{margin-bottom:22px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.account-tabs{margin-bottom:22px;flex-wrap:wrap;gap:6px}
 .account-tabs a{font-size:12px;padding:10px 14px}
 .account-page{display:flex;flex-direction:column;gap:6px}
 .account-page h2{font-size:22px;margin:0 0 12px}

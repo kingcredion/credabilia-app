@@ -185,3 +185,10 @@ test('pages and addresses of the app', () => {
   assert.equal(avatarInitial('  blair'), 'B'); assert.equal(avatarInitial(''), 'C');
   assert.ok(ACCOUNT_PAGES.find(page => page.key === 'admin').operatorOnly);
 });
+
+test('the Account section\'s page tabs wrap instead of scrolling sideways, so Privacy and account (where Delete account is) is always visible on a phone', async () => {
+  const {readFileSync} = await import('node:fs');
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.account-tabs\{[^}]*flex-wrap:wrap/);
+  assert.doesNotMatch(css, /\.account-tabs\{[^}]*overflow-x:auto/);
+});
