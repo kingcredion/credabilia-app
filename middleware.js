@@ -4,7 +4,7 @@ import { DETAIL_FIELDS } from './src/listingDetails.js';
 import { categoryFromSlug, categoryPath } from './src/seoRoutes.js';
 import { shorten, listingSeo, issuerName, SITE_NAME, HOME_DESCRIPTION, STATIC_PAGES, CATEGORY_INTRO, categoryDescription } from './src/seoText.js';
 import { retiredStatus, redirectTarget, GONE_PAGE } from './src/retiredUrls.js';
-import { MEMORABILIA_FAQ, faqJsonLd } from './src/faq.js';
+import { MEMORABILIA_FAQ, GENERAL_FAQ, faqJsonLd } from './src/faq.js';
 import { PODCAST, PODCAST_LISTEN_LINKS, podcastJsonLd, episodePath, episodeJsonLd, VOICE_NOTES, KIND_LABELS, formatEpisodeDate, formatDuration, paragraphsOf } from './src/podcast.js';
 
 // Search and link-preview layer. The app is a single page that draws itself with JavaScript, so a crawler that does not run it would see the same empty page for every
@@ -266,7 +266,8 @@ async function buildMeta(pathname) {
     const page = STATIC_PAGES[segments[0]];
     // The Help page's buyer and seller questions are written out in full for crawlers and AI assistants (same list the page shows people), with FAQPage data.
     const faq = segments[0] === 'help';
-    const faqHtml = faq ? '<section id="memorabilia-faq"><h2>Buying and selling signed memorabilia</h2>' + MEMORABILIA_FAQ.map(item => '<h3>' + escapeHtml(item.q) + '</h3><p>' + escapeHtml(item.a) + '</p>').join('') + '</section>' : '';
+    const faqItems = list => list.map(item => '<h3>' + escapeHtml(item.q) + '</h3><p>' + escapeHtml(item.a) + '</p>').join('');
+    const faqHtml = faq ? '<section id="faq"><h2>Frequently asked questions</h2>' + faqItems(GENERAL_FAQ) + '</section><section id="memorabilia-faq"><h2>Buying and selling signed memorabilia</h2>' + faqItems(MEMORABILIA_FAQ) + '</section>' : '';
     return { title: page.title, description: page.description, image: DEFAULT_IMAGE, robots: page.robots, body: '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.text) + '</p>' + faqHtml + NAV_LINKS + '</main>', ...(faq ? { jsonLd: [faqJsonLd()] } : {}) };
   }
   if (segments.length === 1 && !RESERVED_SLUGS.has(segments[0])) {

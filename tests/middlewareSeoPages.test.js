@@ -128,13 +128,13 @@ test('no tags, no related terms line', async () => {
 });
 
 test('the Help page gives crawlers the buyer and seller questions in full, with FAQPage data, and AI assistants fetching a page for a person count as crawlers', async () => {
-  const {MEMORABILIA_FAQ} = await import('../src/faq.js');
+  const {MEMORABILIA_FAQ, GENERAL_FAQ} = await import('../src/faq.js');
   const {isCrawler} = await import('../middleware.js');
   const f = withFetch({});
   try {
     const res = await middleware(request('/help', GOOGLEBOT));
     const html = await res.text();
-    for (const item of MEMORABILIA_FAQ) assert.ok(html.includes(item.q.replace(/'/g, '&#39;')), 'question missing: ' + item.q);
+    for (const item of [...GENERAL_FAQ, ...MEMORABILIA_FAQ]) assert.ok(html.includes(item.q.replace(/'/g, '&#39;')), 'question missing: ' + item.q);
     assert.ok(html.includes('"@type":"FAQPage"'), 'FAQPage data is present');
     assert.ok(html.includes('href="/help#faq"'), 'crawler links include the FAQ');
     const person = await middleware(request('/help', BROWSER));
