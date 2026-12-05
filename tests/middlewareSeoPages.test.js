@@ -126,3 +126,20 @@ test('no tags, no related terms line', async () => {
     assert.doesNotMatch(await (await middleware(request('/item/' + ITEM_ID, GOOGLEBOT))).text(), /Related terms/);
   } finally { f.restore(); }
 });
+
+test('the Help page gives crawlers the buyer and seller questions in full, with FAQPage data, and AI assistants fetching a page for a person count as crawlers', async () => {
+  const {MEMORABILIA_FAQ} = await import('../src/faq.js');
+  const {isCrawler} = await import('../middleware.js');
+  const f = withFetch({});
+  try {
+    const res = await middleware(request('/help', GOOGLEBOT));
+    const html = await res.text();
+    for (const item of MEMORABILIA_FAQ) assert.ok(html.includes(item.q.replace(/'/g, '&#39;')), 'question missing: ' + item.q);
+    assert.ok(html.includes('"@type":"FAQPage"'), 'FAQPage data is present');
+    assert.ok(html.includes('href="/help#faq"'), 'crawler links include the FAQ');
+    const person = await middleware(request('/help', BROWSER));
+    assert.ok(person === undefined || !(await person.text?.())?.includes('FAQPage'), 'people get the app, not the crawler copy');
+  } finally { f.restore(); }
+  for (const ua of ['Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot', 'Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)']) assert.ok(isCrawler(ua), ua);
+  assert.equal(isCrawler(BROWSER), false);
+});

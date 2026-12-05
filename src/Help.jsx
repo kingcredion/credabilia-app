@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Brand } from './Brand.jsx';
 import { LegalNav } from './Legal.jsx';
+import { MEMORABILIA_FAQ } from './faq.js';
 
 export function HelpPage() {
+  // The page loads after the browser has already looked for a #section, so a link like /help#faq is scrolled to here (same as Terms and Privacy).
+  useEffect(() => { const id = window.location.hash.slice(1); if (id) document.getElementById(id)?.scrollIntoView(); }, []);
   return <div className="legal-page">
     <LegalNav current="help"/>
     <a className="legal-back brand" href="/"><Brand/></a>
@@ -31,7 +34,7 @@ export function HelpPage() {
     <p><strong>What is deleted:</strong> your display name (replaced with "Deleted user"), your saved shipping address, and your sign-in, which stops working. <strong>What we keep:</strong> records of orders, payments, refunds, disputes, messages and reports that we are required to keep for tax, legal and fraud-prevention reasons, for up to 7 years, with your name removed from your profile.</p>
     <p>You can also ask us to delete your account and personal data by emailing <a href="mailto:support@credabilia.com">support@credabilia.com</a> from the email address on your account. Please put "Delete my account" in the subject line.</p>
 
-    <h2>Frequently asked questions</h2>
+    <h2 id="faq">Frequently asked questions</h2>
 
     <h3>What does Credabilia charge?</h3>
     <p>Sellers pay a platform fee on each sale — about 13.6% of the price, plus $0.30 for orders $10 or under, or $0.40 for orders over $10. The exact fee is always shown before you publish a listing.</p>
@@ -71,6 +74,12 @@ export function HelpPage() {
 
     <h3>I found a bug or something looks wrong</h3>
     <p>We are a new site, so we want to hear about it. Open the chat with King Credion (chat icon in the header after signing in) and choose "Report a problem". It goes straight to the Credabilia team.</p>
+
+    <h2 id="memorabilia-faq">Buying and selling signed memorabilia</h2>
+    {MEMORABILIA_FAQ.map(item => <React.Fragment key={item.q}>
+      <h3>{item.q}</h3>
+      <p>{item.a}</p>
+    </React.Fragment>)}
 
     <p className="field-note">Didn't find your answer? Call, email, or ask King Credion above — a real question always gets a real answer.</p>
     <LegalNav current="help" footer/>

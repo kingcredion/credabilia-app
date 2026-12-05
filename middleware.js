@@ -4,6 +4,7 @@ import { DETAIL_FIELDS } from './src/listingDetails.js';
 import { categoryFromSlug, categoryPath } from './src/seoRoutes.js';
 import { shorten, listingSeo, issuerName, SITE_NAME, HOME_DESCRIPTION, STATIC_PAGES, CATEGORY_INTRO, categoryDescription } from './src/seoText.js';
 import { retiredStatus, redirectTarget, GONE_PAGE } from './src/retiredUrls.js';
+import { MEMORABILIA_FAQ, faqJsonLd } from './src/faq.js';
 import { PODCAST, PODCAST_LISTEN_LINKS, podcastJsonLd, episodePath, episodeJsonLd, VOICE_NOTES, KIND_LABELS, formatEpisodeDate, formatDuration, paragraphsOf } from './src/podcast.js';
 
 // Search and link-preview layer. The app is a single page that draws itself with JavaScript, so a crawler that does not run it would see the same empty page for every
@@ -16,7 +17,7 @@ const SITE_ORIGIN = 'https://credabilia.com';
 const DEFAULT_IMAGE = SITE_ORIGIN + '/brand/app-icons/crown-c/web/icon-512.png';
 const RESERVED_SLUGS = new Set(['terms', 'privacy', 'help', 'auth', 'kingdom', 'kingcredion', 'item', 'sell', 'certificate', 'giveaway-rules', 'category', 'podcast', 'marketplace', 'founding', 'account', 'profile', 'settings']);
 // Includes Google's other fetchers (Search Console's live URL test is "Google-InspectionTool", which does not say "bot"), speed-test tools, and spiders that call themselves spider or crawler.
-const BOT_UA = /bot|spider|crawl|google-|googleother|lighthouse|pagespeed|facebookexternalhit|facebookcatalog|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|applebot|pinterest|redditbot|vkshare|skypeuripreview|embedly|quora|outbrain|iframely|w3c_validator/i;
+const BOT_UA = /bot|spider|crawl|google-|googleother|lighthouse|pagespeed|facebookexternalhit|facebookcatalog|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|applebot|pinterest|redditbot|claude-user|perplexity-user|chatgpt-user|mistralai-user|vkshare|skypeuripreview|embedly|quora|outbrain|iframely|w3c_validator/i;
 export const isCrawler = userAgent => BOT_UA.test(userAgent || '');
 const SITEMAP_URL_LIMIT = 45000; // the protocol allows 50,000 per file; stay under it
 
@@ -105,7 +106,7 @@ export { shorten, listingSeo };
 // Category pages use the marketplace's real categories (src/domain.js). Each has its own wording; nothing here claims anything about the items themselves.
 export { categoryFromSlug };
 
-const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/sell">Sell</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
+const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/help#faq">FAQ</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/sell">Sell</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
 const CATEGORY_LINKS = '<nav aria-label="Categories">' + CATEGORIES.map(c => '<a href="' + categoryPath(c) + '">' + escapeHtml(c) + '</a>').join(' · ') + '</nav>';
 
 // What a listing's own fields say, in the order a buyer reads them: only fields the seller filled in, with the labels the listing form uses.
@@ -263,7 +264,10 @@ async function buildMeta(pathname) {
   }
   if (segments.length === 1 && STATIC_PAGES[segments[0]]) {
     const page = STATIC_PAGES[segments[0]];
-    return { title: page.title, description: page.description, image: DEFAULT_IMAGE, robots: page.robots, body: '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.text) + '</p>' + NAV_LINKS + '</main>' };
+    // The Help page's buyer and seller questions are written out in full for crawlers and AI assistants (same list the page shows people), with FAQPage data.
+    const faq = segments[0] === 'help';
+    const faqHtml = faq ? '<section id="memorabilia-faq"><h2>Buying and selling signed memorabilia</h2>' + MEMORABILIA_FAQ.map(item => '<h3>' + escapeHtml(item.q) + '</h3><p>' + escapeHtml(item.a) + '</p>').join('') + '</section>' : '';
+    return { title: page.title, description: page.description, image: DEFAULT_IMAGE, robots: page.robots, body: '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.text) + '</p>' + faqHtml + NAV_LINKS + '</main>', ...(faq ? { jsonLd: [faqJsonLd()] } : {}) };
   }
   if (segments.length === 1 && !RESERVED_SLUGS.has(segments[0])) {
     const { ok, data: store } = await callRpcChecked('get_storefront', { p_slug: segments[0] });
