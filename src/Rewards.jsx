@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Clock, Coins, Copy, Gift, Share2, Sparkles, Ticket, Trophy } from 'lucide-react';
-import { BURST_COINS, badgeSummary, challengeSummary, coins, countUpValue, earnedNotice, gettingStarted, inviteShare, poolSummary, rewardRows, salesTrack, ticketSummary } from './rewards.js';
-import { BadgeChips } from './Badges.jsx';
+import { BURST_COINS, badgeShelf, challengeSummary, coins, countUpValue, earnedNotice, gettingStarted, inviteShare, poolSummary, rewardRows, salesTrack, ticketSummary } from './rewards.js';
+import { BadgeShelf } from './Badges.jsx';
 import { shareInvite } from './shareInvite.js';
 import { isNativeApp } from './nativeAuth.js';
 import { Sparks } from './Giveaway.jsx';
@@ -92,14 +92,13 @@ function ChallengeCard({ challenge, onAudit }) {
   </section>;
 }
 
-// The badges the member has earned, and the nearest rung of each ladder they have not reached yet.
+// Every badge as a medallion: earned ones in colour, locked ones greyed with what is still needed.
 function BadgesCard({ badges }) {
-  const summary = badgeSummary(badges);
-  if (!summary) return null;
+  const shelf = badgeShelf(badges);
+  if (!shelf) return null;
   return <section className="rewards-badges" aria-labelledby="rewards-badges-title">
-    <h2 id="rewards-badges-title"><Trophy size={18}/> Your badges</h2>
-    {summary.earned.length ? <BadgeChips keys={summary.earned.map(b => b.key)}/> : <p className="field-note">No badges yet. Your first one is closer than you think.</p>}
-    {summary.next.length > 0 && <ul className="rewards-badges-next">{summary.next.map(n => <li key={n.key}><strong>{n.label}</strong> <span>{n.need}</span></li>)}</ul>}
+    <div className="rewards-start-head"><h2 id="rewards-badges-title"><Trophy size={18}/> Your badges</h2><span>{shelf.earnedCount} of {shelf.total} earned</span></div>
+    <BadgeShelf shelf={shelf}/>
     <p className="field-note">Badges show on your public page. They are earned from real sales, ratings, audits and purchases.</p>
   </section>;
 }

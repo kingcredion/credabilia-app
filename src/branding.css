@@ -201,3 +201,6 @@
 /* Apple's official badge, used unchanged and listed first (Apple's rule when shown beside other stores). */
 .app-store-download { display: inline-flex; align-items: center; }
 .app-store-download img { display: block; width: auto; height: 42px; }
+
+/* King Credion's header button: on hover, a soft gold glow that fades to nothing instead of the flat disc every other icon button gets (that disc had a hard edge in dark mode). */
+.king-credion-button:hover, .king-credion-button:focus-visible { background: radial-gradient(circle closest-side, color-mix(in srgb, var(--brand-gold) 26%, transparent) 0%, color-mix(in srgb, var(--brand-gold) 10%, transparent) 55%, transparent 100%); }

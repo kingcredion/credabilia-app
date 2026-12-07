@@ -108,3 +108,6 @@
 .rewards-badges h2 { margin: 0 0 8px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
 .rewards-badges-next { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 4px; font-size: 13.5px; color: var(--text-muted); }
 .rewards-badges-next strong { color: var(--text); }
+
+/* The giveaway card on the Rewards tab sits right under the hero; give it the same breathing room as the cards below it. */
+.discover-promo.rewards-giveaway { margin-top: 18px; margin-bottom: 18px; }

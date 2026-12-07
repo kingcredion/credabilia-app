@@ -1,16 +1,28 @@
 import React from 'react';
-import { Award, BookOpenCheck, Gem, ShieldCheck, Sparkles, Store, Trophy } from 'lucide-react';
-import { BADGES } from './rewards.js';
+import { BADGES, BADGE_IMAGE } from './rewards.js';
 import './badges.css';
 
-// One icon per badge. The words come from BADGES in rewards.js; the database decides which badges a member has earned (member_badges).
-const ICONS = { trusted_seller: ShieldCheck, top_seller: Store, active_auditor: BookOpenCheck, senior_auditor: Award, collector: Gem, serious_collector: Trophy, challenger: Sparkles };
-
-// Small chips for a member's earned badges, on their public page and on the Rewards tab. Keys the page does not know are ignored, so a newer database never breaks an older page.
+// Small chips for a member's earned badges, on their public page. Each chip is the badge's medallion plus its name.
+// Keys the page does not know are ignored, so a newer database never breaks an older page. The database decides which badges are earned (member_badges).
 export function BadgeChips({ keys, className = '' }) {
   const known = (keys || []).filter(key => BADGES[key]);
   if (!known.length) return null;
   return <ul className={`badge-chips ${className}`.trim()} aria-label="Badges">
-    {known.map(key => { const Icon = ICONS[key] || Award; return <li key={key} title={BADGES[key].blurb}><Icon size={13} aria-hidden="true"/>{BADGES[key].label}</li>; })}
+    {known.map(key => <li key={key} title={BADGES[key].blurb}>
+      <img src={`${BADGE_IMAGE(key)}-64.webp`} width="22" height="22" alt="" loading="lazy" decoding="async"/>{BADGES[key].label}
+    </li>)}
+  </ul>;
+}
+
+// The full set on the Rewards tab: earned medallions in colour, locked ones greyed with what is still needed.
+export function BadgeShelf({ shelf }) {
+  if (!shelf) return null;
+  return <ul className="badge-shelf" aria-label={`Badges: ${shelf.earnedCount} of ${shelf.total} earned`}>
+    {shelf.items.map(b => <li key={b.key} className={b.earned ? 'earned' : 'locked'}>
+      <img src={`${BADGE_IMAGE(b.key)}-160.webp`} width="72" height="72" alt="" loading="lazy" decoding="async"/>
+      <strong>{b.label}</strong>
+      <span>{b.earned ? 'Earned' : b.need}</span>
+      <span className="visually-hidden">{b.earned ? '' : 'Locked. '}{b.blurb}</span>
+    </li>)}
   </ul>;
 }

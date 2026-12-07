@@ -231,3 +231,19 @@ export function challengeSummary(c) {
       : `${audits} of ${c.goal} audits done. Audit ${c.goal - audits} more to earn ${c.xp} XP.`,
   };
 }
+
+// --- The badge shelf on the Rewards tab: every badge, earned ones in colour, the rest locked with what is still needed.
+// A higher rung counts the lower rung of the same ladder as earned (a Top Seller has also been a Trusted Seller).
+export const BADGE_IMAGE = key => `/brand/badges/${key.replace(/_/g, '-')}-v1`;
+export function badgeShelf(badges) {
+  const summary = badgeSummary(badges);
+  if (!summary) return null;
+  const earned = new Set(summary.earned.map(b => b.key));
+  const needs = Object.fromEntries(summary.next.map(n => [n.key, n.need]));
+  const items = BADGE_LADDERS.flatMap(ladder => {
+    const top = ladder.rungs.map(r => r.key).filter(key => earned.has(key)).length
+      ? Math.max(...ladder.rungs.map((r, i) => (earned.has(r.key) ? i : -1))) : -1;
+    return ladder.rungs.map((r, i) => ({ key: r.key, ...BADGES[r.key], earned: i <= top, need: i <= top ? '' : needs[r.key] || `Earn ${BADGES[ladder.rungs[i - 1]?.key]?.label || 'the badge before'} first` }));
+  });
+  return { items, earnedCount: items.filter(b => b.earned).length, total: items.length };
+}

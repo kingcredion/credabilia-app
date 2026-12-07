@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {coins, rewardRows, earnedNotice, ticketSummary, inviteShare, gettingStarted, salesTrack, poolSummary, countUpValue, BURST_COINS, badgeSummary, challengeSummary, earnedBadgeKeys} from '../src/rewards.js';
+import {coins, rewardRows, earnedNotice, ticketSummary, inviteShare, gettingStarted, salesTrack, poolSummary, countUpValue, BURST_COINS, badgeSummary, challengeSummary, earnedBadgeKeys, badgeShelf, BADGE_IMAGE} from '../src/rewards.js';
 import {createDemoService, DEMO_ACCOUNTS} from '../src/demo.js';
 
 const facts = (over = {}) => ({
@@ -226,4 +226,19 @@ test('the demo service has the new reward facts and a weekly challenge claim tha
   assert.equal(challengeSummary(data.challenge).percent, 0);
   assert.equal(badgeSummary(data.badges).next.length, 4);
   assert.equal(rewardRows(data).length, 5, 'no welcome row for someone who was not invited');
+});
+
+test('the badge shelf shows all 7, counts a lower rung as earned under a higher one, and locks the rest with what is needed', () => {
+  const stats = {completed_sales: 12, rating_avg: 4.9, rating_count: 6, audits: 3, purchases: 0, challenge_weeks: 0};
+  const shelf = badgeShelf({earned: ['top_seller'], stats});
+  assert.equal(shelf.total, 7);
+  assert.equal(shelf.earnedCount, 2);
+  const by = Object.fromEntries(shelf.items.map(b => [b.key, b]));
+  assert.equal(by.trusted_seller.earned, true, 'a Top Seller has also been a Trusted Seller');
+  assert.equal(by.top_seller.earned, true);
+  assert.equal(by.active_auditor.need, '7 more audits');
+  assert.equal(by.senior_auditor.need, 'Earn Active Auditor first');
+  assert.equal(by.challenger.need, '4 more weeks');
+  assert.equal(badgeShelf(null), null);
+  assert.equal(BADGE_IMAGE('serious_collector'), '/brand/badges/serious-collector-v1');
 });
