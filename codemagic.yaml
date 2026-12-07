@@ -46,7 +46,7 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false # uploads to TestFlight for internal testing; external beta review needs Test Information we have not filled in
 
   android-play:
     name: Android app bundle
