@@ -67,10 +67,10 @@ export function SupportChat({ service }) {
     {messages === undefined ? <p role="status" className="field-note">Loading…</p>
       : <div className="chat-log" ref={logRef}>
           {messages.map(message => <div key={message.id} className={`support-message ${message.role === 'user' ? 'mine' : 'theirs'}`}>
-              {message.role === 'assistant' && <img className="support-avatar" src="/brand/king-credion-assistant-v3-96.webp" alt=""/>}
+              {message.role === 'assistant' && <img className="support-avatar" src="/brand/king-credion-assistant-v4-192.webp" alt=""/>}
               <div className="recorded"><div><strong>{message.role === 'assistant' ? 'King Credion' : message.role === 'operator' ? 'Credabilia Team' : 'You'}{message.kind === 'bug' && message.role === 'user' ? ' · Problem report' : ''}</strong><p>{message.body}</p></div></div>
             </div>)}
-          {busy && <div className="support-message theirs"><img className="support-avatar" src="/brand/king-credion-assistant-v3-96.webp" alt=""/><div className="recorded typing-dots"><span/><span/><span/></div></div>}
+          {busy && <div className="support-message theirs"><img className="support-avatar" src="/brand/king-credion-assistant-v4-192.webp" alt=""/><div className="recorded typing-dots"><span/><span/><span/></div></div>}
         </div>}
     {error && <p role="alert" className="error">{error}</p>}
     <form className="message-composer" onSubmit={submit}>

@@ -2,17 +2,47 @@
 .badge-chips li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 4px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--brand-gold); border: 1px solid color-mix(in srgb, var(--brand-gold) 55%, transparent); background: color-mix(in srgb, var(--brand-gold) 10%, transparent); }
 .badge-chips img { display: block; }
 
-.badge-shelf { list-style: none; margin: 10px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 10px; }
-.badge-shelf li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 10px 6px; border-radius: 12px; }
-.badge-shelf li.earned { background: color-mix(in srgb, var(--brand-gold) 8%, transparent); }
-.badge-shelf strong { font-size: 13px; }
-.badge-shelf span { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; }
-.badge-shelf li.earned span { color: var(--green); font-weight: 700; }
-.badge-shelf li.locked img { filter: grayscale(1); opacity: .38; }
-.badge-shelf li.earned img { filter: drop-shadow(0 4px 10px rgba(243, 184, 35, .35)); }
+/* Rewards tab: the badge roller. Each medallion's --d (-1.6..1.6, its offset from the middle) and --ad (its absolute value) are set by Badges.jsx on scroll. */
+.badge-roller { position: relative; margin: 6px 0 4px; }
+.badge-roller-track { list-style: none; margin: 0; padding: 14px calc(50% - 70px) 8px; display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: 900px; outline: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%); }
+.badge-roller-track::-webkit-scrollbar { display: none; }
+.badge-roller-track.rolling { scroll-snap-type: none; }
+.badge-roller-track:focus-visible { box-shadow: inset 0 0 0 2px var(--brand-gold); border-radius: 12px; }
+.badge-roller-track li { --d: 0; --ad: 0; flex: 0 0 140px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 6px; cursor: pointer;
+  transform: rotateY(calc(var(--d) * -38deg)) scale(calc(1 - var(--ad) * .3)); opacity: calc(1 - var(--ad) * .5); transform-origin: center 40%; }
+.badge-roller-medal { position: relative; display: block; width: 96px; height: 96px; }
+.badge-roller-medal::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle closest-side, rgba(243, 184, 35, .45), transparent); opacity: 0; }
+.badge-roller-track li.earned .badge-roller-medal::before { opacity: .55; }
+.badge-roller-medal img { position: relative; display: block; width: 96px; height: 96px; }
+.badge-roller-track li.locked img { filter: grayscale(1) brightness(.75); opacity: .45; }
+.badge-roller-track li.earned img { filter: drop-shadow(0 4px 12px rgba(243, 184, 35, .45)); }
+.badge-roller-track strong { font-size: 14px; white-space: nowrap; }
+.badge-roller-status { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; min-height: 2.6em; }
+.badge-roller-track li.earned .badge-roller-status { color: var(--green); font-weight: 700; }
+.badge-roller-blurb { margin: 2px auto 0; max-width: 360px; text-align: center; font-size: 12.5px; color: var(--text-muted); min-height: 1.4em; }
+.badge-roller-arrow { position: absolute; top: 58px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface, var(--bg)); color: var(--text); cursor: pointer; }
+.badge-roller-arrow.prev { left: 0; } .badge-roller-arrow.next { right: 0; }
+.badge-roller-arrow:disabled { opacity: .3; cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
-  .badge-shelf li.earned img { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
-  .badge-shelf li.earned:hover img { transform: rotate(-8deg) scale(1.08); }
+  .badge-roller-track li.just-earned .badge-roller-medal::before { animation: badge-glow 1.8s ease-out .9s both; }
+  .badge-roller-track li.just-earned img { animation: badge-light 1.6s ease-out .9s both; }
 }
-@media (max-width: 600px) { .badge-shelf { grid-template-columns: repeat(3, 1fr); } .badge-shelf img { width: 60px; height: 60px; } }
-.badge-shelf .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes badge-light {
+  0% { filter: grayscale(1) brightness(.75); opacity: .45; transform: scale(.92); }
+  45% { filter: grayscale(0) brightness(1.7) drop-shadow(0 0 18px rgba(243, 184, 35, .9)); opacity: 1; transform: scale(1.14); }
+  100% { filter: drop-shadow(0 4px 12px rgba(243, 184, 35, .45)); opacity: 1; transform: scale(1); }
+}
+@keyframes badge-glow { 0% { opacity: 0; transform: scale(.6); } 40% { opacity: 1; transform: scale(1.25); } 100% { opacity: .55; transform: scale(1); } }
+@media (max-width: 600px) {
+  .badge-roller-track { padding-inline: calc(50% - 60px); }
+  .badge-roller-track li { flex-basis: 120px; }
+  .badge-roller-medal, .badge-roller-medal img { width: 80px; height: 80px; }
+  .badge-roller-arrow { top: 50px; }
+}
+.badge-roller .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 600px) {
+  /* Phones: only the middle badge shows its progress line. No arrows: swipe, or tap a side badge to roll to it. */
+  .badge-roller-track li:not(.active) .badge-roller-status { visibility: hidden; }
+  .badge-roller-arrow { display: none; }
+}

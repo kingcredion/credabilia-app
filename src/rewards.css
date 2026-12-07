@@ -79,6 +79,7 @@
 .rewards-stop-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-muted); }
 .rewards-stop.done .rewards-stop-dot { background: var(--green); border-color: var(--green); color: var(--on-brand); }
 .rewards-stop.next .rewards-stop-dot { border-color: var(--brand-gold); color: var(--text); }
+.rewards-stop-start .rewards-stop-dot { width: 14px; height: 14px; margin: 6px 0; border: 0; background: var(--green); }
 .rewards-stop-label { margin-top: 5px; font-size: 11.5px; color: var(--text-muted); }
 .rewards-stop-amount { font-size: 12px; font-weight: 700; color: var(--green); }
 .rewards-track-note { position: absolute; left: -40px; right: -40px; top: 70px; margin: 0; font-size: 13px; color: var(--text); font-weight: 600; text-align: center; }
@@ -111,3 +112,14 @@
 
 /* The giveaway card on the Rewards tab sits right under the hero; give it the same breathing room as the cards below it. */
 .discover-promo.rewards-giveaway { margin-top: 18px; margin-bottom: 18px; }
+
+/* Room between the Ways to earn list and the monthly limit note. */
+.rewards-cap-note { margin: 12px 4px 18px; }
+
+/* Phones: the check circle sits beside the title only; the text, sales track, invite link, pool card and button use the full card width. */
+@media (max-width: 600px) {
+  .rewards-row { display: block; position: relative; }
+  .rewards-mark { position: absolute; top: 12px; left: 12px; width: 26px; margin-top: 0; }
+  .rewards-head { padding-left: 38px; min-height: 26px; align-items: center; }
+  .rewards-body p { margin-top: 8px; }
+}

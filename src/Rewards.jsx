@@ -71,6 +71,7 @@ function SalesTrack({ track }) {
   if (!track) return null;
   return <div className="rewards-track" role="group" aria-label="Sale milestones">
     <div className="rewards-track-line" aria-hidden="true"><span style={{ width: `${track.fillPct}%` }}/></div>
+    <div className="rewards-stop rewards-stop-start" style={{ left: 0 }} aria-hidden="true"><span className="rewards-stop-dot"/><span className="rewards-stop-label">Start</span></div>
     {track.nodes.map(node => <div key={node.n} className={`rewards-stop${node.done ? ' done' : ''}${node.next ? ' next' : ''}`} style={{ left: `${node.left}%` }}>
       <span className="rewards-stop-dot">{node.done ? <Check size={13} aria-label="reached"/> : node.n}</span>
       <span className="rewards-stop-label">{node.label} sale</span><span className="rewards-stop-amount">{node.amount}</span>
@@ -193,7 +194,7 @@ export function RewardsHome({ service, session, profile, onNeedLogin, onConnectP
         </div>
       </li>)}
     </ul>}
-    {data && <p className="field-note">Rewards this month: {coins(data.month_earned_cents)} of {coins(data.month_cap_cents)}. Audit pool coins don't count toward this limit. Coins can only be used at checkout.</p>}
+    {data && <p className="field-note rewards-cap-note">Rewards this month: {coins(data.month_earned_cents)} of {coins(data.month_cap_cents)}. Audit pool coins don't count toward this limit. Coins can only be used at checkout.</p>}
 
     {data && <BadgesCard badges={data.badges}/>}
 

@@ -571,3 +571,4 @@ dialog.welcome-dialog{position:fixed;max-width:420px;width:min(420px,calc(100vw 
 .notif-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:44px}
 .notif-side time{font-size:11px;color:var(--text-muted);white-space:nowrap}
 .notif-dot{display:block;width:8px;height:8px;border-radius:50%;background:#0f62fe;box-shadow:0 0 0 3px rgba(15,98,254,.18)}
+.audit-queue .queue-progress{margin-top:14px}

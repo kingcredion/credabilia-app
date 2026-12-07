@@ -571,7 +571,7 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
       <label>Item title<input name="title" placeholder="What are you sharing?" minLength={4} maxLength={120} required autoFocus/></label>
       <label>Signed by <span className="optional">{signaturePhoto?'required':'optional'}</span><SignedByInput required={!!signaturePhoto} onCommit={()=>setSubjectTick(t=>t+1)}/></label>
       <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setSuggestion(null);setConfirmed(false);setSignatureAi(null);}} busy={working} onBusy={setUploading} onError={setError}/>
-      {signaturePhoto ? <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v3-96.webp" alt="" width="32" height="30"/>King Credion's signature opinion</h3>
+      {signaturePhoto ? <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="" width="32" height="32"/>King Credion's signature opinion</h3>
         <p className="field-note-caution">If AI spotted this automatically and it isn't actually a signature, remove the photo above in the Signature close-up section.</p>
         {reviewingSignature && <p role="status" className="field-note">Reviewing signature…</p>}
         {signatureAi && <p className="field-note">{LABELS_AI[signatureAi.label]} — {signatureAi.note}</p>}
@@ -810,7 +810,7 @@ function EditListing({item:currentItem,onClose,onSaved}) {
       <label>Description<textarea name="description" defaultValue={item.description} required minLength={20} maxLength={4000}/></label>
       <label>Evidence notes<textarea name="evidence" defaultValue={item.evidence} maxLength={2000}/></label>
       <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setMediaTouched(true);if(!item.signature_ai_label)setSignatureAi(null);}} busy={working} onBusy={setUploading} onError={setError}/>
-      {signaturePhoto && <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v3-96.webp" alt="" width="32" height="30"/>King Credion's signature opinion</h3>
+      {signaturePhoto && <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="" width="32" height="32"/>King Credion's signature opinion</h3>
         {reviewingSignature && <p role="status" className="field-note">Reviewing signature…</p>}
         {signatureAi && <p className="field-note">{LABELS_AI[signatureAi.label]} — {signatureAi.note}</p>}
         {!reviewingSignature && !signatureAi && <p className="field-note">King Credion has not given an opinion on this signature yet.</p>}
@@ -2218,7 +2218,7 @@ const VERDICT_NOTES = {
 const LABELS_AI = { consistent: 'looks consistent', inconclusive: 'inconclusive', concerns: 'flagged a concern' };
 // King Credion's signature opinion as shown to everyone: his icon, the opinion, and the fixed "library is still growing" note.
 function KingOpinion({ label, note }) {
-  return <div className="king-opinion"><img className="king-icon" src="/brand/king-credion-assistant-v3-96.webp" alt="King Credion" width="44" height="42"/><p className="field-note">King Credion's opinion: {LABELS_AI[label]} — not verified. {note} <span className="trust-highlight">King Credion's signature library is still growing, so his opinion gets smarter over time.</span></p></div>;
+  return <div className="king-opinion"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="King Credion" width="44" height="44"/><p className="field-note">King Credion's opinion: {LABELS_AI[label]} — not verified. {note} <span className="trust-highlight">King Credion's signature library is still growing, so his opinion gets smarter over time.</span></p></div>;
 }
 
 function AuditQueue({ items, session, profile, onNeedLogin, onAudited, focusItemId, onFocused }) {
@@ -2947,7 +2947,7 @@ export default function App() {
       <button className="brand" onClick={() => switchWorkspace('collector')} aria-label="Credabilia home"><Brand plain/></button>
       <nav aria-label="Main navigation"><button className={workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Rewards</button></nav>
       {showTopBadges && <TopStoreBadges/>}
-      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v3-96.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen} freshKeys={loud.map(notificationKey)}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your account" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
+      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v4-192.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen} freshKeys={loud.map(notificationKey)}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your account" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
     </header>
     <div className="page-layout">
       <aside className="sidebar">

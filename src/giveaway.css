@@ -85,3 +85,6 @@
 .giveaway-photo .giveaway-cutout { display: block; width: min(420px, 86%); margin: 18px auto 14px; }
 .giveaway-photo .giveaway-cutout:not(.is-cropped) img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; }
 .giveaway-photo .giveaway-cutout img { border-radius: 0; }
+
+/* Sell tab: breathing room between the storefront card and the invite link card. */
+.referral-card { margin-top: 16px; }

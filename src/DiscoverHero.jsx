@@ -57,7 +57,7 @@ export function DiscoverChecks({ onGuide }) {
       <li><strong>Admin review</strong><span>Our team’s checklist of photos and details. Not every item has one, and it is not authentication.</span></li>
     </ul>
     <div className="discover-helper">
-      <img src="/brand/king-credion-assistant-v3-96.webp" alt="" width="96" height="96" loading="lazy"/>
+      <img src="/brand/king-credion-assistant-v4-192.webp" alt="" width="96" height="96" loading="lazy"/>
       <p><strong>New to collecting?</strong> King Credion can show you how to read the evidence. <button type="button" className="text-button" onClick={onGuide}>Read the guide</button></p>
     </div>
   </section>;
