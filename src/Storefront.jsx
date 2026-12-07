@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Copy, Layers, Pencil, Share2 } from 'lucide-re
 import { Avatar } from './Avatar.jsx';
 import { ItemArt, money, RatingStars } from './ItemArt.jsx';
 import { ReviewList } from './Reviews.jsx';
+import { BadgeChips } from './Badges.jsx';
 import { EmptyStoreCarousel } from './Giveaway.jsx';
 import { rememberReferral } from './giveaway.js';
 import { setPageHead, markNoIndex } from './pageHead.js';
@@ -54,6 +55,7 @@ export function Storefront({ slug, service, session, onBack, onEdit, onJoin, onS
             <p className="eyebrow"><span className="small-line"/>{isOwn ? 'YOUR PROFILE' : isSeller ? 'SELLER' : 'COLLECTOR'}</p>
             <h1 id="profile-name">{store.display_name}</h1>
             <p className="profile-meta">{store.rating_count > 0 && <><RatingStars value={store.rating_avg} count={store.rating_count} size={16}/> · </>}Member since {new Date(store.member_since).toLocaleDateString()}{store.sales_count > 0 && <> · {store.sales_count} {store.sales_count === 1 ? 'sale' : 'sales'} on Credabilia</>}</p>
+            <BadgeChips keys={store.badges}/>
             {store.bio ? <p className="profile-bio">{store.bio}</p> : isOwn && <p className="profile-bio is-empty">Add a short bio so other collectors know who you are.</p>}
             <div className="profile-actions">
               {isOwn && onEdit && <button type="button" className="primary compact" onClick={onEdit}><Pencil size={15}/>Edit profile</button>}

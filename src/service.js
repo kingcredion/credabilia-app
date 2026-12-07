@@ -384,6 +384,8 @@ export function makeService() {
     // returns what it just paid; myRewards() returns the facts the page shows (balance, monthly cap, payout / first-listing / sales progress, history).
     async claimRewards() { return unwrap(await client.rpc('claim_rewards')); },
     async myRewards() { return unwrap(await client.rpc('my_rewards')); },
+    // Weekly audit challenge (202612060189_rewards_growth.sql): pays a fixed 10 XP once a week for 5 audits; returns { xp_earned }.
+    async claimWeeklyChallenge() { return unwrap(await client.rpc('claim_weekly_challenge')); },
     // The monthly auditor pool while the month is still running (supabase/migrations/202612060188_reward_pool_status.sql): totals and the caller's own standing only.
     async rewardPoolStatus() { return unwrap(await client.rpc('reward_pool_status')); },
     async confirmCheckout(stripeSessionId) {

@@ -276,6 +276,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async myCreditBalance() { requireUser(); return state.credits.filter(c=>c.user_id===state.userId).reduce((sum,c)=>sum+c.amount_cents,0); },
     // Rewards tab: the practice preview has no payout setup, listings that age or completed sales, so nothing is ever earned here; the page still shows the real amounts.
     async claimRewards() { requireUser(); return []; },
+    async claimWeeklyChallenge() { requireUser(); return { xp_earned: 0 }; },
     async rewardPoolStatus() {
       requireUser();
       const next = new Date(); next.setMonth(next.getMonth() + 1, 1); next.setHours(0, 0, 0, 0);
@@ -288,6 +289,9 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
         balance_cents: mine.reduce((sum, c) => sum + c.amount_cents, 0), month_earned_cents: 0, month_cap_cents: 2000,
         payout: { ready: false, amount_cents: 100 }, first_listing: { state: 'none', days_left: null, amount_cents: 200 },
         sales: { completed: 0, milestones: [{ n: 1, amount_cents: 200 }, { n: 5, amount_cents: 500 }, { n: 25, amount_cents: 1000 }] },
+        referral: { amount_cents: 200, min_order_cents: 3000, referred: false, welcome_state: 'none', friends_paid: 0, friends_waiting: 0 },
+        badges: { earned: [], stats: { completed_sales: 0, rating_avg: 0, rating_count: 0, audits: 0, purchases: 0, challenge_weeks: 0 } },
+        challenge: { goal: 5, xp: 10, audits: 0, done: false, ends_at: new Date(Date.now() + 5 * 86400000).toISOString(), days_left: 5 },
         granted: [], history: mine.slice(-20).reverse().map(c => ({ amount_cents: c.amount_cents, reason: c.reason || 'Credion Coins', created_at: c.created_at || new Date().toISOString() })),
       };
     },

@@ -94,3 +94,17 @@
 .rewards-pool p { margin: 4px 0; }
 .rewards-pool .rewards-pool-standing { color: var(--text); font-weight: 600; }
 @media (max-width: 600px) { .rewards-track { margin-left: 34px; margin-right: 34px; } .rewards-track-note { left: -34px; right: -34px; } .rewards-pool-amount { font-size: 26px; } .rewards-pool::before { width: 120px; height: 120px; right: -26px; } }
+
+/* The Rewards hero: the sign-in box's gold flakes drift up behind King Credion (.login-sparks in styles.css; hidden for people who prefer reduced motion). */
+.rewards-hero .hero-mascot { --rise: 300px; }
+.rewards-hero .hero-mascot img { position: relative; z-index: 1; }
+@media (max-width: 640px) { .rewards-hero .hero-mascot { --rise: 200px; } }
+
+/* Weekly challenge and badges */
+.rewards-challenge { margin-top: 12px; }
+.rewards-challenge-task { margin: 0 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rewards-challenge.done { border-color: var(--green); }
+.rewards-badges { margin: 18px 0 4px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.rewards-badges h2 { margin: 0 0 8px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.rewards-badges-next { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 4px; font-size: 13.5px; color: var(--text-muted); }
+.rewards-badges-next strong { color: var(--text); }

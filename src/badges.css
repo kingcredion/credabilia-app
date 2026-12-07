@@ -1,0 +1,2 @@
+.badge-chips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.badge-chips li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--brand-gold); border: 1px solid color-mix(in srgb, var(--brand-gold) 55%, transparent); background: color-mix(in srgb, var(--brand-gold) 10%, transparent); }

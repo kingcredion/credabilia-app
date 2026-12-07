@@ -61,14 +61,24 @@ export function rewardRows(data, { giveaway = null, referral = null } = {}) {
   });
 
   const joined = referral?.signed_up ?? 0, verified = referral?.verified ?? 0;
+  const ref = data.referral || {};
+  const dollars = cents => `$${(Number(cents) || 0) / 100}`;
+  const each = coins(ref.amount_cents ?? 200), min = dollars(ref.min_order_cents ?? 3000);
+  const friendsText = `Share your invite link. When a friend you invite finishes a first order of ${min} or more, you both get ${each}.`
+    + (giveaway ? ' A friend who finishes Stripe setup also earns you a giveaway ticket.' : '')
+    + ` Joined: ${joined}${giveaway ? `, finished setup: ${verified}` : ''}. First orders paid: ${ref.friends_paid ?? 0}${ref.friends_waiting ? `, still to order: ${ref.friends_waiting}` : ''}.`;
   rows.push({
-    key: 'friends', title: 'Invite friends', reward: giveaway ? '+1 giveaway ticket each' : '',
-    status: 'info',
-    text: giveaway
-      ? `Share your invite link. Each friend who joins and finishes Stripe setup earns you a giveaway ticket. Friends joined: ${joined}, finished setup: ${verified}.`
-      : `Share your invite link. Friends joined: ${joined}, finished setup: ${verified}.`,
-    action: null, actionLabel: '', invite: true,
+    key: 'friends', title: 'Invite friends', reward: `+${each} each${giveaway ? ' · +1 giveaway ticket' : ''}`,
+    status: 'info', text: friendsText, action: null, actionLabel: '', invite: true,
   });
+  if (ref.referred) {
+    const paid = ref.welcome_state === 'paid' || ref.welcome_state === 'earned';
+    rows.push({
+      key: 'welcome', title: 'Welcome gift', reward: `+${each}`, status: paid ? 'done' : 'waiting',
+      text: paid ? 'A friend invited you, and your first order earned this.' : `A friend invited you. Finish a first order of ${min} or more and get ${each}.`,
+      action: null, actionLabel: '',
+    });
+  }
 
   rows.push({
     key: 'audit', title: 'Audit items', reward: '+5 XP each · monthly coin pool',
@@ -163,3 +173,61 @@ export const BURST_COINS = Array.from({ length: 14 }, (_, i) => ({
   delay: (i % 7) * 0.07,
   size: 18 + ((i * 5) % 12),
 }));
+
+// --- Badges: earned from facts the database already holds. The database says which are earned; the words and the "next badge" hints live here.
+// BADGE_LADDERS repeats the thresholds in member_badges (202612060189_rewards_growth.sql); a test keeps the two in step.
+export const BADGES = {
+  trusted_seller: { label: 'Trusted Seller', blurb: '3 completed sales, rated 4.5 or better' },
+  top_seller: { label: 'Top Seller', blurb: '10 completed sales, rated 4.7 or better' },
+  active_auditor: { label: 'Active Auditor', blurb: '10 audits' },
+  senior_auditor: { label: 'Senior Auditor', blurb: '50 audits' },
+  collector: { label: 'Collector', blurb: '3 items bought' },
+  serious_collector: { label: 'Serious Collector', blurb: '10 items bought' },
+  challenger: { label: 'Challenger', blurb: '4 weekly challenges won' },
+};
+export const BADGE_LADDERS = [
+  { group: 'seller', rungs: [{ key: 'trusted_seller', sales: 3, ratings: 3, rating: 4.5 }, { key: 'top_seller', sales: 10, ratings: 5, rating: 4.7 }] },
+  { group: 'auditor', rungs: [{ key: 'active_auditor', audits: 10 }, { key: 'senior_auditor', audits: 50 }] },
+  { group: 'collector', rungs: [{ key: 'collector', purchases: 3 }, { key: 'serious_collector', purchases: 10 }] },
+  { group: 'challenger', rungs: [{ key: 'challenger', weeks: 4 }] },
+];
+const meets = (rung, s) => (rung.sales == null || s.completed_sales >= rung.sales) && (rung.ratings == null || s.rating_count >= rung.ratings) && (rung.rating == null || s.rating_avg >= rung.rating)
+  && (rung.audits == null || s.audits >= rung.audits) && (rung.purchases == null || s.purchases >= rung.purchases) && (rung.weeks == null || s.challenge_weeks >= rung.weeks);
+// Same rule as member_badges in the database: the highest rung met in each ladder.
+export function earnedBadgeKeys(stats) {
+  const s = { completed_sales: 0, rating_avg: 0, rating_count: 0, audits: 0, purchases: 0, challenge_weeks: 0, ...stats };
+  return BADGE_LADDERS.flatMap(ladder => { const met = ladder.rungs.filter(r => meets(r, s)); return met.length ? [met[met.length - 1].key] : []; });
+}
+function badgeNeed(rung, s) {
+  const parts = [];
+  if (rung.sales != null && s.completed_sales < rung.sales) parts.push(plural(rung.sales - s.completed_sales, 'more sale', 'more sales'));
+  if (rung.ratings != null && s.rating_count < rung.ratings) parts.push(plural(rung.ratings - s.rating_count, 'more rating', 'more ratings'));
+  else if (rung.rating != null && s.rating_avg < rung.rating) parts.push(`an average rating of ${rung.rating}`);
+  if (rung.audits != null && s.audits < rung.audits) parts.push(plural(rung.audits - s.audits, 'more audit', 'more audits'));
+  if (rung.purchases != null && s.purchases < rung.purchases) parts.push(plural(rung.purchases - s.purchases, 'more purchase', 'more purchases'));
+  if (rung.weeks != null && s.challenge_weeks < rung.weeks) parts.push(plural(rung.weeks - s.challenge_weeks, 'more week', 'more weeks'));
+  return parts.join(' and ');
+}
+export function badgeSummary(badges) {
+  if (!badges) return null;
+  const s = { completed_sales: 0, rating_avg: 0, rating_count: 0, audits: 0, purchases: 0, challenge_weeks: 0, ...badges.stats };
+  const earned = (badges.earned || []).filter(key => BADGES[key]).map(key => ({ key, ...BADGES[key] }));
+  const next = BADGE_LADDERS.flatMap(ladder => {
+    const rung = ladder.rungs.find(r => !(badges.earned || []).includes(r.key) && !meets(r, s));
+    return rung ? [{ key: rung.key, label: BADGES[rung.key].label, need: badgeNeed(rung, s) }] : [];
+  });
+  return { earned, next };
+}
+
+// --- The weekly challenge: a fixed prize for a fixed task, nothing random. -----------------------------------------------------------------------------------------------
+export function challengeSummary(c) {
+  if (!c) return null;
+  const done = !!c.done, audits = Math.min(c.audits || 0, c.goal);
+  return {
+    title: `Audit ${plural(c.goal, 'item', 'items')} this week`, reward: `+${c.xp} XP`, done, audits, goal: c.goal, percent: Math.round((audits / c.goal) * 100),
+    ends: `Ends in ${plural(c.days_left, 'day', 'days')}`,
+    text: done ? `Done for this week. You earned ${c.xp} XP. A new challenge starts on Monday.`
+      : audits >= c.goal ? 'Complete. Your XP is added when the tab refreshes.'
+      : `${audits} of ${c.goal} audits done. Audit ${c.goal - audits} more to earn ${c.xp} XP.`,
+  };
+}

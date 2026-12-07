@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Clock, Coins, Copy, Gift, Share2, Sparkles, Ticket, Trophy } from 'lucide-react';
-import { BURST_COINS, coins, countUpValue, earnedNotice, gettingStarted, inviteShare, poolSummary, rewardRows, salesTrack, ticketSummary } from './rewards.js';
+import { BURST_COINS, badgeSummary, challengeSummary, coins, countUpValue, earnedNotice, gettingStarted, inviteShare, poolSummary, rewardRows, salesTrack, ticketSummary } from './rewards.js';
+import { BadgeChips } from './Badges.jsx';
 import { shareInvite } from './shareInvite.js';
 import { isNativeApp } from './nativeAuth.js';
 import { Sparks } from './Giveaway.jsx';
@@ -78,6 +79,31 @@ function SalesTrack({ track }) {
   </div>;
 }
 
+// This week's challenge: a fixed task and a fixed prize (XP), with a bar that fills as audits are done. Nothing random.
+function ChallengeCard({ challenge, onAudit }) {
+  const c = challengeSummary(challenge);
+  if (!c) return null;
+  return <section className={`rewards-start rewards-challenge${c.done ? ' done' : ''}`} aria-labelledby="rewards-challenge-title">
+    <div className="rewards-start-head"><h2 id="rewards-challenge-title"><Trophy size={18}/> This week's challenge</h2><span>{c.ends}</span></div>
+    <p className="rewards-challenge-task"><strong>{c.title}</strong> <span className="rewards-amount">{c.reward}</span></p>
+    <div className="rewards-bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.goal} aria-valuenow={c.audits} aria-label={`${c.audits} of ${c.goal} audits done`}><span style={{ width: `${c.percent}%` }}/></div>
+    <p className="field-note">{c.text}</p>
+    {!c.done && c.audits < c.goal && <button type="button" className="primary" onClick={onAudit}>Start auditing</button>}
+  </section>;
+}
+
+// The badges the member has earned, and the nearest rung of each ladder they have not reached yet.
+function BadgesCard({ badges }) {
+  const summary = badgeSummary(badges);
+  if (!summary) return null;
+  return <section className="rewards-badges" aria-labelledby="rewards-badges-title">
+    <h2 id="rewards-badges-title"><Trophy size={18}/> Your badges</h2>
+    {summary.earned.length ? <BadgeChips keys={summary.earned.map(b => b.key)}/> : <p className="field-note">No badges yet. Your first one is closer than you think.</p>}
+    {summary.next.length > 0 && <ul className="rewards-badges-next">{summary.next.map(n => <li key={n.key}><strong>{n.label}</strong> <span>{n.need}</span></li>)}</ul>}
+    <p className="field-note">Badges show on your public page. They are earned from real sales, ratings, audits and purchases.</p>
+  </section>;
+}
+
 // What is in this month's auditor pool and where the member stands. Every number is read from the database; nothing here is a teaser.
 function PoolCard({ pool }) {
   const summary = poolSummary(pool);
@@ -107,8 +133,9 @@ export function RewardsHome({ service, session, profile, onNeedLogin, onConnectP
     (async () => {
       try {
         const paid = await service.claimRewards();
+        const challengeWin = await service.claimWeeklyChallenge?.().catch(() => null);
         if (!alive) return;
-        const message = earnedNotice(paid);
+        const message = [earnedNotice(paid), challengeWin?.xp_earned > 0 ? `Weekly challenge done: +${challengeWin.xp_earned} XP.` : ''].filter(Boolean).join(' ');
         if (message) onNotice?.(message);
         const next = await service.myRewards();
         if (!alive) return;
@@ -149,6 +176,8 @@ export function RewardsHome({ service, session, profile, onNeedLogin, onConnectP
 
     <GettingStarted progress={start} onAction={{ payout: () => act('payout'), listing: () => act('create') }}/>
 
+    {data && <ChallengeCard challenge={data.challenge} onAudit={() => act('audit')}/>}
+
     <h2 id="rewards-title"><Gift size={20}/> Ways to earn</h2>
     {error && <p className="error" role="alert">{error}</p>}
     {!data && !error && <p className="field-note" role="status">Loading your rewards…</p>}
@@ -166,6 +195,8 @@ export function RewardsHome({ service, session, profile, onNeedLogin, onConnectP
       </li>)}
     </ul>}
     {data && <p className="field-note">Rewards this month: {coins(data.month_earned_cents)} of {coins(data.month_cap_cents)}. Audit pool coins don't count toward this limit. Coins can only be used at checkout.</p>}
+
+    {data && <BadgesCard badges={data.badges}/>}
 
     {data?.history?.length > 0 && <details className="rewards-history">
       <summary>Your coin activity</summary>

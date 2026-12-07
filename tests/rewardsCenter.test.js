@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite/vector';
+import {earnedBadgeKeys} from '../src/rewards.js';
 
 // The Newsroom/Kingdom migrations need Postgres extensions the in-memory database lacks and nothing here depends on them.
 const MIGRATIONS = (await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(f => f.endsWith('.sql') && !/kingdom|newsroom/i.test(f)).sort();
@@ -228,4 +229,164 @@ test('the live monthly pool follows the payout formula and tells each auditor wh
 
   await as(null);
   await assert.rejects(db.query('select public.reward_pool_status()'), /Sign in first|permission denied/);
+});
+
+// --- Growth step: friend referral coins, badges, weekly challenge ---------------------------------------------------------------------------------------------------------
+async function referredFriend(raw, inviter) {
+  const friend = await member(raw);
+  await raw('update public.profiles set referred_by=$1, referred_at=now()-interval \'1 day\' where id=$2', [inviter, friend]);
+  return friend;
+}
+const claim = async (as, db, user) => { await as(user); return (await db.query('select public.claim_rewards() as r')).rows[0].r; };
+
+test('a friend who buys for $30+ pays both the inviter and the friend 2 coins, once each, and not before', async () => {
+  const {as, raw, db} = await freshDb();
+  const inviter = await member(raw), seller = await member(raw);
+  const friend = await referredFriend(raw, inviter);
+  assert.deepEqual(await claim(as, db, inviter), [], 'joining alone pays nothing');
+  assert.deepEqual(await claim(as, db, friend), []);
+  await as(friend);
+  assert.equal((await db.query('select public.my_rewards() as r')).rows[0].r.referral.welcome_state, 'waiting');
+
+  await sale(raw, seller, {buyer: friend, priceCents: 5000});
+  const mine = await claim(as, db, inviter);
+  assert.deepEqual(mine.map(g => [g.kind, g.amount_cents]), [['referral_friend', 200]]);
+  const theirs = await claim(as, db, friend);
+  assert.deepEqual(theirs.map(g => [g.kind, g.amount_cents]), [['referral_welcome', 200]]);
+  assert.equal(await balance(raw, inviter), 200);
+  assert.equal(await balance(raw, friend), 200);
+  assert.deepEqual(await claim(as, db, inviter), []);
+  assert.deepEqual(await claim(as, db, friend), []);
+  // a second order from the same friend pays nothing more
+  await sale(raw, seller, {buyer: friend, priceCents: 9000});
+  assert.deepEqual(await claim(as, db, inviter), []);
+  await as(inviter);
+  const info = (await db.query('select public.my_rewards() as r')).rows[0].r.referral;
+  assert.equal(info.friends_paid, 1);
+  assert.equal(info.friends_waiting, 0);
+});
+
+test('referral coins need a real qualifying order: $30 or more, paid out, not a test order, and not from the inviter or the friend themselves', async () => {
+  const {as, raw, db} = await freshDb();
+  const inviter = await member(raw), seller = await member(raw);
+  const friend = await referredFriend(raw, inviter);
+  await sale(raw, seller, {buyer: friend, priceCents: 2900});
+  await sale(raw, seller, {buyer: friend, priceCents: 9000, released: false});
+  await sale(raw, seller, {buyer: friend, priceCents: 9000, testOrder: true});
+  await sale(raw, inviter, {buyer: friend, priceCents: 9000}); // bought from the person who invited them
+  const referralOnly = grants => grants.filter(g => g.kind.startsWith('referral'));
+  assert.deepEqual(referralOnly(await claim(as, db, inviter)), []);
+  assert.deepEqual(referralOnly(await claim(as, db, friend)), []);
+  await as(inviter);
+  assert.equal((await db.query('select public.my_rewards() as r')).rows[0].r.referral.friends_waiting, 1);
+
+  // a purchase from before the friend was invited does not count
+  const early = await member(raw);
+  await sale(raw, seller, {buyer: early, priceCents: 9000});
+  await raw('update public.profiles set referred_by=$1, referred_at=now() + interval \'1 hour\' where id=$2', [inviter, early]);
+  assert.deepEqual(referralOnly(await claim(as, db, inviter)), []);
+
+  // an account that invites itself earns nothing
+  const self = await member(raw);
+  await raw('update public.profiles set referred_by=$1, referred_at=now() - interval \'1 day\' where id=$1', [self]);
+  await sale(raw, seller, {buyer: self, priceCents: 9000});
+  assert.deepEqual(await claim(as, db, self), []);
+});
+
+test('banned inviters and friends are not paid, and referral coins count toward the 20-coin monthly limit', async () => {
+  const {as, raw, db} = await freshDb();
+  const inviter = await member(raw), seller = await member(raw);
+  const friend = await referredFriend(raw, inviter);
+  await sale(raw, seller, {buyer: friend, priceCents: 5000});
+  await raw('update public.profiles set banned_at=now() where id=$1', [inviter]);
+  assert.deepEqual(await claim(as, db, friend), [], 'no welcome gift when the inviter is banned');
+  assert.deepEqual(await claim(as, db, inviter), []);
+  await raw('update public.profiles set banned_at=null where id=$1', [inviter]);
+  await raw('update public.profiles set banned_at=now() where id=$1', [friend]);
+  assert.deepEqual(await claim(as, db, inviter), [], 'no coins for a banned friend');
+  await raw('update public.profiles set banned_at=null where id=$1', [friend]);
+
+  // eleven paying friends: the inviter is paid up to 20 coins this month, then it waits
+  for (let i = 0; i < 10; i++) { const f = await referredFriend(raw, inviter); await sale(raw, seller, {buyer: f, priceCents: 5000}); }
+  const paid = await claim(as, db, inviter);
+  assert.equal(paid.reduce((s, g) => s + g.amount_cents, 0), 2000);
+  assert.deepEqual(await claim(as, db, inviter), []);
+  await as(inviter);
+  const r = (await db.query('select public.my_rewards() as r')).rows[0].r;
+  assert.equal(r.referral.friends_paid, 10);
+  assert.equal(r.referral.friends_waiting, 1);
+});
+
+test('badges follow the facts: sales and ratings, audits, purchases, challenge weeks; the storefront shows them and strangers cannot compute them', async () => {
+  const {as, raw, db} = await freshDb();
+  const seller = await member(raw), buyers = [];
+  for (let i = 0; i < 3; i++) buyers.push(await sale(raw, seller, {priceCents: 5000}));
+  await as(seller);
+  assert.deepEqual((await db.query('select public.my_rewards() as r')).rows[0].r.badges.earned, [], 'no ratings yet, so no seller badge');
+  const purchases = (await raw('select id,buyer_id from public.purchases where seller_id=$1 order by created_at', [seller])).rows;
+  for (const p of purchases) await raw('insert into public.seller_ratings(purchase_id,seller_id,buyer_id,rating) values($1,$2,$3,5)', [p.id, seller, p.buyer_id]);
+  await as(seller);
+  let r = (await db.query('select public.my_rewards() as r')).rows[0].r;
+  assert.deepEqual(r.badges.earned, ['trusted_seller']);
+  assert.deepEqual(earnedBadgeKeys(r.badges.stats), r.badges.earned);
+  assert.equal(r.badges.stats.completed_sales, 3);
+  for (let i = 0; i < 7; i++) buyers.push(await sale(raw, seller, {priceCents: 5000}));
+  const more = (await raw('select id,buyer_id from public.purchases where seller_id=$1 and id not in (select purchase_id from public.seller_ratings)', [seller])).rows;
+  for (const p of more.slice(0, 2)) await raw('insert into public.seller_ratings(purchase_id,seller_id,buyer_id,rating) values($1,$2,$3,5)', [p.id, seller, p.buyer_id]);
+  await as(seller);
+  r = (await db.query('select public.my_rewards() as r')).rows[0].r;
+  assert.deepEqual(r.badges.earned, ['top_seller'], 'only the highest rung of a ladder shows');
+  assert.deepEqual(earnedBadgeKeys(r.badges.stats), r.badges.earned);
+
+  // collector, auditor and challenger rungs
+  const fan = await member(raw), other = await member(raw);
+  for (let i = 0; i < 3; i++) await sale(raw, other, {buyer: fan, priceCents: 5000});
+  await audits(raw, fan, 10, other);
+  await as(fan);
+  assert.deepEqual((await db.query('select public.my_rewards() as r')).rows[0].r.badges.earned, ['active_auditor', 'collector']);
+  await audits(raw, fan, 40, other);
+  for (let w = 1; w <= 4; w++) await raw("insert into public.weekly_challenge_wins(user_id,week_start,xp) values($1,current_date - ($2||' weeks')::interval,10)", [fan, String(w * 2)]);
+  await as(fan);
+  const finalBadges = (await db.query('select public.my_rewards() as r')).rows[0].r.badges;
+  assert.deepEqual(finalBadges.earned, ['senior_auditor', 'collector', 'challenger']);
+  assert.deepEqual(earnedBadgeKeys(finalBadges.stats), finalBadges.earned, 'the page and the database use the same thresholds');
+
+  const slug = (await raw('select slug from public.profiles where id=$1', [seller])).rows[0].slug;
+  await as(null, 'anon');
+  assert.deepEqual((await db.query('select public.get_storefront($1) as s', [slug])).rows[0].s.badges, ['top_seller']);
+  await assert.rejects(db.query('select public.member_badges($1)', [seller]), /permission denied/);
+});
+
+test('the weekly challenge pays 10 XP once for 5 audits this week, adds no audit rows, and cannot be claimed early, twice or by someone signed out', async () => {
+  const {as, raw, db} = await freshDb();
+  const auditor = await member(raw), seller = await member(raw);
+  await audits(raw, auditor, 4, seller);
+  await as(auditor);
+  let r = (await db.query('select public.my_rewards() as r')).rows[0].r.challenge;
+  assert.deepEqual([r.goal, r.xp, r.audits, r.done], [5, 10, 4, false]);
+  assert.ok(r.days_left >= 1 && r.days_left <= 7);
+  assert.equal((await db.query('select public.claim_weekly_challenge() as c')).rows[0].c.xp_earned, 0);
+
+  await audits(raw, auditor, 1, seller);
+  await as(auditor);
+  const before = Number((await raw('select xp from public.user_progress where user_id=$1', [auditor])).rows[0].xp);
+  await as(auditor);
+  assert.equal((await db.query('select public.claim_weekly_challenge() as c')).rows[0].c.xp_earned, 10);
+  assert.equal((await db.query('select public.claim_weekly_challenge() as c')).rows[0].c.xp_earned, 0);
+  assert.equal(Number((await raw('select xp from public.user_progress where user_id=$1', [auditor])).rows[0].xp), before + 10);
+  assert.equal(Number((await raw('select count(*) c from public.reward_events where user_id=$1', [auditor])).rows[0].c), 5, 'the pool ranking only ever sees real audits');
+  await as(auditor);
+  assert.equal((await db.query('select public.my_rewards() as r')).rows[0].r.challenge.done, true);
+
+  // audits from an earlier week do not count toward this week
+  const lastWeek = await member(raw);
+  await audits(raw, lastWeek, 5, seller);
+  await raw("update public.reward_events set created_at=now()-interval '8 days' where user_id=$1", [lastWeek]);
+  await as(lastWeek);
+  assert.equal((await db.query('select public.claim_weekly_challenge() as c')).rows[0].c.xp_earned, 0);
+
+  await as(null);
+  await assert.rejects(db.query('select public.claim_weekly_challenge()'), /Sign in first|permission denied/);
+  await as(auditor);
+  await assert.rejects(db.query("insert into public.weekly_challenge_wins(user_id,week_start,xp) values($1,current_date+7,10)", [auditor]), /permission denied/);
 });

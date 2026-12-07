@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {coins, rewardRows, earnedNotice, ticketSummary, inviteShare, gettingStarted, salesTrack, poolSummary, countUpValue, BURST_COINS} from '../src/rewards.js';
+import {coins, rewardRows, earnedNotice, ticketSummary, inviteShare, gettingStarted, salesTrack, poolSummary, countUpValue, BURST_COINS, badgeSummary, challengeSummary, earnedBadgeKeys} from '../src/rewards.js';
 import {createDemoService, DEMO_ACCOUNTS} from '../src/demo.js';
 
 const facts = (over = {}) => ({
@@ -70,10 +70,10 @@ test('the sales row ticks milestones off and names the next one', () => {
 test('friends row only talks about giveaway tickets while a giveaway is running', () => {
   const referral = {signed_up: 6, verified: 4};
   const withGiveaway = row(rewardRows(facts(), {giveaway: {id: 'g'}, referral}), 'friends');
-  assert.equal(withGiveaway.reward, '+1 giveaway ticket each');
-  assert.match(withGiveaway.text, /Friends joined: 6, finished setup: 4/);
+  assert.equal(withGiveaway.reward, '+2 coins each · +1 giveaway ticket');
+  assert.match(withGiveaway.text, /Joined: 6, finished setup: 4/);
   const without = row(rewardRows(facts(), {giveaway: null, referral}), 'friends');
-  assert.equal(without.reward, '');
+  assert.equal(without.reward, '+2 coins each');
   assert.doesNotMatch(without.text, /ticket/);
 });
 
@@ -168,4 +168,62 @@ test('the count-up starts at the old balance, ends at the new one and never over
   assert.ok(mid > 200 && mid < 300, 'eases out, so it is past halfway at half the time');
   assert.equal(BURST_COINS.length, 14);
   assert.ok(BURST_COINS.every(c => c.x >= 5 && c.x <= 95 && c.dy > 0 && c.size >= 18));
+});
+
+test('the friends row names the two-sided reward and the minimum order, and a referred member sees a welcome gift row', () => {
+  const referral = {amount_cents: 200, min_order_cents: 3000, referred: false, welcome_state: 'none', friends_paid: 1, friends_waiting: 2};
+  const rows = rewardRows(facts({referral}), {giveaway: null, referral: {signed_up: 3, verified: 1}});
+  const friends = row(rows, 'friends');
+  assert.equal(friends.reward, '+2 coins each');
+  assert.match(friends.text, /first order of \$30 or more, you both get 2 coins/);
+  assert.match(friends.text, /First orders paid: 1, still to order: 2\./);
+  assert.equal(row(rows, 'welcome'), undefined);
+  const withGiveaway = row(rewardRows(facts({referral}), {giveaway: {}, referral: {signed_up: 3, verified: 1}}), 'friends');
+  assert.equal(withGiveaway.reward, '+2 coins each · +1 giveaway ticket');
+  assert.match(withGiveaway.text, /finished setup: 1/);
+
+  const waiting = row(rewardRows(facts({referral: {...referral, referred: true, welcome_state: 'waiting'}})), 'welcome');
+  assert.equal(waiting.status, 'waiting');
+  assert.match(waiting.text, /Finish a first order of \$30 or more and get 2 coins\./);
+  assert.equal(row(rewardRows(facts({referral: {...referral, referred: true, welcome_state: 'paid'}})), 'welcome').status, 'done');
+});
+
+test('badges: only the top rung of each ladder is earned, and the next rung says exactly what is missing', () => {
+  const stats = {completed_sales: 4, rating_avg: 4.8, rating_count: 3, audits: 12, purchases: 1, challenge_weeks: 0};
+  assert.deepEqual(earnedBadgeKeys(stats), ['trusted_seller', 'active_auditor']);
+  assert.deepEqual(earnedBadgeKeys({}), []);
+  assert.deepEqual(earnedBadgeKeys({...stats, completed_sales: 12, rating_count: 6}), ['top_seller', 'active_auditor']);
+  assert.deepEqual(earnedBadgeKeys({...stats, rating_avg: 4.4}), ['active_auditor'], 'a low average blocks the seller badge');
+  const summary = badgeSummary({earned: ['trusted_seller', 'active_auditor'], stats});
+  assert.deepEqual(summary.earned.map(b => b.label), ['Trusted Seller', 'Active Auditor']);
+  assert.deepEqual(summary.next.map(n => [n.key, n.need]), [
+    ['top_seller', '6 more sales and 2 more ratings'], ['senior_auditor', '38 more audits'], ['collector', '2 more purchases'], ['challenger', '4 more weeks'],
+  ]);
+  assert.equal(badgeSummary(null), null);
+  assert.deepEqual(badgeSummary({earned: ['made_up_badge'], stats}).earned, [], 'a badge the page does not know is ignored');
+});
+
+test('the weekly challenge says how far along the member is, never more than the goal, and when it ends', () => {
+  const week = {goal: 5, xp: 10, audits: 2, done: false, days_left: 3};
+  const c = challengeSummary(week);
+  assert.deepEqual([c.title, c.reward, c.percent, c.ends], ['Audit 5 items this week', '+10 XP', 40, 'Ends in 3 days']);
+  assert.match(c.text, /2 of 5 audits done. Audit 3 more to earn 10 XP./);
+  assert.equal(challengeSummary({...week, audits: 9}).percent, 100);
+  assert.match(challengeSummary({...week, audits: 5, done: true}).text, /Done for this week. You earned 10 XP/);
+  assert.equal(challengeSummary({...week, days_left: 1}).ends, 'Ends in 1 day');
+  assert.equal(challengeSummary(null), null);
+});
+
+test('the demo service has the new reward facts and a weekly challenge claim that pays nothing', async () => {
+  const values = new Map();
+  const service = createDemoService({getItem: key => values.get(key), setItem: (key, value) => values.set(key, value)});
+  await service.signIn(DEMO_ACCOUNTS[0].id);
+  assert.deepEqual(await service.claimWeeklyChallenge(), {xp_earned: 0});
+  const data = await service.myRewards();
+  assert.deepEqual([data.challenge.goal, data.challenge.xp, data.challenge.done], [5, 10, false]);
+  assert.deepEqual(data.badges.earned, []);
+  assert.equal(data.referral.amount_cents, 200);
+  assert.equal(challengeSummary(data.challenge).percent, 0);
+  assert.equal(badgeSummary(data.badges).next.length, 4);
+  assert.equal(rewardRows(data).length, 5, 'no welcome row for someone who was not invited');
 });
