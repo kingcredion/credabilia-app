@@ -274,6 +274,23 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async checkoutDisclosure() { return { requires_acknowledgement: false }; },
     async attestAuthenticity() {},
     async myCreditBalance() { requireUser(); return state.credits.filter(c=>c.user_id===state.userId).reduce((sum,c)=>sum+c.amount_cents,0); },
+    // Rewards tab: the practice preview has no payout setup, listings that age or completed sales, so nothing is ever earned here; the page still shows the real amounts.
+    async claimRewards() { requireUser(); return []; },
+    async rewardPoolStatus() {
+      requireUser();
+      const next = new Date(); next.setMonth(next.getMonth() + 1, 1); next.setHours(0, 0, 0, 0);
+      return { pool_cents: 0, winners: 0, auditors: 0, share_cents: 0, ends_at: next.toISOString(), days_left: Math.max(1, Math.ceil((next - Date.now()) / 86400000)), my_audits: 0, in_top: false, audits_to_top: 1 };
+    },
+    async myRewards() {
+      requireUser();
+      const mine = state.credits.filter(c => c.user_id === state.userId);
+      return {
+        balance_cents: mine.reduce((sum, c) => sum + c.amount_cents, 0), month_earned_cents: 0, month_cap_cents: 2000,
+        payout: { ready: false, amount_cents: 100 }, first_listing: { state: 'none', days_left: null, amount_cents: 200 },
+        sales: { completed: 0, milestones: [{ n: 1, amount_cents: 200 }, { n: 5, amount_cents: 500 }, { n: 25, amount_cents: 1000 }] },
+        granted: [], history: mine.slice(-20).reverse().map(c => ({ amount_cents: c.amount_cents, reason: c.reason || 'Credion Coins', created_at: c.created_at || new Date().toISOString() })),
+      };
+    },
     async myPayoutStatus() {
       return state.purchases.filter(p=>p.buyer_id===state.userId || p.seller_id===state.userId).map(p=>({
         purchase_id:p.id,role:p.buyer_id===state.userId?'buyer':'seller',fulfillment_method:p.fulfillment_method || 'ship',escrow_status:p.escrow_status || 'held',

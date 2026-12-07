@@ -1,0 +1,96 @@
+/* Rewards tab: three stat cards, then one row per way to earn. Uses the app's colour tokens so light and dark themes both work. */
+.rewards { margin: 22px 0 8px; }
+.rewards h2 { display: flex; align-items: center; gap: 8px; margin: 26px 0 12px; }
+.rewards-lead { color: var(--text-muted); max-width: 60ch; }
+.rewards-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.rewards-stat { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.rewards-stat span { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 1.4px; font-weight: 700; color: var(--text-muted); }
+.rewards-stat strong { font-family: Manrope, 'DM Sans', sans-serif; font-size: 26px; letter-spacing: -.5px; color: var(--text); }
+.rewards-stat small { font-size: 12px; line-height: 1.45; color: var(--text-muted); }
+.rewards-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rewards-row { display: flex; gap: 12px; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 14px 16px; }
+.rewards-row.done { background: var(--surface-2); border-color: var(--surface-2-border); }
+.rewards-mark { flex: 0 0 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); margin-top: 2px; }
+.rewards-row.done .rewards-mark { background: var(--green); border-color: var(--green); color: var(--on-brand); }
+.rewards-row.waiting .rewards-mark { border-color: var(--brand-gold); color: var(--brand-gold); }
+.rewards-body { flex: 1; min-width: 0; }
+.rewards-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.rewards-head h3 { margin: 0; font-size: 16px; }
+.rewards-amount { font-size: 12.5px; font-weight: 700; color: var(--green); }
+.rewards-body p { margin: 4px 0 8px; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
+.rewards-body button { margin-top: 2px; }
+.rewards-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; }
+.rewards-steps li { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.rewards-steps li.done { background: var(--green); border-color: var(--green); color: var(--on-brand); }
+.rewards-history { margin-top: 12px; font-size: 13.5px; }
+.rewards-history summary { cursor: pointer; color: var(--text-muted); font-weight: 600; }
+.rewards-history ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.rewards-history li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-faint, var(--border)); }
+.rewards-history li time { color: var(--text-muted); font-size: 12px; min-width: 72px; text-align: right; }
+.rewards-history strong.spent { color: var(--text-muted); }
+.audit-heading { display: flex; align-items: center; gap: 8px; margin: 34px 0 4px; }
+@media (max-width: 600px) { .rewards-row { padding: 12px; } .rewards-stat strong { font-size: 22px; } }
+.rewards-invite { margin: 4px 0 6px; }
+.rewards-invite code { display: block; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12.5px; word-break: break-all; }
+.rewards-invite-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.rewards-invite-actions .primary { gap: 8px; }
+/* The coins card carries the Credion Coin as its background, tucked into the right edge so the balance stays easy to read. */
+.rewards-stat.coins-card { position: relative; isolation: isolate; overflow: hidden; }
+.rewards-stat.coins-card::before { content: ''; position: absolute; z-index: -1; right: -24px; top: 50%; width: 112px; height: 112px; transform: translateY(-50%) rotate(-10deg);
+  background: url('/brand/king-coin-v4-420.webp') center / contain no-repeat; opacity: .85; pointer-events: none; }
+.rewards-stat.coins-card > * { max-width: calc(100% - 78px); }
+@media (max-width: 600px) { .rewards-stat.coins-card::before { width: 96px; height: 96px; right: -18px; } .rewards-stat.coins-card > * { max-width: calc(100% - 66px); } }
+
+/* --- Vibrancy: celebration, progress, milestone track, live pool. Motion only for people who have not asked for less of it. --- */
+.rewards-stats { position: relative; }
+.rewards-burst { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.rewards-burst i { display: none; position: absolute; bottom: 14px; opacity: 0; background: url('/brand/king-coin-v4-96.webp') center / contain no-repeat; }
+@keyframes rewards-coin { 0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.05); } }
+@keyframes rewards-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(243, 184, 35, 0); } 30% { box-shadow: 0 0 0 2px var(--brand-gold), 0 0 26px 4px rgba(243, 184, 35, .5); } }
+@keyframes rewards-shimmer { 0%, 70% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+@keyframes rewards-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(243, 184, 35, .55); } 50% { box-shadow: 0 0 0 7px rgba(243, 184, 35, 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .rewards-burst i { display: block; animation: rewards-coin 1.7s ease-out forwards; }
+  .rewards-stats.celebrating .coins-card { animation: rewards-glow 1.7s ease-out; }
+  .rewards-stat.coins-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, .16) 50%, transparent 58%); transform: translateX(-130%); animation: rewards-shimmer 8s ease-in-out infinite; }
+  .rewards-stat.coins-card::before { transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+  .rewards-stat.coins-card:hover::before { transform: translateY(-50%) rotate(14deg) scale(1.1); }
+  .rewards-stop.next .rewards-stop-dot { animation: rewards-pulse 2s ease-in-out infinite; }
+}
+
+.rewards-start { margin: 18px 0 4px; padding: 16px; border: 1px solid var(--brand-gold); border-radius: 12px; background: var(--surface); }
+.rewards-start-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rewards-start-head h2 { margin: 0 0 10px; font-size: 18px; }
+.rewards-start-head > span { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+.rewards-bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.rewards-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), var(--brand-gold)); transition: width .8s ease; }
+.rewards-start-steps { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 14px; }
+.rewards-start-steps li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-muted); }
+.rewards-start-steps li.done { color: var(--text); }
+.rewards-start-steps li.next { color: var(--text); font-weight: 700; }
+.rewards-start-dot { flex: 0 0 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; }
+.rewards-start-steps li.done .rewards-start-dot { background: var(--green); border-color: var(--green); color: var(--on-brand); }
+.rewards-start-steps li.next .rewards-start-dot { border-color: var(--brand-gold); }
+
+.rewards-track { position: relative; margin: 8px 40px 52px; height: 62px; }
+.rewards-track-line { position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.rewards-track-line span { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--brand-gold)); transition: width .8s ease; }
+.rewards-stop { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap; }
+.rewards-stop-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.rewards-stop.done .rewards-stop-dot { background: var(--green); border-color: var(--green); color: var(--on-brand); }
+.rewards-stop.next .rewards-stop-dot { border-color: var(--brand-gold); color: var(--text); }
+.rewards-stop-label { margin-top: 5px; font-size: 11.5px; color: var(--text-muted); }
+.rewards-stop-amount { font-size: 12px; font-weight: 700; color: var(--green); }
+.rewards-track-note { position: absolute; left: -40px; right: -40px; top: 70px; margin: 0; font-size: 13px; color: var(--text); font-weight: 600; text-align: center; }
+
+.rewards-pool { position: relative; isolation: isolate; overflow: hidden; margin: 6px 0 10px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--brand-gold); background: var(--surface-2); }
+.rewards-pool::before { content: ''; position: absolute; z-index: -1; right: -22px; top: 50%; width: 150px; height: 150px; transform: translateY(-50%) rotate(-12deg);
+  background: url('/brand/king-coin-v4-420.webp') center / contain no-repeat; opacity: .13; pointer-events: none; }
+.rewards-pool { --rise: 150px; }
+.rewards-pool > *:not(.login-sparks) { position: relative; z-index: 1; }
+.rewards-pool-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 10px; letter-spacing: 1.4px; font-weight: 700; color: var(--text-muted); }
+.rewards-pool-ends { display: inline-flex; align-items: center; gap: 4px; letter-spacing: 0; font-size: 12px; }
+.rewards-pool-amount { display: block; margin: 4px 0 2px; font-family: Manrope, 'DM Sans', sans-serif; font-size: 30px; letter-spacing: -.5px; color: var(--brand-gold); }
+.rewards-pool p { margin: 4px 0; }
+.rewards-pool .rewards-pool-standing { color: var(--text); font-weight: 600; }
+@media (max-width: 600px) { .rewards-track { margin-left: 34px; margin-right: 34px; } .rewards-track-note { left: -34px; right: -34px; } .rewards-pool-amount { font-size: 26px; } .rewards-pool::before { width: 120px; height: 120px; right: -26px; } }

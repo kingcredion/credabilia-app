@@ -14,11 +14,12 @@ import { TriviaPanel } from './Trivia.jsx';
 import { ItemHistory } from './ItemHistory.jsx';
 import CertificateDetails, { CertificateFields } from './CertificateDetails.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ArrowRight, Search, ShieldCheck, Plus, Store, Compass, ClipboardCheck, LogOut, X, Check, BookOpen, Sparkles, Layers, ArrowLeft, AlertCircle, Heart, Settings, RefreshCw, Package, Bell, MessageCircle, Sun, Moon, Monitor, Star, Flag, User, Crown, Share2, Copy, Lock, MapPin, Repeat, Wallet } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Search, ShieldCheck, Plus, Store, Compass, ClipboardCheck, LogOut, X, Check, BookOpen, Sparkles, Layers, ArrowLeft, AlertCircle, Heart, Settings, RefreshCw, Package, Bell, MessageCircle, Sun, Moon, Monitor, Star, Flag, User, Crown, Share2, Copy, Lock, MapPin, Repeat, Wallet, Gift } from 'lucide-react';
 import { DEMO_ACCOUNTS } from './demo.js';
 import { makeService, openExternal, listenForExternalLinks } from './service.js';
 import { isNativeApp, EMAIL_CODE_MAX, APP_REVIEW_EMAIL } from './nativeAuth.js';
 import { GiveawayWelcome } from './GiveawayWelcome.jsx';
+import { RewardsHome } from './Rewards.jsx';
 import { WELCOME_KINDS, afterWelcomeShown, afterWelcomeSkipped, chooseWelcome, inviteMessage, readWelcomeState, welcomeCopy, writeWelcomeState } from './welcomeCard.js';
 import { shareInvite } from './shareInvite.js';
 import { itemShareLink, itemShareText } from './shareItem.js';
@@ -77,7 +78,7 @@ const LABELS = { authentic: 'Looks consistent', uncertain: 'Need more evidence',
 const PLAY_STORE_URL = playStoreUrl('home_hero');
 const HERO_IMAGES = {
   seller: { src: '/brand/king-credion-sell-v4-960.webp', srcSet: '/brand/king-credion-sell-v4-560.webp 560w, /brand/king-credion-sell-v4-960.webp 960w', width: 960, height: 960, alt: 'King Credion photographing a jersey for a listing' },
-  auditor: { src: '/brand/king-credion-audit-v4-960.webp', srcSet: '/brand/king-credion-audit-v4-560.webp 560w, /brand/king-credion-audit-v4-960.webp 960w', width: 960, height: 960, alt: 'King Credion examining blue autograph strokes on a baseball card through a magnifying glass' },
+  auditor: { src: '/brand/king-credion-rewards-v1-960.webp', srcSet: '/brand/king-credion-rewards-v1-560.webp 560w, /brand/king-credion-rewards-v1-960.webp 960w', width: 960, height: 960, alt: 'King Credion examining a signed card through a magnifying glass, surrounded by Credion Coins and green coin bags' },
 };
 
 // Gold sparks drifting up behind King Credion on the sign-in box. Fixed numbers (no randomness) so they never jump when the page re-renders;
@@ -137,7 +138,7 @@ function BottomNav({ session, workspace, onSwitchWorkspace, profile, onProfile, 
   const tabs = [
     { key: 'collector', label: 'Discover', Icon: Compass },
     { key: 'seller', label: 'Sell', Icon: Store },
-    { key: 'auditor', label: 'Audit', Icon: ClipboardCheck },
+    { key: 'auditor', label: 'Rewards', Icon: Gift },
     { key: 'messages', label: 'Messages', Icon: MessageCircle },
   ];
   return <nav className="bottom-nav" aria-label="Main navigation">
@@ -2942,14 +2943,14 @@ export default function App() {
     {service.mode === 'demo' && <div className="demo-banner"><span><span className="live-dot"/> LOCAL PREVIEW <span className="banner-detail">· Sample items and two practice accounts. No real login or purchases.</span></span><button onClick={async () => { await service.reset(); setSelectedId(null); setWorkspace('collector'); refresh(); }}>Reset demo</button></div>}
     <header className={showTopBadges ? 'topbar with-store-badges' : 'topbar'}>
       <button className="brand" onClick={() => switchWorkspace('collector')} aria-label="Credabilia home"><Brand plain/></button>
-      <nav aria-label="Main navigation"><button className={workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Community audits</button></nav>
+      <nav aria-label="Main navigation"><button className={workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Rewards</button></nav>
       {showTopBadges && <TopStoreBadges/>}
       <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v3-96.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen} freshKeys={loud.map(notificationKey)}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your account" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
     </header>
     <div className="page-layout">
       <aside className="sidebar">
         <p className="eyebrow">YOUR WORKSPACE</p>
-        <div className="workspace-list" role="group" aria-label="Choose workspace">{WORKSPACES.map((value, index) => { const Icon = [Compass, Store, ClipboardCheck, MessageCircle][index]; const label = { collector: 'Discover', seller: 'Sell', auditor: 'Audit', messages: 'Messages' }[value]; return <button key={value} aria-pressed={workspace === value} onClick={() => switchWorkspace(value)} className={`${workspace === value ? 'workspace selected' : 'workspace'}${value === 'seller' && workspace !== 'seller' ? sellGlow : value === 'messages' && workspace !== 'messages' ? messagesGlow : ''}`}><Icon size={19}/><span>{label}</span>{workspace === value && <span className="selected-dot"/>}</button>; })}</div>
+        <div className="workspace-list" role="group" aria-label="Choose workspace">{WORKSPACES.map((value, index) => { const Icon = [Compass, Store, Gift, MessageCircle][index]; const label = { collector: 'Discover', seller: 'Sell', auditor: 'Rewards', messages: 'Messages' }[value]; return <button key={value} aria-pressed={workspace === value} onClick={() => switchWorkspace(value)} className={`${workspace === value ? 'workspace selected' : 'workspace'}${value === 'seller' && workspace !== 'seller' ? sellGlow : value === 'messages' && workspace !== 'messages' ? messagesGlow : ''}`}><Icon size={19}/><span>{label}</span>{workspace === value && <span className="selected-dot"/>}</button>; })}</div>
         <p className="workspace-note">One account.<br/>Every side of collecting.</p>
         <div className="learning-card"><BookOpen size={23}/><h3>Build your eye.</h3><p>Look closely. Ask questions. Let the evidence guide you.</p><button onClick={() => setModal('learn')}>A guide to auditing <ArrowUpRight size={15}/></button></div>
         <div className="progress-card"><span>PARTICIPATION XP</span><strong>{profile?.xp ?? '—'} <Sparkles size={17}/></strong><p>Learning and participation.<br/>Not an expertise rating.</p></div>
@@ -2964,7 +2965,9 @@ export default function App() {
         : view?.kind === 'account' ? <AccountSection page={view.page} profile={profile} session={session} onNavigate={navigate} onSignOut={signOut} onConnectPayouts={() => setModal('payout-intro')} onChanged={reloadProfile} sales={sales} notifications={notifications} items={items} onOpenNotification={focusNotification} onCreate={openCreate}/>
         : workspace === 'auditor' ? <>
           {showFirstListing && <FirstListingCard onStart={openCreate} onDismiss={() => { dismissFirstListing(); setFirstListingUntil(firstListingDismissedUntil()); }} payoutsReady={!!profile?.stripe_charges_enabled} compact/>}
-          <section className="hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>OBSERVATION OVER ASSUMPTION</p><h1>Look closer.<br/><em>Share what you see.</em></h1><p>Help collectors make informed decisions. Review evidence, explain your reasoning, and keep learning.</p></div><div className="hero-mascot"><img src={HERO_IMAGES.auditor.src} width={HERO_IMAGES.auditor.width} height={HERO_IMAGES.auditor.height} alt={HERO_IMAGES.auditor.alt}/></div></section>
+          <section className="hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>REWARDS</p><h1>Earn as you help.<br/><em>Spend it at checkout.</em></h1><p>Finish setup, list and sell, invite friends and audit items to earn Credion Coins, giveaway tickets and XP.</p></div><div className="hero-mascot"><img src={HERO_IMAGES.auditor.src} width={HERO_IMAGES.auditor.width} height={HERO_IMAGES.auditor.height} alt={HERO_IMAGES.auditor.alt}/></div></section>
+          <RewardsHome service={service} session={session} profile={profile} onNeedLogin={() => setModal('login')} onConnectPayouts={() => setModal('payout-intro')} onCreate={openCreate} onNotice={setNotice} onJumpToAudit={() => document.getElementById('audit-queue')?.scrollIntoView({ behavior: 'smooth' })}/>
+          <h2 id="audit-queue" className="audit-heading"><ClipboardCheck size={20}/> Audit items</h2>
           <section className="community-note"><div className="note-icon"><BookOpen size={25}/></div><div><h3>Look closer before you decide.</h3><p>A quick guide to observing evidence, checking the story, and naming what's missing.</p></div><button className="icon-button" aria-label="Read the auditing guide" onClick={() => setModal('learn')}><ArrowUpRight size={24}/></button></section>
           <AuditQueue key={session?.user?.id || 'anon'} items={filtered} session={session} profile={profile} onNeedLogin={() => setModal('login')} onAudited={result => { setNotice(result.xp_earned ? 'Audit recorded. +5 participation XP.' : 'Your audit is already recorded.'); refresh(); }} focusItemId={focusAuditItemId} onFocused={() => setFocusAuditItemId(null)}/>
         </> : workspace === 'messages' ? <>

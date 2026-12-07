@@ -380,6 +380,12 @@ export function makeService() {
     // The seller's statement that the item is authentic and any certificate they attached is genuine.
     async attestAuthenticity(listingId) { unwrap(await client.rpc('attest_listing_authenticity', { p_listing_id: listingId })); },
     async myCreditBalance() { return unwrap(await client.rpc('my_credit_balance')); },
+    // Rewards tab (supabase/migrations/202612060187_rewards_center.sql): claimRewards() pays whatever the member has earned and not yet been paid and
+    // returns what it just paid; myRewards() returns the facts the page shows (balance, monthly cap, payout / first-listing / sales progress, history).
+    async claimRewards() { return unwrap(await client.rpc('claim_rewards')); },
+    async myRewards() { return unwrap(await client.rpc('my_rewards')); },
+    // The monthly auditor pool while the month is still running (supabase/migrations/202612060188_reward_pool_status.sql): totals and the caller's own standing only.
+    async rewardPoolStatus() { return unwrap(await client.rpc('reward_pool_status')); },
     async confirmCheckout(stripeSessionId) {
       const {data,error}=await invokeFn('confirm-checkout',{body:{stripe_session_id:stripeSessionId}});
       if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not confirm your purchase.'); }
