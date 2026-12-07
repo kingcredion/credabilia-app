@@ -204,3 +204,8 @@
 
 /* King Credion's header button: on hover, a soft gold glow that fades to nothing instead of the flat disc every other icon button gets (that disc had a hard edge in dark mode). */
 .king-credion-button:hover, .king-credion-button:focus-visible { background: radial-gradient(circle closest-side, color-mix(in srgb, var(--brand-gold) 26%, transparent) 0%, color-mix(in srgb, var(--brand-gold) 10%, transparent) 55%, transparent 100%); }
+
+/* While a listing photo is being read, King Credion's scanner grows and pulses (the same scan-pulse the bulk overlay uses); still for reduced motion. */
+.ai-photo-step-hero { transition: width .3s ease, height .3s ease; }
+.ai-photo-step-hero.scanning { width: 200px; height: 200px; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .3)); }
+@media (prefers-reduced-motion: no-preference) { .ai-photo-step-hero.scanning { animation: scan-pulse 1.6s ease-in-out infinite; } }

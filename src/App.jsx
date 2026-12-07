@@ -313,7 +313,9 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   // attribute inputs even exist to fill in.
   function applyDraftResult(result) {
     if(result.category && CATEGORIES.includes(result.category)) setListingCategory(result.category);
-    setPendingDraft({title:result.title||'',description:result.description||'',attributes:result.attributes||{},tags:result.tags||[]});
+    // "Signed by" is always typed by the seller: the AI never names who signed an item.
+    const { subject: _aiSigner, ...draftAttributes } = result.attributes || {};
+    setPendingDraft({title:result.title||'',description:result.description||'',attributes:draftAttributes,tags:result.tags||[]});
     const hasContent=result.title||result.description||result.category||Object.keys(result.attributes||{}).length||result.tags?.length||result.signature?.found;
     setDraftApplied(!!(result.title||result.description||result.category||Object.keys(result.attributes||{}).length||result.tags?.length));
     setDraftNote(hasContent ? '' : "Our analysis didn't bring back much from this photo — fill in the details below.");
@@ -542,7 +544,7 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   </Modal>;
   if (!relistFrom && !bulkPhoto && step==='photo') return <Modal title="Create a listing" onClose={close}>
     <div className="ai-photo-step">
-      <img src="/brand/king-credion-scan-v4.webp" alt="" className="ai-photo-step-hero"/>
+      <img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="240px" width="480" height="480" alt="" className={`ai-photo-step-hero${processingPhoto ? ' scanning' : ''}`}/>
       <p className="muted">AI reads your photo and drafts the listing for you — title, description, category, even a signature close-up if it spots one. Add a photo to get started; you can always fill in details yourself. Signed and unsigned collectibles are both welcome.</p>
       <img src="/brand/credabilia-jersey-photo-guide-v1-optimized.webp" alt="Example: a photo cropped too close to the item versus one showing the full item with space around it" className="ai-photo-guide"/>
       <label>Add your main photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={processingPhoto} onChange={uploadMainPhoto}/></label>
@@ -565,7 +567,7 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
     {draftNote && <p className="field-note">{draftNote} <button type="button" className="text-button" onClick={()=>setDraftNote('')}>Dismiss</button></p>}
     <form ref={formRef} onSubmit={submit} onInvalidCapture={()=>{ setTried(true); setError(current=>current||'Some details are missing. Fill in the highlighted fields, then publish again.'); }} className={`form-stack${tried?' tried':''}`}>
       <div className="bulk-form-wrap">
-      {bulkPhoto && processingPhoto && <div className="bulk-scan-overlay" role="status" aria-label="King Credion is drafting this listing"><div className="bulk-scan-card"><img src="/brand/king-credion-scan-v4.webp" alt=""/><p className="scan-status">Reading this photo…</p></div></div>}
+      {bulkPhoto && processingPhoto && <div className="bulk-scan-overlay" role="status" aria-label="King Credion is drafting this listing"><div className="bulk-scan-card"><img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="240px" width="480" height="480" alt=""/><p className="scan-status">Reading this photo…</p></div></div>}
       <label>Item title<input name="title" placeholder="What are you sharing?" minLength={4} maxLength={120} required autoFocus/></label>
       <label>Signed by <span className="optional">{signaturePhoto?'required':'optional'}</span><SignedByInput required={!!signaturePhoto} onCommit={()=>setSubjectTick(t=>t+1)}/></label>
       <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setSuggestion(null);setConfirmed(false);setSignatureAi(null);}} busy={working} onBusy={setUploading} onError={setError}/>
@@ -707,7 +709,7 @@ function BulkListing({ onClose, onAllDone }) {
   </Modal>;
   if(phase==='pick') return <Modal title="Bulk list items" onClose={onClose}>
     <div className="ai-photo-step">
-      <img src="/brand/king-credion-scan-v4.webp" alt="" className="ai-photo-step-hero"/>
+      <img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="240px" width="480" height="480" alt="" className="ai-photo-step-hero"/>
       <p className="muted">AI reads each photo and drafts the listing for you — title, description, category, even a signature close-up if it spots one. Each photo becomes its own listing, and you can review and edit anything before publishing it. Signed and unsigned collectibles are both welcome.</p>
       <img src="/brand/credabilia-jersey-photo-guide-v1-optimized.webp" alt="Example: a photo cropped too close to the item versus one showing the full item with space around it" className="ai-photo-guide"/>
       <label>Add photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={pickFiles}/></label>
