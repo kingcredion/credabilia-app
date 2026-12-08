@@ -5,10 +5,14 @@ Assets (all in place): icon = public/brand/credabilia-logo-square-1024.png (Play
 phone screenshots = "Credabilia Screenshots/play-phone-1080x2160" (6 PNGs, 2:1, within Play's 320-3840 px rule).
 
 ## App name (30)
-Credabilia: Memorabilia Market
+Credabilia: Sell & Buy
+
+(Was "Credabilia: Memorabilia Market". Same name as the App Store.)
 
 ## Short description (80)
-Buy and sell signed memorabilia with credibility scores and an AI second look.
+Sell & buy memorabilia & collectibles. AI writes your listing from one photo.
+
+(Was "Buy and sell signed memorabilia with credibility scores and an AI second look." through 1.0.5. Matches the App Store name + subtitle "Credabilia: Sell & Buy / Memorabilia & Collectibles". Play listing text can be changed any time in Play Console, Grow > Store presence > Main store listing; no new build needed.)
 
 ## Full description (4000)
 Credabilia is the memorabilia marketplace where every piece comes with context. Discover signed sports memorabilia, trading cards, comics, art and more, and see exactly how much evidence stands behind each item before you buy.

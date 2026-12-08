@@ -2,17 +2,23 @@
 
 Limits: promo text 170, description 4000, keywords 100, subtitle 30, name 30.
 
-## Name
-Credabilia
+## Name (30)
+Credabilia: Sell & Buy
+
+(Was "Credabilia" through 1.0.5. The home-screen label stays "Credabilia"; this is only the App Store name.)
 
 ## Subtitle (30)
-The Memorabilia Kingdom
+Memorabilia & Collectibles
+
+(Was "The Memorabilia Kingdom" through 1.0.5. Name + subtitle read "Credabilia: Sell & Buy / Memorabilia & Collectibles". Apple searches the name, subtitle and keywords together, so words already in the name or subtitle are left out of the keywords.)
 
 ## Promotional text (170)
 Discover signed memorabilia, see every item's credibility score, and get King Credion's AI opinion on signatures. Collect with confidence.
 
 ## Keywords (100)
-memorabilia,autographs,collectibles,signed,sports cards,jersey,comics,marketplace,sell,collector
+autographs,signed,sports,cards,trading,jersey,comics,auction,coa,collector,baseball,football,art
+
+(96 characters. Single words on purpose: Apple combines them, so sports+cards and trading+cards still match. No trademarks (NFL, NBA, PSA, eBay) and no "authentic", since we do not authenticate. Did not fit: basketball, boxing, hockey.)
 
 ## Description (4000)
 Credabilia is the memorabilia marketplace where every piece comes with context. Discover signed sports memorabilia, trading cards, comics, art and more, and see exactly how much evidence stands behind each item before you buy.

@@ -5,6 +5,7 @@ import { inject } from '@vercel/analytics';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { startClarity } from './clarity.js';
 import { startMetaPixel } from './metaPixel.js';
+import { startGa4 } from './ga4.js';
 import './theme.css';
 import './styles.css';
 import './branding.css';
@@ -16,6 +17,8 @@ if (/^(www\.)?credabilia\.(com|app)$/.test(window.location.hostname)) inject();
 startClarity();
 // Meta (Instagram) pixel: real sites only, off in Europe and for Global Privacy Control, and does nothing until its ID is set (see src/metaPixel.js).
 startMetaPixel();
+// Google Analytics 4: real sites only, off in Europe and for Global Privacy Control (see src/ga4.js).
+startGa4();
 const collectSpeedInsights = import.meta.env.PROD && /^(www\.)?credabilia\.com$/.test(window.location.hostname);
 
 // The seller landing page (credabilia.app root and /sell) is a simple page: it loads on its own, without the ~700 KB marketplace code that every other page needs.

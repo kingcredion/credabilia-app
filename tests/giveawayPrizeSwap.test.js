@@ -17,7 +17,9 @@ test('the home page line names the glove, falls back to the real title for any o
 test('the home page has one giveaway banner, only while a giveaway is running: the "Win this" drop with the prize, right under the items at the top', async () => {
   const app = await read('src/App.jsx'), card = await read('src/Giveaway.jsx');
   assert.match(app, /<DiscoverHero [^\n]*\/>\n\s*\{giveaway && <div className="discover-promo"><GiveawayCard giveaway=\{giveaway\} item=\{giveawayItem\}[^\n]*inApp=\{isNativeApp\(\)\}\/><\/div>\}/);
-  assert.equal(app.split('<GiveawayCard ').length - 1, 1);
+  // One banner on the home page; the Rewards tab shows its own copy of the card.
+  assert.equal(app.split('<div className="discover-promo"><GiveawayCard ').length - 1, 1);
+  assert.equal(app.split('<GiveawayCard ').length - 1, 2);
   assert.doesNotMatch(app + card, /GiveawayPromo/);
   assert.match(card, /<GiveawayRibbon\/>\s*\{!expanded && <><strong>\{prizeShortName\(giveaway\)\}<\/strong>/);
   assert.match(card, /\{!expanded && <PrizeCutout giveaway=\{giveaway\} item=\{item\}\/>\}/);
