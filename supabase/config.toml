@@ -51,3 +51,7 @@ verify_jwt = false
 
 [functions.kingdom-search-check]
 verify_jwt = false
+
+[functions.listing-video]
+# Mux's webhook calls this without a Supabase sign-in; it checks Mux's signature instead, and app requests check the member's sign-in themselves.
+verify_jwt = false

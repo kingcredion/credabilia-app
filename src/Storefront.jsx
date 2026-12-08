@@ -1,3 +1,4 @@
+import { VideoBadge } from './ListingVideo.jsx';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Copy, Layers, Pencil, Share2 } from 'lucide-react';
 import { Avatar } from './Avatar.jsx';
@@ -85,7 +86,7 @@ export function Storefront({ slug, service, session, onBack, onEdit, onJoin, onS
         </section>
         <section className="listings-section"><div className="section-heading"><div><p className="eyebrow">THE COLLECTION</p><h2>{isSeller || isOwn ? 'Active listings' : 'For sale'}</h2></div><span className="item-count">{store.listings.length} {store.listings.length === 1 ? 'item' : 'items'}</span></div>
           {!store.listings.length ? (isOwn ? <div className="empty-state"><Layers size={34}/><h3>You have nothing listed yet.</h3><p>Items you list will show up here for anyone to see.</p></div> : <EmptyStoreCarousel service={service} ownerName={store.display_name}/>)
-            : <div className="items-grid">{store.listings.map(item => <a className="item-card" key={item.id} href={`/item/${item.id}`} aria-label={`View ${item.title}`}><ItemArt category={item.category} photo={item.media?.[0]?.url} thumbId={item.id}/><div className="item-card-content"><div className="card-meta"><span>{item.category}</span></div><h3>{item.title}</h3><div className="card-bottom"><strong>{money(item.price_cents)}</strong></div></div></a>)}</div>}
+            : <div className="items-grid">{store.listings.map(item => <a className="item-card" key={item.id} href={`/item/${item.id}`} aria-label={`View ${item.title}`}><span className="store-card-photo"><ItemArt category={item.category} photo={item.media?.[0]?.url} thumbId={item.id}/><VideoBadge item={item}/></span><div className="item-card-content"><div className="card-meta"><span>{item.category}</span></div><h3>{item.title}</h3><div className="card-bottom"><strong>{money(item.price_cents)}</strong></div></div></a>)}</div>}
         </section>
         {store.reviews?.length > 0 && <section className="listings-section"><div className="section-heading"><div><p className="eyebrow">FEEDBACK</p><h2>What buyers say</h2></div></div>
           <ReviewList slug={store.slug} firstPage={store.reviews} total={store.rating_count} service={service}/>

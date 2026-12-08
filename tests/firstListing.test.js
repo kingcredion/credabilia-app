@@ -68,7 +68,7 @@ test('the congratulations popup: first listing, payouts not connected, not held 
 
 test('the celebration is wired in and reuses the sign-in stage and flakes', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.ok(app.includes("setModal(celebrate ? 'first-listing-celebrate' : null)") && app.includes("modal === 'first-listing-celebrate'"));
+  assert.ok(app.includes("setModal(celebrate ? 'first-listing-celebrate' : service.videoSupported ? 'evidence-video' : null)") && app.includes("modal === 'first-listing-celebrate'"));
   assert.ok(app.includes('onSetUpPayouts={() => { setModal(null); beginPayoutSetup(); }}'), 'the button goes to the payout intro');
   const comp = readFileSync(new URL('../src/FirstListing.jsx', import.meta.url), 'utf8');
   assert.ok(comp.includes('<Sparks/>') && comp.includes('king-celebration-v4-440.webp'));

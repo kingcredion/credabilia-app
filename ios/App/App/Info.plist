@@ -38,9 +38,11 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Credabilia uses your camera so you can take photos of the items you list and of signatures.</string>
+	<string>Credabilia uses your camera so you can take photos and short videos of the items you list and of signatures.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Credabilia uses your microphone when you record a short video of an item you list.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Credabilia uses your photos so you can choose pictures of the items you list.</string>
+	<string>Credabilia uses your photos so you can choose pictures and videos of the items you list.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Credabilia uses your location only when you tap "Use my location", to show items near you.</string>
 	<key>LSRequiresIPhoneOS</key>

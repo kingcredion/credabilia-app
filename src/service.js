@@ -98,6 +98,22 @@ export function makeService() {
   }
   // A signed-in request that comes back 401 means the server no longer recognises this session (the member signed out somewhere else, or it
   // expired). Drop the stale local session so the page shows the sign-in screen, instead of a signed-in page where nothing works.
+  // Listing videos (see 202612080191_listing_videos.sql): the ready video for each listing, attached as item.video. A failure here never hides listings.
+  async function withVideos(items) {
+    const ids=(items || []).map(item=>item.id).filter(Boolean);
+    if(!ids.length) return items || [];
+    try {
+      const {data,error}=await client.rpc('listing_videos',{p_ids:ids});
+      if(error || !Array.isArray(data) || !data.length) return items;
+      const byId=new Map(data.map(video=>[video.listing_id,video]));
+      return items.map(item=>byId.has(item.id) ? {...item,video:byId.get(item.id)} : item);
+    } catch { return items; }
+  }
+  async function videoFn(body, fallback) {
+    const {data,error}=await invokeFn('listing-video',{body});
+    if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || fallback); }
+    return data;
+  }
   async function invokeFn(name, options) {
     const result = await client.functions.invoke(name, options);
     if (result.error?.context?.status === 401) { try { await client.auth.signOut({ scope: 'local' }); } catch { /* already gone */ } }
@@ -190,7 +206,7 @@ export function makeService() {
       return { ...unwrap(profile), ...unwrap(permission), ...unwrap(progress),
         stripe_charges_enabled: stripe?.charges_enabled || false, stripe_details_submitted: stripe?.details_submitted || false };
     },
-    async listings(after) { return (await signMedia(unwrap(await client.rpc('browse_listings_with_certificates', after ? { p_after_created_at: after.created_at, p_after_id: after.id } : {})))).map(item => ({ ...item, seller_avatar_url: avatarPublicUrl(url, item.seller_avatar_path) })); },
+    async listings(after) { return withVideos((await signMedia(unwrap(await client.rpc('browse_listings_with_certificates', after ? { p_after_created_at: after.created_at, p_after_id: after.id } : {})))).map(item => ({ ...item, seller_avatar_url: avatarPublicUrl(url, item.seller_avatar_path) }))); },
     // A sold listing's minimal public view (null if it isn't sold) -- see get_sold_listing().
     async soldListing(id) {
       const sold = unwrap(await client.rpc('get_sold_listing', { p_id: id }));
@@ -398,8 +414,13 @@ export function makeService() {
     async getStorefront(slug) {
       const storefront = unwrap(await client.rpc('get_storefront', { p_slug: slug }));
       if (!storefront) return null;
-      return { ...storefront, avatar_url: avatarPublicUrl(url, storefront.avatar_path), listings: await signMedia(storefront.listings) };
+      return { ...storefront, avatar_url: avatarPublicUrl(url, storefront.avatar_path), listings: await withVideos(await signMedia(storefront.listings)) };
     },
+    // Listing videos: the phone sends the file straight to Mux on a one-time link from the listing-video function (see listingVideo.js).
+    videoSupported: true,
+    async createVideoUpload(listingId) { return videoFn({ action: 'create', listing_id: listingId }, 'Could not start the video upload.'); },
+    async videoStatus(listingId) { return videoFn({ action: 'status', listing_id: listingId }, 'Could not check the video.'); },
+    async removeVideo(listingId) { return videoFn({ action: 'remove', listing_id: listingId }, 'Could not remove the video.'); },
     // Following (see 202612080190_follows.sql): counts for anyone; follow, unfollow and the profile bell for a signed-in member.
     async getFollowInfo(memberId) { return unwrap(await client.rpc('get_follow_info', { p_member: memberId })); },
     async followMember(memberId) { return unwrap(await client.rpc('follow_member', { p_member: memberId })); },

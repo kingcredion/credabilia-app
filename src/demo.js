@@ -837,6 +837,8 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       const all=state.sellerRatings.filter(r=>r.seller_id===listing.seller_id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
       return {seller_name:listing.seller_name || 'Royal Member',slug,rating_avg:avg,rating_count:count,reviews:all.slice(offset,offset+limit).map(r=>demoReview(r))};
     },
+    // Listing videos need the live server (Mux); the practice copy hides them.
+    videoSupported: false,
     async getFollowInfo(memberId) {
       const f=state.follows||[];
       const mine=f.find(x=>x.follower_id===state.userId && x.followed_id===memberId);

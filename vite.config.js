@@ -41,6 +41,8 @@ export default defineConfig({
       filename: 'sw.js',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html}'],
+        // The video player (hls.js) loads only when someone taps Play on a browser without built-in video streaming; never pre-download it.
+        globIgnores: ['**/hls-*.js'],
       },
     }),
   ],

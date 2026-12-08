@@ -1,0 +1,33 @@
+/* Listing videos: the Sell form picker, the tap-to-play player on the item page, the seller's controls, and the play badge on cards. */
+/* The pop-up right after publishing. */
+.evidence-prompt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:4px 4px 6px}
+.evidence-prompt img{width:220px;height:220px;max-width:60vw;max-height:60vw;object-fit:contain}
+.evidence-prompt-lead{margin:0;font-size:16px;font-weight:600;line-height:1.4}
+.evidence-prompt-tips{margin:0;font-size:13px;line-height:1.5;color:var(--text-muted);max-width:380px}
+.evidence-prompt-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;margin-top:6px}
+.evidence-prompt-actions button{width:100%;justify-content:center}
+
+.evidence-video{margin:14px 0 0}
+.evidence-video figcaption{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;font-size:12px;color:var(--text-muted)}
+.evidence-video figcaption strong{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--text)}
+.evidence-video figcaption svg{color:var(--green)}
+.listing-video{border-radius:10px;overflow:hidden;background:#000;aspect-ratio:1/1;max-height:70vh;position:relative}
+.listing-video video{object-fit:contain}
+.listing-video video{width:100%;height:100%;display:block;background:#000}
+.listing-video-poster{display:block;width:100%;height:100%;padding:0;position:relative}
+.listing-video-poster img{width:100%;height:100%;object-fit:contain;display:block}
+/* The play button: drawn, not an image, so it stays sharp on every photo and screen. */
+.video-play-button{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgba(10,24,18,.62);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 6px 24px rgba(0,0,0,.35);backdrop-filter:blur(4px);transition:transform .15s}
+.video-play-button svg{margin-left:4px}
+.listing-video-poster:hover .video-play-button,.listing-video-poster:focus-visible .video-play-button{transform:scale(1.08)}
+
+.listing-video-owner{margin-top:12px}
+.video-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;padding:12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--surface-2-border)}
+.video-status progress{flex-basis:100%;height:6px;accent-color:var(--green)}
+.video-owner-actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+
+/* Cards: a small badge on items that have a video. Nothing about the video loads on the card. */
+.card-video-badge{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:rgba(10,24,18,.66);backdrop-filter:blur(3px);pointer-events:none}
+.card-video-badge svg{width:12px;height:12px}
+.store-card-photo{position:relative;display:block}
