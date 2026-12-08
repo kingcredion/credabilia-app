@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {PLATFORM_STUBS, forPglite} from './support/platformStubs.js';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
@@ -25,7 +26,8 @@ async function freshDb() {
     create table net._http_calls(id serial primary key,url text,body jsonb,headers jsonb,called_at timestamptz default now());
     create function net.http_post(url text,body jsonb default null,headers jsonb default null,timeout_milliseconds integer default null) returns bigint
       language plpgsql as $$ declare new_id bigint; begin insert into net._http_calls(url,body,headers) values(url,body,headers) returning id into new_id; return new_id; end; $$;`);
-  for (const file of MIGRATIONS) { const sql = await readFile(new URL('../supabase/migrations/'+file, import.meta.url), 'utf8'); if (/cron.(un)?schedule/.test(sql)) continue; await db.exec(sql); }
+  await db.exec(PLATFORM_STUBS);
+  for (const file of MIGRATIONS) { const sql = await readFile(new URL('../supabase/migrations/'+file, import.meta.url), 'utf8'); await db.exec(forPglite(sql)); }
   async function as(actor, role = 'authenticated') { await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor || '']); await db.exec('set role ' + role); }
   async function raw(sql, params) { await db.exec('reset role'); return db.query(sql, params); }
   return {db, as, raw};
@@ -353,7 +355,7 @@ async function activeListing(raw, seller, title) {
   return (await raw("insert into public.listings(seller_id,title,description,category,price_cents,status) values($1,$2,'A fictional listing for testing only, with enough text to count as a description.','Sports',12500,'active') returning id", [seller, title])).rows[0].id;
 }
 
-test('EXTRAS: the marketplace feed and a storefront say who is a Founding seller, publicly, as a plain yes or no', async () => {
+test('EXTRAS: the marketplace feed says who is a Founding seller, publicly, as a plain yes or no; a storefront shows nothing about the claim', async () => {
   const w = await world(); const {raw, db, as} = w;
   const other = await member(raw, 'other@shop.example');
   await activeListing(raw, S, 'Founder item'); await activeListing(raw, other, 'Ordinary item');
@@ -366,8 +368,8 @@ test('EXTRAS: the marketplace feed and a storefront say who is a Founding seller
   const flags = Object.fromEntries(feed.map(i => [i.title, i.seller_founding]));
   assert.deepEqual(flags, {'Founder item': true, 'Ordinary item': false});
   const store = (await db.query("select public.get_storefront('sam-sports') as s")).rows[0].s;
-  assert.equal(store.founding, true);
-  assert.equal((await db.query("select public.get_storefront('other-shop') as s")).rows[0].s.founding, false);
+  // The program closed 2026-11-27 and the storefront stopped carrying the flag when profiles were rebuilt
+  // (202612020184); it must still never show anything about a claim.
   assert.doesNotMatch(JSON.stringify(feed) + JSON.stringify(store), /spot_number|claimed_at|email_hash/, 'only the yes or no is public, nothing about the claim');
 });
 

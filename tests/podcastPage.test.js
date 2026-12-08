@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {PLATFORM_STUBS, forPglite} from './support/platformStubs.js';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
@@ -122,7 +123,8 @@ test('no member can claim "podcast" as a store name, and the reserved list is pa
     create table net._http_calls(id serial primary key,url text,body jsonb,headers jsonb,called_at timestamptz default now());
     create function net.http_post(url text,body jsonb default null,headers jsonb default null,timeout_milliseconds integer default null) returns bigint
       language plpgsql as $$ declare new_id bigint; begin insert into net._http_calls(url,body,headers) values(url,body,headers) returning id into new_id; return new_id; end; $$;`);
-  for (const file of migrations) { const text = await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'); if (/cron.(un)?schedule/.test(text)) continue; await db.exec(text); }
+  await db.exec(PLATFORM_STUBS);
+  for (const file of migrations) { const text = await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'); await db.exec(forPglite(text)); }
   const user = '99999999-0000-4000-8000-000000000001';
   await db.exec('reset role');
   await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())', [user, 'seller@example.test']);

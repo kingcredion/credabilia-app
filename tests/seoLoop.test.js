@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {PLATFORM_STUBS, forPglite} from './support/platformStubs.js';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
@@ -26,7 +27,8 @@ async function freshDb() {
     create table net._http_calls(id serial primary key,url text,body jsonb,headers jsonb,called_at timestamptz default now());
     create function net.http_post(url text,body jsonb default null,headers jsonb default null,timeout_milliseconds integer default null) returns bigint
       language plpgsql as $$ declare new_id bigint; begin insert into net._http_calls(url,body,headers) values(url,body,headers) returning id into new_id; return new_id; end; $$;`);
-  for (const file of MIGRATIONS) { const sql = await readFile(new URL('../supabase/migrations/'+file, import.meta.url), 'utf8'); if (/cron.(un)?schedule/.test(sql)) continue; await db.exec(sql); }
+  await db.exec(PLATFORM_STUBS);
+  for (const file of MIGRATIONS) { const sql = await readFile(new URL('../supabase/migrations/'+file, import.meta.url), 'utf8'); await db.exec(forPglite(sql)); }
   async function as(actor, role = 'authenticated') { await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor || '']); await db.exec('set role ' + role); }
   async function raw(sql, params) { await db.exec('reset role'); return db.query(sql, params); }
   return { db, as, raw };
