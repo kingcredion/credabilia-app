@@ -100,7 +100,7 @@ function Modal({ title, children, onClose, className }) {
 }
 
 // The alert kinds' icons. Messages get a bubble, anything about money or shipping a box, payouts a wallet, relisting arrows; everything else a plain alert mark.
-const ALERT_ICONS = { message: MessageCircle, ship_pending: Package, pickup_awaiting_handoff: Package, refund_pending: Package, return_required: Package, partial_offered: Package, payout_setup: Wallet, auction_relist: Repeat };
+const ALERT_ICONS = { message: MessageCircle, ship_pending: Package, pickup_awaiting_handoff: Package, refund_pending: Package, return_required: Package, partial_offered: Package, payout_setup: Wallet, auction_relist: Repeat, new_listings: Bell };
 
 function NotificationBell({ notifications, onNavigate, variant, glow = '', onOpen, freshKeys = [] }) {
   const [open, setOpen] = useState(false), [fresh, setFresh] = useState(() => new Set());
@@ -2801,7 +2801,8 @@ export default function App() {
   const SELLER_KINDS = ['ship_pending', 'pickup_awaiting_handoff', 'refund_pending', 'buy_request_pending', 'auction_relist', 'payout_setup'];
   const BUYER_ORDER_KINDS = ['pickup_inspect', 'pickup_code_ready', 'inspect_delivered'];
   const MESSAGES_KINDS = ['message', 'pickup_awaiting_handoff', ...BUYER_ORDER_KINDS];
-  const loud = notifications.filter(n => isLoud(n, seen, clock));
+  // New items from people you follow are the mild kind: they sit in the bell as a steady dot and never make it pulse.
+  const loud = notifications.filter(n => n.kind !== 'new_listings' && isLoud(n, seen, clock));
   const glow = kinds => glowClass(notifications.some(n => kinds(n)), loud.some(n => kinds(n)));
   const isKind = list => n => list.includes(n.kind);
   const soldAttention = notifications.some(isKind(['ship_pending', 'pickup_awaiting_handoff', 'refund_pending']));
@@ -2870,6 +2871,13 @@ export default function App() {
   function focusNotification(n) {
     markSeen([n]);
     setModal(null);
+    if (n.kind === 'new_listings') { // one new item opens it; several open the member's profile. Either way the alert is done.
+      service.markFollowAlertsSeen(n.seller_id).catch(() => {});
+      setNotifications(list => list.filter(x => !(x.kind === 'new_listings' && x.seller_id === n.seller_id)));
+      if (n.count > 1 && n.seller_slug) navigate('/' + n.seller_slug);
+      else { leaveView('/'); setWorkspace('collector'); setSelectedId(n.listing_id); }
+      return;
+    }
     if (n.kind === 'message') { setWorkspace('messages'); setSelectedId(null); setFocusConversationId(n.conversation_id); return; }
     if (BUYER_ORDER_KINDS.includes(n.kind) && n.conversation_id) { setWorkspace('messages'); setSelectedId(null); setFocusConversationId(n.conversation_id); return; }
     if (n.kind === 'pickup_awaiting_handoff') { const order = sales.find(x => x.id === n.purchase_id); if (order?.conversation_id) { setWorkspace('messages'); setSelectedId(null); setFocusConversationId(order.conversation_id); return; } }
@@ -2963,7 +2971,7 @@ export default function App() {
         {error && <div className="message error" role="alert"><AlertCircle size={18}/><span>{error}</span><button onClick={() => setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
         {giveawayWin && <GiveawayWinBanner win={giveawayWin} onClaim={() => setModal('giveaway-claim')}/>}
         {notice && <div className="message success" role="status"><Check size={18}/><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss notification"><X size={16}/></button></div>}
-        {view?.kind === 'profile' ? <React.Suspense fallback={<p role="status" className="empty-state">Loading this profile…</p>}><Storefront key={view.slug} slug={view.slug} service={service} session={session} isAdmin={isAdminUser} onBack={goBack} onEdit={() => navigate(accountPath('profile'))} onJoin={() => setModal('login')} onShare={shareProfile} onCopyLink={copyProfileLink} renderVisitorActions={store => <><MessageMemberButton store={store} onStarted={openDirectThread}/><ReportButton targetType="user" targetId={store.id} label="Report"/><BlockSellerButton sellerId={store.id} noun="user"/></>}/></React.Suspense>
+        {view?.kind === 'profile' ? <React.Suspense fallback={<p role="status" className="empty-state">Loading this profile…</p>}><Storefront key={view.slug} slug={view.slug} service={service} session={session} isAdmin={isAdminUser} onBack={goBack} onEdit={() => navigate(accountPath('profile'))} onJoin={() => setModal('login')} onShare={shareProfile} onCopyLink={copyProfileLink} onFollowSeen={memberId => setNotifications(list => list.filter(x => !(x.kind === 'new_listings' && x.seller_id === memberId)))} renderVisitorActions={store => <><MessageMemberButton store={store} onStarted={openDirectThread}/><ReportButton targetType="user" targetId={store.id} label="Report"/><BlockSellerButton sellerId={store.id} noun="user"/></>}/></React.Suspense>
         : view?.kind === 'account' ? <AccountSection page={view.page} profile={profile} session={session} onNavigate={navigate} onSignOut={signOut} onConnectPayouts={() => setModal('payout-intro')} onChanged={reloadProfile} sales={sales} notifications={notifications} items={items} onOpenNotification={focusNotification} onCreate={openCreate}/>
         : workspace === 'auditor' ? <>
           {showFirstListing && <FirstListingCard onStart={openCreate} onDismiss={() => { dismissFirstListing(); setFirstListingUntil(firstListingDismissedUntil()); }} payoutsReady={!!profile?.stripe_charges_enabled} compact/>}

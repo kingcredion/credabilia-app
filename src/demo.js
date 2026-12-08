@@ -27,7 +27,7 @@ const DEMO_PODCAST_EPISODES = [
 export function createDemoService(storage = window.localStorage) {
   const key = 'credabilia-next-demo-v2';
   let listeners = new Set();
-  const fresh = () => ({ userId: null, listings: sampleListings(), audits: [], uploads: {}, xp: {}, names: {}, favorites: {}, purchases: [], revisions: [], slugs: {}, bios: {}, avatars: {}, dmSettings: {}, directThreads: [], directMessages: [], shippingAddresses: {}, phones: {}, smsOptIns: {}, messages: [], conversations: [], credits: [], supportMessages: [], refundRequests: [], buyRequests: [], sellerRatings: [], bids: [], reports: [], blocks: [] });
+  const fresh = () => ({ userId: null, listings: sampleListings(), audits: [], uploads: {}, xp: {}, names: {}, favorites: {}, purchases: [], revisions: [], slugs: {}, bios: {}, avatars: {}, dmSettings: {}, directThreads: [], directMessages: [], shippingAddresses: {}, phones: {}, smsOptIns: {}, messages: [], conversations: [], credits: [], supportMessages: [], refundRequests: [], buyRequests: [], sellerRatings: [], bids: [], reports: [], blocks: [], follows: [] });
 
   // Mirrors get_or_create_conversation(): one thread per (listing, buyer), findable either way.
   function getOrCreateConversation(listingId, buyerId, sellerId) {
@@ -40,7 +40,7 @@ export function createDemoService(storage = window.localStorage) {
   }
   let state;
   try { const saved = JSON.parse(storage.getItem(key)); state = saved && Array.isArray(saved.listings) && Array.isArray(saved.audits) ? saved : fresh(); } catch { state = fresh(); }
-  state.uploads ||= {}; state.names ||= {}; state.favorites ||= {}; state.purchases ||= []; state.revisions ||= []; state.slugs ||= {}; state.bios ||= {}; state.avatars ||= {}; state.dmSettings ||= {}; state.directThreads ||= []; state.directMessages ||= []; state.shippingAddresses ||= {}; state.phones ||= {}; state.smsOptIns ||= {}; state.messages ||= []; state.conversations ||= []; state.credits ||= []; state.supportMessages ||= []; state.refundRequests ||= []; state.buyRequests ||= []; state.sellerRatings ||= []; state.bids ||= []; state.reports ||= []; state.blocks ||= [];
+  state.uploads ||= {}; state.names ||= {}; state.favorites ||= {}; state.purchases ||= []; state.revisions ||= []; state.slugs ||= {}; state.bios ||= {}; state.avatars ||= {}; state.dmSettings ||= {}; state.directThreads ||= []; state.directMessages ||= []; state.shippingAddresses ||= {}; state.phones ||= {}; state.smsOptIns ||= {}; state.messages ||= []; state.conversations ||= []; state.credits ||= []; state.supportMessages ||= []; state.refundRequests ||= []; state.buyRequests ||= []; state.sellerRatings ||= []; state.bids ||= []; state.reports ||= []; state.blocks ||= []; state.follows ||= [];
   // The practice preview always has a giveaway running so the pinned card can be tried without the connected app.
   state.giveaway ||= { id: 'demo-giveaway', listing_id: 'sample-1', status: 'active', starts_at: new Date(Date.now() - 10 * 86400000).toISOString(), ends_at: new Date(Date.now() + 170 * 86400000).toISOString(), rules_url: '/giveaway-rules' };
   state.giveawayEntries ||= {};
@@ -561,6 +561,14 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
         if(r.seller_id===state.userId && r.status==='pending') notifications.push({kind:'buy_request_pending',role:'seller',purchase_id:null,listing_id:item.id,title:item.title,message:`Confirm "${item.title}" is still available`,conversation_id:null});
         if(r.buyer_id===state.userId && r.status==='confirmed') notifications.push({kind:'buy_request_confirmed',role:'buyer',purchase_id:null,listing_id:item.id,title:item.title,message:`"${item.title}" is confirmed available — complete your purchase`,conversation_id:null});
       }
+      // New listings from members you follow: one item per member, same as the connected app.
+      for(const f of (state.follows||[]).filter(x=>x.follower_id===state.userId)) {
+        const fresh=state.listings.filter(l=>l.seller_id===f.followed_id && l.status==='active' && l.created_at>f.seen_at).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+        if(!fresh.length) continue;
+        const name=state.names[f.followed_id] || fresh[0].seller_name || 'A seller you follow';
+        notifications.push({kind:'new_listings',role:'follower',purchase_id:null,conversation_id:null,listing_id:fresh[0].id,title:fresh[0].title,at:fresh[0].created_at,count:fresh.length,seller_id:f.followed_id,seller_slug:slugOf(f.followed_id),
+          message:fresh.length===1?`${name} listed a new item`:`${name} listed ${fresh.length} new items`});
+      }
       return notifications;
     },
     async getSupportMessages() { requireUser(); return state.supportMessages.filter(m=>m.user_id===state.userId); },
@@ -829,6 +837,27 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       const all=state.sellerRatings.filter(r=>r.seller_id===listing.seller_id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
       return {seller_name:listing.seller_name || 'Royal Member',slug,rating_avg:avg,rating_count:count,reviews:all.slice(offset,offset+limit).map(r=>demoReview(r))};
     },
+    async getFollowInfo(memberId) {
+      const f=state.follows||[];
+      const mine=f.find(x=>x.follower_id===state.userId && x.followed_id===memberId);
+      return {followers:f.filter(x=>x.followed_id===memberId).length,following:f.filter(x=>x.follower_id===memberId).length,
+        is_following:!!mine,push:!!mine?.push,follows_you:!!state.userId && f.some(x=>x.follower_id===memberId && x.followed_id===state.userId)};
+    },
+    async followMember(memberId) {
+      requireUser();
+      if(memberId===state.userId) throw new Error('You cannot follow yourself.');
+      if(blockedBetween(state.userId,memberId)) throw new Error('You cannot follow this member.');
+      if(!state.follows.some(x=>x.follower_id===state.userId && x.followed_id===memberId)) state.follows.push({follower_id:state.userId,followed_id:memberId,push:false,seen_at:new Date().toISOString()});
+      save(); return this.getFollowInfo(memberId);
+    },
+    async unfollowMember(memberId) { requireUser(); state.follows=state.follows.filter(x=>!(x.follower_id===state.userId && x.followed_id===memberId)); save(); return this.getFollowInfo(memberId); },
+    async setFollowPush(memberId,on) {
+      requireUser();
+      const row=state.follows.find(x=>x.follower_id===state.userId && x.followed_id===memberId);
+      if(!row) throw new Error('Follow this member first.');
+      row.push=!!on; save(); return this.getFollowInfo(memberId);
+    },
+    async markFollowAlertsSeen(memberId) { const row=(state.follows||[]).find(x=>x.follower_id===state.userId && x.followed_id===memberId); if(row) { row.seen_at=new Date().toISOString(); save(); } },
     async getStorefront(slug) {
       const clean=String(slug || '').trim().toLowerCase();
       const userId=userIdForSlug(clean);

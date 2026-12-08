@@ -38,7 +38,9 @@ const unique = list => [...new Set(list.filter(Boolean))];
 // freshKeys: the keys (see notificationKey) of the alerts that were new when the panel opened; they get a blue dot.
 export function alertRows(notifications = [], { freshKeys = new Set(), now = Date.now() } = {}) {
   return attentionItems(notifications).map(entry => {
-    const group = notifications.filter(n => n.kind === entry.kind);
+    // Kinds that are folded share one row; any other kind is one row per alert (e.g. one per member you follow), so the row is that alert alone.
+    const sameKind = notifications.filter(n => n.kind === entry.kind);
+    const group = sameKind.length === entry.count ? sameKind : [entry.notification];
     const latest = group.map(n => n.at).filter(Boolean).sort().pop();
     const titles = unique(group.map(n => n.title));
     const single = entry.count === 1;

@@ -1,0 +1,31 @@
+/* Follow on a member's profile: the button, the bell beside it, the counts under the name, and the first-follow popup. */
+.follow-controls{display:inline-flex;align-items:center;gap:8px}
+.follow-button{display:inline-flex;align-items:center;gap:7px;min-width:112px;justify-content:center}
+.follow-button.is-following{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;min-height:40px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-weight:600;font-size:13px}
+.follow-button .unfollow-label{display:none}
+@media(hover:hover){
+  .follow-button.is-following:hover .follow-label{display:none}
+  .follow-button.is-following:hover .unfollow-label{display:inline}
+}
+.follow-bell{width:40px;height:40px;border:1px solid var(--border);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);background:var(--surface);transition:color .2s,background .2s,border-color .2s}
+.follow-bell.is-on{color:#8a6500;background:linear-gradient(180deg,#fff4c9,#f3d77a);border-color:#d9b442;box-shadow:0 0 0 3px rgba(217,180,66,.18)}
+:root[data-theme="dark"] .follow-bell.is-on{color:#ffe08a;background:rgba(217,180,66,.16);border-color:#b8952e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .follow-bell.is-on{color:#ffe08a;background:rgba(217,180,66,.16);border-color:#b8952e}}
+@media(prefers-reduced-motion:no-preference){
+  .follow-bell.is-ringing svg{animation:follow-bell-ring .9s ease-in-out;transform-origin:50% 8%}
+}
+@keyframes follow-bell-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-15deg)}45%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}75%{transform:rotate(3deg)}}
+.follow-note{flex-basis:100%;margin:0}
+
+.profile-follow-counts{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--text-muted);margin:-4px 0 12px}
+.profile-follow-counts strong{color:var(--text);font-weight:700}
+.follows-you{font-size:11px;font-weight:700;letter-spacing:.3px;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
+@media(max-width:600px){.profile-follow-counts{justify-content:center}}
+
+dialog.follow-intro{max-width:420px;text-align:center}
+.follow-intro .dialog-header h2{font-size:20px;text-align:left}
+.follow-intro-art{display:block;width:200px;height:200px;margin:0 auto 6px;object-fit:contain;filter:drop-shadow(0 10px 22px rgba(0,0,0,.18))}
+.follow-intro p{margin:8px 0;font-size:14px;color:var(--text-muted)}
+.follow-intro .follow-intro-strong{color:var(--text);font-weight:600}
+.follow-intro-actions{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
+.follow-intro-actions .primary{display:inline-flex;align-items:center;gap:8px;min-width:200px;justify-content:center}

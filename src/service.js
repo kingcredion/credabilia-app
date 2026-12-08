@@ -400,6 +400,12 @@ export function makeService() {
       if (!storefront) return null;
       return { ...storefront, avatar_url: avatarPublicUrl(url, storefront.avatar_path), listings: await signMedia(storefront.listings) };
     },
+    // Following (see 202612080190_follows.sql): counts for anyone; follow, unfollow and the profile bell for a signed-in member.
+    async getFollowInfo(memberId) { return unwrap(await client.rpc('get_follow_info', { p_member: memberId })); },
+    async followMember(memberId) { return unwrap(await client.rpc('follow_member', { p_member: memberId })); },
+    async unfollowMember(memberId) { return unwrap(await client.rpc('unfollow_member', { p_member: memberId })); },
+    async setFollowPush(memberId, on) { return unwrap(await client.rpc('set_follow_push', { p_member: memberId, p_on: on })); },
+    async markFollowAlertsSeen(memberId) { unwrap(await client.rpc('mark_follow_alerts_seen', { p_member: memberId })); },
     // "Show more" on a storefront, and the item page's peek at the seller's latest reviews.
     async getSellerReviews(slug, limit = 20, offset = 0) { return unwrap(await client.rpc('get_seller_reviews', { p_slug: slug, p_limit: limit, p_offset: offset })); },
     async getListingSellerReviews(listingId, limit = 5, offset = 0) { return unwrap(await client.rpc('get_listing_seller_reviews', { p_listing_id: listingId, p_limit: limit, p_offset: offset })); },
@@ -438,7 +444,11 @@ export function makeService() {
       return [...direct, ...items].sort((a, b) => String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')));
     },
     async clearConversation(conversationId) { if (directIds.has(conversationId)) unwrap(await client.rpc('clear_direct_thread', { p_thread: conversationId })); else unwrap(await client.rpc('clear_conversation', { p_conversation_id: conversationId })); },
-    async myNotifications() { return unwrap(await client.rpc('my_notifications')); },
+    // The bell: order, payment and message alerts, plus "new from people you follow" (kept in its own function; an older database without it just adds none).
+    async myNotifications() {
+      const [main, follows] = await Promise.all([client.rpc('my_notifications'), client.rpc('my_follow_alerts')]);
+      return [...unwrap(main), ...(follows.error ? [] : (follows.data || []))];
+    },
     async getSupportMessages() { return unwrap(await client.rpc('get_support_messages')); },
     async sendSupportMessage(body) {
       const {data,error}=await invokeFn('support-chat',{body:{body}});
