@@ -6,7 +6,7 @@ import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite/vector';
 import {PLATFORM_STUBS, forPglite} from './support/platformStubs.js';
 import {createHandler, judgeAsset, verifyMuxSignature, MAX_SECONDS} from '../supabase/functions/listing-video/handler.js';
-import {startVideoUpload, videoFileProblem, videoUploadFor, subscribeVideoUploads, posterUrl, streamUrl} from '../src/listingVideo.js';
+import {needsShorterVideo, startVideoUpload, videoFileProblem, videoUploadFor, subscribeVideoUploads, posterUrl, streamUrl} from '../src/listingVideo.js';
 
 const A = '11111111-1111-4111-8111-1111111111aa', B = '22222222-2222-4222-8222-2222222222bb', OP = '33333333-3333-4333-8333-3333333333cc';
 const MIGRATIONS = (await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(f => f.endsWith('.sql')).sort();
@@ -200,7 +200,11 @@ test('picked video files: must be a video, 30 seconds at most', () => {
   assert.equal(videoFileProblem({type: 'video/quicktime', size: 1e7, name: 'a.mov'}, 22), null);
   assert.equal(videoFileProblem({type: 'video/mp4', size: 1e7, name: 'a.mp4'}, NaN), null, 'unknown length is checked again by Mux');
   assert.match(videoFileProblem({type: 'image/jpeg', size: 1e5, name: 'a.jpg'}, NaN), /not a video/);
-  assert.match(videoFileProblem({type: 'video/mp4', size: 1e7, name: 'a.mp4'}, 45), /up to 30 seconds/);
+  assert.match(videoFileProblem({type: 'video/mp4', size: 1e7, name: 'a.mp4'}, 45), /45 seconds; the limit is 30/);
+  assert.equal(needsShorterVideo({size: 1e7}, 45), true);
+  assert.equal(needsShorterVideo({size: 1e7}, 20), false);
+  assert.equal(needsShorterVideo({size: 600 * 1024 * 1024}, NaN), true);
+  assert.equal(needsShorterVideo({size: 1e7}, NaN), false);
   assert.match(videoFileProblem({type: 'video/mp4', size: 600 * 1024 * 1024, name: 'a.mp4'}, 20), /too large/);
   assert.equal(posterUrl('abc').startsWith('https://image.mux.com/abc/thumbnail.webp'), true);
   assert.equal(streamUrl('abc'), 'https://stream.mux.com/abc.m3u8');

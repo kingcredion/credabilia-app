@@ -12,10 +12,13 @@ export const streamUrl = playbackId => `https://stream.mux.com/${encodeURICompon
 export function videoFileProblem(file, duration) {
   if (!file) return 'Choose a video.';
   if (!/^video\//.test(file.type || '') && !/\.(mov|mp4|m4v|webm|3gp)$/i.test(file.name || '')) return 'That file is not a video.';
-  if (file.size > MAX_VIDEO_BYTES) return 'That video is too large. Record a shorter clip (up to 30 seconds).';
-  if (Number.isFinite(duration) && duration > MAX_VIDEO_SECONDS + 0.5) return `Videos can be up to ${MAX_VIDEO_SECONDS} seconds. This one is ${Math.round(duration)} seconds.`;
+  if (videoTooLong(duration)) return `That video is ${Math.round(duration)} seconds; the limit is ${MAX_VIDEO_SECONDS}. Try one quick pass: item, signature, certificate.`;
+  if (file.size > MAX_VIDEO_BYTES) return `That video file is too large. Record a shorter one (up to ${MAX_VIDEO_SECONDS} seconds).`;
   return null;
 }
+// Too long (or too large, which almost always means too long): the fix is a shorter take, so the screen offers "Record a shorter video".
+export const videoTooLong = duration => Number.isFinite(duration) && duration > MAX_VIDEO_SECONDS + 0.5;
+export const needsShorterVideo = (file, duration) => videoTooLong(duration) || (!!file && file.size > MAX_VIDEO_BYTES);
 
 export function readVideoDuration(file) {
   return new Promise(resolve => {

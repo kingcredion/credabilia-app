@@ -31,3 +31,6 @@
 .card-video-badge{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:rgba(10,24,18,.66);backdrop-filter:blur(3px);pointer-events:none}
 .card-video-badge svg{width:12px;height:12px}
 .store-card-photo{position:relative;display:block}
+
+.evidence-trim-hint{margin:0;font-size:13px;line-height:1.5;color:var(--text-muted);max-width:380px}
+.listing-video-owner .evidence-trim-hint{margin:6px 0 0}

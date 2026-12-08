@@ -1,21 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Play, ShieldCheck, Trash2, Video } from 'lucide-react';
 import './listingVideo.css';
-import { MAX_VIDEO_SECONDS, playsStreamsNatively, posterUrl, readVideoDuration, startVideoUpload, streamUrl, subscribeVideoUploads, videoFileProblem, videoUploadFor } from './listingVideo.js';
+import { MAX_VIDEO_SECONDS, needsShorterVideo, playsStreamsNatively, posterUrl, readVideoDuration, startVideoUpload, streamUrl, subscribeVideoUploads, videoFileProblem, videoUploadFor } from './listingVideo.js';
 
 // A listing's video is evidence: one continuous take of the item, the signature and the certificate, so buyers can see what photos can hide.
 // The pop-up right after publishing: King Credion filming, why it helps, Yes or No. "Yes" opens the phone's record-or-choose screen;
 // the upload then runs in the background and the item page shows its progress.
 export function EvidenceVideoPrompt({ listingId, service, onDone }) {
-  const [problem, setProblem] = useState(''), [checking, setChecking] = useState(false);
+  const [problem, setProblem] = useState(''), [checking, setChecking] = useState(false), [shorter, setShorter] = useState(false);
   const input = useRef(null);
   async function pick(event) {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file) return;
-    setChecking(true); setProblem('');
-    const why = videoFileProblem(file, await readVideoDuration(file));
+    setChecking(true); setProblem(''); setShorter(false);
+    const duration = await readVideoDuration(file), why = videoFileProblem(file, duration);
     setChecking(false);
-    if (why) { setProblem(why); return; }
+    if (why) { setProblem(why); setShorter(needsShorterVideo(file, duration)); return; }
     startVideoUpload(service, listingId, file);
     onDone();
   }
@@ -24,12 +24,18 @@ export function EvidenceVideoPrompt({ listingId, service, onDone }) {
     <p className="evidence-prompt-lead">Your listing is live! A short video helps buyers trust what they see. <span className="optional">optional</span></p>
     <p className="evidence-prompt-tips">One take, up to {MAX_VIDEO_SECONDS} seconds, no edits. Show the whole item, the signature up close, any hologram or serial number, and the certificate.</p>
     {problem && <p role="alert" className="error">{problem}</p>}
+    {shorter && <TrimHint/>}
     <div className="evidence-prompt-actions">
-      <button type="button" className="primary" onClick={() => input.current?.click()} disabled={checking}><Video size={17}/>{checking ? 'Checking video…' : 'Yes, add video evidence'}</button>
+      <button type="button" className="primary" onClick={() => input.current?.click()} disabled={checking}><Video size={17}/>{checking ? 'Checking video…' : shorter ? 'Record a shorter video' : 'Yes, add video evidence'}</button>
       <button type="button" className="secondary-action" onClick={onDone} disabled={checking}>No thanks</button>
     </div>
     <input ref={input} type="file" accept="video/*" hidden onChange={pick}/>
   </div>;
+}
+
+// Shown when a video is over the limit. We never trim inside Credabilia (the video is one unedited take); a seller can trim in their own Photos app.
+function TrimHint() {
+  return <p className="evidence-trim-hint">Already have a longer video? Trim it in your phone's Photos app, then choose it here.</p>;
 }
 
 // Tap to play. Nothing is downloaded until the tap: the page shows Mux's still frame, then the stream starts (Safari and the iPhone play it natively;
@@ -69,7 +75,7 @@ export function VideoPlayer({ playbackId, title, own = false }) {
 // On the item page. Buyers see the video when there is one. The seller also sees an upload in progress and can add, replace or remove it.
 export function ListingVideo({ item, service, isOwner, onChanged }) {
   const [upload, setUpload] = useState(() => videoUploadFor(item.id));
-  const [own, setOwn] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [checking, setChecking] = useState(false);
+  const [own, setOwn] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [checking, setChecking] = useState(false), [shorter, setShorter] = useState(false);
   const input = useRef(null);
   useEffect(() => subscribeVideoUploads((id, state) => { if (id === item.id) { setUpload(state); if (state.phase === 'ready') { setOwn(state.video); onChanged?.(); } } }), [item.id]);
   useEffect(() => {
@@ -84,10 +90,10 @@ export function ListingVideo({ item, service, isOwner, onChanged }) {
   async function pick(event) {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file) return;
-    setError(''); setChecking(true);
-    const why = videoFileProblem(file, await readVideoDuration(file));
+    setError(''); setShorter(false); setChecking(true);
+    const duration = await readVideoDuration(file), why = videoFileProblem(file, duration);
     setChecking(false);
-    if (why) { setError(why); return; }
+    if (why) { setError(why); setShorter(needsShorterVideo(file, duration)); return; }
     startVideoUpload(service, item.id, file);
   }
   async function remove() {
@@ -99,6 +105,8 @@ export function ListingVideo({ item, service, isOwner, onChanged }) {
   const working = upload && (upload.phase === 'uploading' || upload.phase === 'processing');
   const failed = upload?.phase === 'errored' ? upload.error : (!working && (own?.status === 'errored' || own?.status === 'rejected') ? own.error : '');
   const pending = !working && !failed && own && own.status !== 'ready';
+  // Mux measured it over the limit (the phone could not tell us the length first): same fix, a shorter take.
+  const askShorter = shorter || (!working && !error && own?.status === 'rejected');
   return <div className="listing-video-owner">
     {playbackId && !working && <VideoPlayer playbackId={playbackId} title={item.title} own/>}
     {working && <div className="video-status" role="status">
@@ -108,8 +116,9 @@ export function ListingVideo({ item, service, isOwner, onChanged }) {
     {pending && <p className="field-note" role="status">Your evidence video is still processing. Check back in a minute.</p>}
     {failed && <p role="alert" className="error">{failed}</p>}
     {error && <p role="alert" className="error">{error}</p>}
+    {askShorter && <TrimHint/>}
     {!working && <div className="video-owner-actions">
-      <button type="button" className="text-button" onClick={() => input.current?.click()} disabled={busy}><Video size={15}/>{checking ? 'Checking video…' : playbackId || pending ? 'Replace evidence video' : 'Add an evidence video'}</button>
+      <button type="button" className="text-button" onClick={() => input.current?.click()} disabled={busy}><Video size={15}/>{checking ? 'Checking video…' : askShorter ? 'Record a shorter video' : playbackId || pending ? 'Replace evidence video' : 'Add an evidence video'}</button>
       {(playbackId || pending || own) && <button type="button" className="text-button" onClick={remove} disabled={busy}><Trash2 size={15}/>{busy ? 'Removing…' : 'Remove evidence video'}</button>}
     </div>}
     <input ref={input} type="file" accept="video/*" hidden onChange={pick}/>
