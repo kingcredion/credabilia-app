@@ -287,3 +287,68 @@ test('CLEANED PHOTOS: only the server role records one, it must be in that deale
   const files = (await w.db.query('select public.admin_dealer_uploads($1) as r', [S])).rows[0].r;
   assert.equal(files[0].cleaned_path, good);
 });
+
+async function draftItem(w, title, price = 100) {
+  const id = (await w.raw("insert into public.listings(seller_id,title,description,category,price_cents,status) values($1,$2,'A fictional signed jersey used only for testing.','Sports',$3,'draft') returning id", [S, title, price])).rows[0].id;
+  await w.raw("insert into public.listing_media(path,listing_id,kind,position) values($1,$2,'item',0)", [S + '/' + id + '.png', id]);
+  return id;
+}
+
+test('PRICE LINK: needs draft items, lasts 7 days, one live link, the dealer sees only their own drafts, a price puts the item live, not-for-sale archives it', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await w.as(S, 'service_role');
+  const issue = async token => (await w.db.query('select public.issue_dealer_price_link($1,$2,7) as r', [S, await sha(token)])).rows[0].r;
+  const open = async token => (await w.db.query('select public.use_dealer_price_link($1) as r', [await sha(token)])).rows[0].r;
+  const answer = async (token, listing, action, cents = null) => (await w.db.query('select public.dealer_price_item($1,$2,$3,$4) as r', [await sha(token), listing, action, cents])).rows[0].r;
+  await assert.rejects(issue('p0'), /Nothing is waiting/);
+  const a = await draftItem(w, 'Signed jersey A'), b = await draftItem(w, 'Signed jersey B', 150000), c = await draftItem(w, 'Signed jersey C');
+  await w.as(S, 'service_role');
+  const made = await issue('p1');
+  assert.equal(made.waiting, 3);
+  const seen = await open('p1');
+  assert.equal(seen.items.length, 3); assert.equal(seen.fee_bps, 1500);
+  assert.equal(seen.items.find(i => i.id === b).suggested_cents, 150000, 'a price above the $1 placeholder is a suggestion');
+  assert.equal(seen.items.find(i => i.id === a).suggested_cents, null);
+  assert.equal(seen.items[0].photo_path, S + '/' + seen.items[0].id + '.png');
+  assert.equal(await open('nope'), null);
+  await issue('p2');
+  assert.equal(await open('p1'), null, 'a newer link cancels the older one');
+  await assert.rejects(answer('p2', a, 'price', 499), /between \$5/);
+  await assert.rejects(answer('p2', a, 'price', null), /between \$5/);
+  await assert.rejects(answer('p2', a, 'maybe', 5000), /Unknown answer/);
+  assert.deepEqual(await answer('p2', a, 'price', 250000), {ok: true, remaining: 2});
+  assert.deepEqual(await answer('p2', c, 'pass'), {ok: true, remaining: 1});
+  const rows = Object.fromEntries((await w.raw('select id,status,price_cents from public.listings where seller_id=$1', [S])).rows.map(r => [r.id, r]));
+  assert.equal(rows[a].status, 'active'); assert.equal(Number(rows[a].price_cents), 250000);
+  assert.equal(rows[c].status, 'archived'); assert.equal(rows[b].status, 'draft');
+  await assert.rejects(answer('p2', a, 'price', 300000), /no longer waiting/, 'a live item cannot be repriced through the link');
+  // someone else's item, and the other dealer's link, change nothing
+  const other = (await w.raw("insert into public.listings(seller_id,title,description,category,price_cents,status) values($1,'Other draft','A fictional signed jersey used only for testing.','Sports',100,'draft') returning id", [B1])).rows[0].id;
+  await w.as(S, 'service_role');
+  await assert.rejects(answer('p2', other, 'price', 90000), /no longer waiting/);
+  // expiry and switching the dealer off
+  await w.raw("update public.dealer_price_links set expires_at=now()-interval '1 minute'");
+  await w.as(S, 'service_role');
+  assert.equal(await open('p2'), null); await assert.rejects(answer('p2', b, 'pass'), /expired/);
+});
+
+test('PRICE LINK: only the server role can use it, and the operator list shows the drafts and the link', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await draftItem(w, 'Signed jersey A');
+  await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_price_link($1,$2,7)', [S, await sha('px')]);
+  for (const role of ['anon', 'authenticated']) {
+    await w.as(S, role);
+    await assert.rejects(w.db.query('select public.use_dealer_price_link($1)', [await sha('px')]), /permission denied/);
+    await assert.rejects(w.db.query('select public.dealer_price_item($1,$2,$3,$4)', [await sha('px'), S, 'pass', null]), /permission denied/);
+    await assert.rejects(w.db.query('select * from public.dealer_price_links'), /permission denied/);
+  }
+  await w.as(OP);
+  const listed = (await w.db.query('select public.admin_dealers() as r')).rows[0].r[0];
+  assert.equal(Number(listed.draft_listings), 1); assert.equal(listed.has_price_link, true);
+  await w.db.query('select public.admin_update_dealer($1,$2,$3,$4,false,1500,true)', [S, 'Sam', null, '']);
+  await w.as(S, 'service_role');
+  assert.equal((await w.db.query('select public.use_dealer_price_link($1) as r', [await sha('px')])).rows[0].r, null, 'a switched-off dealer cannot use it');
+});

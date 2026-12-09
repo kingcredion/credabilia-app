@@ -149,7 +149,7 @@ test('both stores are offered on the website, nothing still says the iPhone app 
   assert.match(app, /import \{ APP_STORE_URL, playStoreUrl \} from '\.\/storeLinks\.js';/);
   assert.match(app, /href=\{APP_STORE_URL\} target="_blank" rel="noopener noreferrer"/);
   assert.match(app, /\{showTopBadges && <TopStoreBadges\/>\}/, 'signed-out visitors see the badges at the top');
-  assert.match(app, /<section className="get-app"><h2>\{session \? 'Take Credabilia with you' : 'Listen along'\}<\/h2>/);
+  assert.match(app, /<section className="get-app"><h2>Take Credabilia with you<\/h2>/);
   assert.doesNotMatch(app + sell, /iPhone app (is )?coming soon/i);
   assert.match(sell, /on the App Store for iPhone and on Google Play for Android/);
   assert.match(index, /<meta name="apple-itunes-app" content="app-id=6819971664" \/>/);

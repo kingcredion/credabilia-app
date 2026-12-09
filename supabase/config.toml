@@ -64,6 +64,10 @@ verify_jwt = false
 # A dealer opens this from the one-time payout link an operator sends. The handler checks the link's token against its stored hash.
 verify_jwt = false
 
+[functions.dealer-prices]
+# A dealer opens this from the price link an operator sends. The handler checks the link's token against its stored hash.
+verify_jwt = false
+
 [functions.dealer-admin]
 # The handler validates the caller's JWT through auth.getUser() and requires an operator.
 verify_jwt = false

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHandler as uploadHandler, fileKind, safeName, sha256Hex} from '../supabase/functions/dealer-upload/handler.js';
 import {createHandler as adminHandler} from '../supabase/functions/dealer-admin/handler.js';
 import {createHandler as payoutHandler} from '../supabase/functions/dealer-payout/handler.js';
+import {createHandler as pricesHandler} from '../supabase/functions/dealer-prices/handler.js';
 
 const DEALER = '11111111-1111-4111-8111-111111111111', LINK = '22222222-2222-4222-8222-222222222222';
 const TOKEN = 'a'.repeat(43);
@@ -288,4 +289,55 @@ test('photo tips: every upload page shows how to take the photos, with the same 
   const page = await read('src/Dealer.jsx');
   assert.ok(page.includes('<PhotoTips/>') && page.includes('/brand/credabilia-jersey-photo-guide-v1-optimized.webp') && page.includes('Plain background.') && page.includes('Extra close-ups'));
   await read('public/brand/credabilia-jersey-photo-guide-v1-optimized.webp');
+});
+
+function pricesWorld({open = {business_name: 'Sam Cards', fee_bps: 1500, payouts_ready: false, items: [{id: 'i1', title: 'Jersey', description: 'Signed.', suggested_cents: null, photo_path: DEALER + '/p.png'}]}, answer = {data: {ok: true, remaining: 0}, error: null}} = {}) {
+  const calls = {rpc: []};
+  const client = {
+    rpc: async (name, args) => { calls.rpc.push([name, args]); return name === 'use_dealer_price_link' ? {data: open, error: null} : answer; },
+    storage: {from: bucket => ({createSignedUrl: async path => ({data: {signedUrl: 'https://signed.test/' + bucket + '/' + path}, error: null})})},
+  };
+  return {calls, handler: pricesHandler({createClient: () => client, env: n => 'x', sha256: async t => 'hash:' + t})};
+}
+const PRICE_TOKEN = 'R'.repeat(43);
+const LISTING = '33333333-3333-4333-8333-333333333333';
+
+test('prices: open lists the dealer\'s items with a signed photo link, and never the photo path or any other account detail', async () => {
+  const w = pricesWorld();
+  const result = await (await w.handler(post({action: 'open', token: PRICE_TOKEN}))).json();
+  assert.deepEqual(result, {business_name: 'Sam Cards', fee_bps: 1500, payouts_ready: false, items: [{id: 'i1', title: 'Jersey', description: 'Signed.', suggested_cents: null, photo: 'https://signed.test/listing-media/' + DEALER + '/p.png'}]});
+  assert.deepEqual(w.calls.rpc, [['use_dealer_price_link', {p_token_hash: 'hash:' + PRICE_TOKEN}]]);
+  assert.equal((await pricesWorld({open: null}).handler(post({action: 'open', token: PRICE_TOKEN}))).status, 404);
+  assert.equal((await pricesWorld().handler(post({action: 'open', token: 'short'}))).status, 404);
+});
+
+test('prices: setting a price or passing goes through the database function with the link\'s hash; bad input never reaches it', async () => {
+  const w = pricesWorld();
+  assert.equal((await w.handler(post({action: 'price', token: PRICE_TOKEN, listing_id: LISTING, price_cents: 125000}))).status, 200);
+  assert.deepEqual(w.calls.rpc[0], ['dealer_price_item', {p_token_hash: 'hash:' + PRICE_TOKEN, p_listing: LISTING, p_action: 'price', p_price_cents: 125000}]);
+  assert.equal((await w.handler(post({action: 'pass', token: PRICE_TOKEN, listing_id: LISTING}))).status, 200);
+  assert.deepEqual(w.calls.rpc[1], ['dealer_price_item', {p_token_hash: 'hash:' + PRICE_TOKEN, p_listing: LISTING, p_action: 'pass', p_price_cents: null}]);
+  const before = w.calls.rpc.length;
+  assert.equal((await w.handler(post({action: 'price', token: PRICE_TOKEN, listing_id: 'not-an-id', price_cents: 5000}))).status, 400);
+  assert.equal((await w.handler(post({action: 'price', token: PRICE_TOKEN, listing_id: LISTING, price_cents: 'abc'}))).status, 400);
+  assert.equal((await w.handler(post({action: 'delete', token: PRICE_TOKEN, listing_id: LISTING}))).status, 400);
+  assert.equal(w.calls.rpc.length, before);
+  const refused = pricesWorld({answer: {data: null, error: {message: 'Enter a price between $5 and $1,000,000.'}}});
+  const response = await refused.handler(post({action: 'price', token: PRICE_TOKEN, listing_id: LISTING, price_cents: 100}));
+  assert.equal(response.status, 400); assert.match((await response.json()).error, /between \$5/);
+});
+
+test('prices: admin makes the link, and the page, route, config and receive-amount maths are wired', async () => {
+  const w = adminWorld();
+  assert.equal((await adminWorld({operator: false}).handler(post({action: 'price_link', dealer_id: '11111111-1111-4111-8111-111111111111'}, auth))).status, 403);
+  const result = await (await w.handler(post({action: 'price_link', dealer_id: '11111111-1111-4111-8111-111111111111'}, auth))).json();
+  assert.equal(result.price_url, 'https://credabilia.com/dealer/prices/' + 'T'.repeat(43)); assert.equal(result.expires_days, 7);
+  assert.deepEqual(w.calls.rpc.find(([, name]) => name === 'issue_dealer_price_link'), ['service', 'issue_dealer_price_link', {p_dealer: '11111111-1111-4111-8111-111111111111', p_token_hash: 'hash:' + 'T'.repeat(43), p_days: 7}]);
+  const page = await read('src/Dealer.jsx'), app = await read('src/App.jsx');
+  assert.ok(page.includes('export function DealerPricePage') && page.includes("service.adminDealerAction({ action: 'price_link'") && page.includes('Set price and list it') && page.includes('Not for sale'));
+  assert.ok(app.includes(String.raw`/^\/dealer\/prices\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-prices'`));
+  assert.ok(app.includes("<DealerPricePage token={window.location.pathname.split('/')[3]}/>"));
+  assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-prices]'));
+  assert.ok(page.includes('export const youReceive = (cents, bps) => Math.round(cents * (10000 - bps) / 10000);'));
+  assert.ok(page.includes('export const dollarsToCents'));
 });

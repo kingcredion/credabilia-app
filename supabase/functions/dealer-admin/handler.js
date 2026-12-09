@@ -72,6 +72,15 @@ export function createHandler({ createClient, env, randomToken = defaultToken, s
         return reply({ payout_url: `${origin}/dealer/payouts/${token}`, expires_hours: 10 });
       }
 
+      if (body.action === 'price_link') {
+        const dealerId = String(body.dealer_id || '');
+        if (!/^[0-9a-f-]{36}$/i.test(dealerId)) return reply({ error: 'Invalid request.' }, 400);
+        const token = randomToken();
+        const { data, error } = await client.rpc('issue_dealer_price_link', { p_dealer: dealerId, p_token_hash: await sha256(token), p_days: 7 });
+        if (error) return reply({ error: error.message }, 400);
+        return reply({ price_url: `${origin}/dealer/prices/${token}`, expires_days: 7, waiting: data?.waiting ?? null });
+      }
+
       // Removes the background from one of a dealer's photos (Photoroom, same service the app uses for sellers) and keeps the cutout in the dealer's own folder of
       // listing-media, ready to be a listing's main photo. The caller sends the picture already resized to a JPEG, as the app does before upload.
       if (body.action === 'cutout') {

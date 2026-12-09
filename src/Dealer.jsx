@@ -197,6 +197,72 @@ export function DealerPayoutPage({ token, service }) {
   return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
 }
 
+// The page behind the price link: one card per draft item, the dealer sets a price (the item goes live) or says it is not for sale.
+const PRICE_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-prices`;
+async function callPrices(body) {
+  const response = await fetch(PRICE_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE() }, body: JSON.stringify(body) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: response.status });
+  return data;
+}
+export const dollarsToCents = text => { const n = Number(String(text).replace(/[$,\s]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
+export const youReceive = (cents, bps) => Math.round(cents * (10000 - bps) / 10000);
+const usd = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 });
+
+function PriceCard({ item, bps, onAnswer, busy }) {
+  const [price, setPrice] = useState(item.suggested_cents ? String(item.suggested_cents / 100) : '');
+  const cents = dollarsToCents(price);
+  const ok = Number.isFinite(cents) && cents >= 500;
+  return <article className="dealer-price-card">
+    {item.photo && <img src={item.photo} alt="" loading="lazy" decoding="async"/>}
+    <h3>{item.title}</h3>
+    <p className="dealer-muted">{item.description}</p>
+    <label>Your price (USD)
+      <input inputMode="decimal" placeholder="0.00" value={price} onChange={e => setPrice(e.target.value)} disabled={busy}/>
+    </label>
+    {ok && <p className="dealer-receive">You receive about <strong>{usd(youReceive(cents, bps))}</strong> after our {money(bps)}.</p>}
+    <div className="dealer-actions">
+      <button type="button" className="primary" disabled={!ok || busy} onClick={() => onAnswer(item, 'price', cents)}>Set price and list it</button>
+      <button type="button" className="text-button" disabled={busy} onClick={() => onAnswer(item, 'pass')}>Not for sale</button>
+    </div>
+  </article>;
+}
+
+export function DealerPricePage({ token }) {
+  const [phase, setPhase] = useState('loading'), [info, setInfo] = useState(null), [items, setItems] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [listed, setListed] = useState(0);
+  useEffect(() => {
+    document.title = 'Set your prices | Credabilia';
+    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; document.head.appendChild(robots);
+    callPrices({ action: 'open', token }).then(data => { setInfo(data); setItems(data.items); setPhase('ready'); }).catch(err => { setMessage(err.message); setPhase(err.status === 404 ? 'invalid' : 'error'); });
+    return () => robots.remove();
+  }, [token]);
+  async function answer(item, action, cents) {
+    setBusy(true); setMessage('');
+    try {
+      await callPrices({ action, token, listing_id: item.id, price_cents: cents });
+      setItems(list => list.filter(entry => entry.id !== item.id));
+      if (action === 'price') setListed(n => n + 1);
+    } catch (err) { setMessage(err.message); } finally { setBusy(false); }
+  }
+  let body;
+  if (phase === 'loading') body = <p role="status">Opening your items…</p>;
+  else if (phase !== 'ready') body = <><h1>{phase === 'invalid' ? 'This link has expired' : 'Something went wrong'}</h1><p>{message || 'Ask us for a new link and we will send it right away.'}</p></>;
+  else if (!items.length) body = <>
+    <img className="dealer-art" src="/brand/dealer/dealer-items-live-v1.webp" width="1600" height="900" alt="King Credion presenting the dealer's items on a shelf"/>
+    <h1>{listed ? `Your items are live, ${info.business_name}.` : 'Nothing is waiting for a price.'}</h1>
+    <p>{listed ? 'Buyers can find them now. When someone wants one, we call you to confirm it is still available.' : 'You have answered everything. We will send a new link when there is more.'}</p>
+    <PayoutCard ready={info.payouts_ready} first={!!listed}/>
+  </>;
+  else body = <>
+    <img className="dealer-art" src="/brand/dealer/dealer-price-v1.webp" width="1600" height="900" alt="King Credion with price tags"/>
+    <h1>Set your prices, {info.business_name}</h1>
+    <p>{items.length} item{items.length === 1 ? '' : 's'} waiting. Set a price and the item goes live. We take {money(info.fee_bps)} only when it sells, and that covers payment processing.</p>
+    {message && <p role="alert" className="error">{message}</p>}
+    <div className="dealer-price-list">{items.map(item => <PriceCard key={item.id} item={item} bps={info.fee_bps} onAnswer={answer} busy={busy}/>)}</div>
+  </>;
+  return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
+}
+
 // Photos are resized to 1800 px on the long side before cleaning, exactly as the app does for sellers, so the result is small enough to use as a main photo.
 export async function shrinkToJpeg(blob, longest = 1800) {
   const bitmap = await createImageBitmap(blob);
@@ -221,6 +287,7 @@ export function DealerAdmin({ service }) {
   async function copy(text) { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { setError('Could not copy. Select the link and copy it by hand.'); } }
   const create = e => { e.preventDefault(); run(async () => { const result = await service.adminDealerAction({ action: 'create', ...form }); setLink({ name: form.business_name, url: result.upload_url, existing: result.existing_account }); setForm({ business_name: '', email: '', phone: '' }); await load(); }); };
   const payoutLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'payout_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.payout_url, kind: 'payout', hours: result.expires_hours }); await load(); });
+  const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
   const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
   const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); return; } setUploads(await service.adminDealerUploads(dealer.user_id) || []); setOpen(dealer.user_id); });
   const openFile = upload => run(async () => { const result = await service.adminDealerAction({ action: 'file', path: upload.storage_path }); window.open(result.url, '_blank', 'noopener,noreferrer'); });
@@ -245,9 +312,9 @@ export function DealerAdmin({ service }) {
       <button type="submit" className="primary" disabled={busy}>Add dealer</button>
     </form>
     {link && <div className="dealer-link-box" role="status">
-      <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : 'upload link'}</strong>
+      <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : 'upload link'}</strong>
       <code>{link.url}</code>
-      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
+      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
       <div><button type="button" className="primary" onClick={() => copy(link.url)}>{copied ? 'Copied' : 'Copy link'}</button> <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
     {dealers.length === 0 ? <p className="field-note">No dealers yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
@@ -259,6 +326,7 @@ export function DealerAdmin({ service }) {
           <td><div className="founding-actions">
             <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New link' : 'Make link'}</button>
             {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New payout link' : 'Payout link'}</button>}
+            {d.draft_listings > 0 && <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => priceLink(d)}>{d.has_price_link ? `New price link (${d.draft_listings})` : `Price link (${d.draft_listings})`}</button>}
             <button type="button" className="text-button" disabled={busy} onClick={() => showUploads(d)}>{open === d.user_id ? 'Hide files' : 'Files'}</button>
             <button type="button" className="text-button" disabled={busy} onClick={() => setEdit({ ...d, fee_percent: d.fee_bps / 100, agreement_accepted: !!d.agreement_accepted_at })}>Edit</button>
           </div></td>
