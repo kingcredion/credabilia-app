@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Award } from 'lucide-react';
 import { ISSUERS, OUTAGE_NOTE, resolveIssuer } from './certificates.js';
+import { guideFor } from './certificateGuides.js';
 
 export function CertificateFields({value,onChange,disabled=false}) {
   const issuer=value.certificate_issuer || '';
@@ -44,6 +45,7 @@ export default function CertificateDetails({item}) {
     {issuer.howToCheck && <p className="field-note"><strong>How to check:</strong> {issuer.howToCheck}</p>}
     <p className="field-note">{issuer.name} has no public lookup that Credabilia can use, so Credabilia cannot check this number against its records. Who they are and why we rate them as we do is explained under Item credibility, on this page.</p>
     {issuer.authenticityPage && <p className="field-note"><a href={issuer.authenticityPage} target="_blank" rel="noopener noreferrer">{issuer.id==='frameworth' ? 'How Frameworth describes its authentication' : 'More from ' + issuer.name} ↗</a></p>}
+    {guideFor(issuer.id) && <p className="field-note"><a href={guideFor(issuer.id)}>How to check a {issuer.name} certificate</a></p>}
   </section>;
   return <section className="evidence-box" aria-label="Certificate details">
     <h3><Award size={18}/>Certificate details</h3><p><strong>{issuer.id==='other'?item.certificate_company:issuer.name}</strong></p>
@@ -57,5 +59,6 @@ export default function CertificateDetails({item}) {
     {message && <p role="status">{message}</p>}
     <p className="field-note">The lookup opens the issuer's search page. Enter the certificate number there.</p>
     {issuer.id!=='other' && <p className="field-note"><a href={`/certificate?issuer=${encodeURIComponent(issuer.id)}&number=${encodeURIComponent(item.certificate_number)}`}>Check this number in Credabilia's records ↗</a> — see whether it appears on any other listing.</p>}
+    {guideFor(issuer.id) && <p className="field-note"><a href={guideFor(issuer.id)}>How to verify a {issuer.name} certificate</a></p>}
   </section>;
 }

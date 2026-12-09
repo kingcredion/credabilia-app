@@ -40,6 +40,14 @@
       "destination": "/api/kingdom?slug=:slug"
     },
     {
+      "source": "/certificate/guides",
+      "destination": "/api/certificate-guide?issuer=guides"
+    },
+    {
+      "source": "/certificate/:issuer([a-z0-9-]+)",
+      "destination": "/api/certificate-guide?issuer=:issuer"
+    },
+    {
       "source": "/img/item/:id",
       "destination": "/api/email-image?id=:id"
     },

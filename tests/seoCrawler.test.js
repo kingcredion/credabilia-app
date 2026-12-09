@@ -164,7 +164,7 @@ test('a large site gets a sitemap index and numbered files, each within the limi
   const big = buildSitemapFiles({listings, storefronts: [], categories: []}, 'https://credabilia.com', 10);
   assert.match(big.index, /<sitemapindex xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const names = Object.keys(big.files);
-  assert.deepEqual(names, ['pages-1.xml', 'pages-2.xml', 'pages-3.xml', 'pages-4.xml'], '7 information pages + 25 listings = 32 URLs, ten to a file');
+  assert.deepEqual(names, ['pages-1.xml', 'pages-2.xml', 'pages-3.xml', 'pages-4.xml', 'pages-5.xml', 'pages-6.xml'], '8 information pages + 18 certificate guides + 25 listings = 51 URLs, ten to a file');
   for (const name of names) { assert.ok((big.files[name].match(/<loc>/g) || []).length <= 10); assert.match(big.index, new RegExp('https://credabilia.com/sitemaps/' + name.replace('.', '\\.'))); }
   assert.equal(names.reduce((total, name) => total + (big.files[name].match(/<loc>/g) || []).length, 0), sitemapUrls({listings, storefronts: [], categories: []}).length, 'every URL lands in exactly one file');
 });
