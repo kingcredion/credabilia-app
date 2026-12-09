@@ -2,13 +2,15 @@
 // page lists every source it used. Researched 2026-12-08 from pages that were actually opened; anything that could not be confirmed there (or came only from a
 // dealer's blog) is left out or marked, and the open questions are listed in `caveats`. `match` is the names searched for in listing, story and video titles;
 // `issuers` are the certificate guides to link. Prices are what each source reported; premiums are noted only where the source says so.
+import { MORE_SIGNERS } from './signerGuidesMore.js';
+
 export const signerPath = slug => `/autograph/${slug}`;
 
 const sale = ([item, price, when, where, url]) => ({ item, price, when, where, url });
 const pt = ([text, url]) => ({ text, url });
 const rng = ([type, range, basis, url]) => ({ type, range, basis, url });
 
-export const SIGNERS = [
+const FIRST_FIVE = [
   {
     slug: 'babe-ruth', name: 'Babe Ruth', match: ['Babe Ruth'], issuers: ['psa', 'jsa', 'bas'], reviewed: '2026-12-08',
     wikipedia: 'https://en.wikipedia.org/wiki/Babe_Ruth',
@@ -401,3 +403,6 @@ export const SIGNERS = [
     },
   },
 ];
+
+// The first five are above; fifteen more are in signerGuidesMore.js. Together they are the twenty guides.
+export const SIGNERS = [...FIRST_FIVE, ...MORE_SIGNERS];
