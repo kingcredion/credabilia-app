@@ -73,3 +73,14 @@
 .dealer-requests h3 { margin: 0 0 4px; font-size: 16px; }
 .dealer-requests ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
 .dealer-requests li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+
+.dealer-ship-from { display: grid; gap: 10px; text-align: left; margin: 14px 0; padding: 16px; border: 1px solid #d7c9a8; border-radius: 16px; background: #fff; }
+.dealer-ship-from h3 { margin: 0; font-size: 17px; }
+.dealer-ship-from label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.dealer-ship-from input { min-height: 44px; padding: 0 12px; font-size: 16px; border: 1px solid #b9a777; border-radius: 10px; }
+.dealer-ship-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+.dealer-ship-saved { font-size: 14px; text-align: left; }
+.dealer-steps { text-align: left; margin: 12px auto; padding-left: 22px; max-width: 420px; display: grid; gap: 6px; }
+.button-link { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; text-decoration: none; }
+.dealer-sales ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.dealer-sales li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }

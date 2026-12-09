@@ -197,6 +197,33 @@ export function DealerPayoutPage({ token, service }) {
   return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
 }
 
+// The address a dealer ships from. Used on the price page, on the Yes page when it is still missing, and by the operator in admin.
+export function ShipFromForm({ initial, phone, onSave, saveLabel = 'Save address', title = 'Where do we ship from?', note }) {
+  const [form, setForm] = useState({ name: initial?.name || '', street1: initial?.street1 || '', street2: initial?.street2 || '', city: initial?.city || '', state: initial?.state || '', zip: initial?.zip || '', phone: initial?.phone || phone || '' });
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const set = key => e => setForm({ ...form, [key]: e.target.value });
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setError('');
+    try { await onSave({ ...form, country: 'US' }); } catch (err) { setError(err.message); } finally { setBusy(false); }
+  }
+  return <form className="dealer-ship-from" onSubmit={submit}>
+    <h3>{title}</h3>
+    {note && <p className="dealer-muted">{note}</p>}
+    <label>Name on the package<input value={form.name} maxLength={100} onChange={set('name')} placeholder="Business or your name" autoComplete="name"/></label>
+    <label>Street address<input required value={form.street1} maxLength={100} onChange={set('street1')} autoComplete="address-line1"/></label>
+    <label>Apt, suite (optional)<input value={form.street2} maxLength={100} onChange={set('street2')} autoComplete="address-line2"/></label>
+    <div className="dealer-ship-row">
+      <label>City<input required value={form.city} maxLength={60} onChange={set('city')} autoComplete="address-level2"/></label>
+      <label>State<input required value={form.state} maxLength={30} onChange={set('state')} autoComplete="address-level1" placeholder="NV"/></label>
+      <label>ZIP<input required inputMode="numeric" value={form.zip} maxLength={12} onChange={set('zip')} autoComplete="postal-code"/></label>
+    </div>
+    <label>Phone (the carrier may call)<input type="tel" value={form.phone} maxLength={30} onChange={set('phone')} autoComplete="tel"/></label>
+    {error && <p role="alert" className="error">{error}</p>}
+    <button type="submit" className="primary" disabled={busy}>{busy ? 'Saving…' : saveLabel}</button>
+  </form>;
+}
+const addressLine = a => a ? [a.name, a.street1, a.street2, [a.city, a.state].filter(Boolean).join(', ') + (a.zip ? ' ' + a.zip : '')].filter(Boolean).join(' · ') : '';
+
 // The page behind the price link: one card per draft item, the dealer sets a price (the item goes live) or says it is not for sale.
 const PRICE_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-prices`;
 async function callPrices(body) {
@@ -209,7 +236,7 @@ export const dollarsToCents = text => { const n = Number(String(text).replace(/[
 export const youReceive = (cents, bps) => Math.round(cents * (10000 - bps) / 10000);
 const usd = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 });
 
-function PriceCard({ item, bps, onAnswer, busy }) {
+function PriceCard({ item, bps, onAnswer, busy, blocked }) {
   const [price, setPrice] = useState(item.suggested_cents ? String(item.suggested_cents / 100) : '');
   const cents = dollarsToCents(price);
   const ok = Number.isFinite(cents) && cents >= 500;
@@ -222,14 +249,15 @@ function PriceCard({ item, bps, onAnswer, busy }) {
     </label>
     {ok && <p className="dealer-receive">You receive about <strong>{usd(youReceive(cents, bps))}</strong> after our {money(bps)}.</p>}
     <div className="dealer-actions">
-      <button type="button" className="primary" disabled={!ok || busy} onClick={() => onAnswer(item, 'price', cents)}>Set price and list it</button>
+      {blocked && <p className="dealer-muted">Add the address you ship from above to list this.</p>}
+      <button type="button" className="primary" disabled={!ok || busy || blocked} onClick={() => onAnswer(item, 'price', cents)}>Set price and list it</button>
       <button type="button" className="text-button" disabled={busy} onClick={() => onAnswer(item, 'pass')}>Not for sale</button>
     </div>
   </article>;
 }
 
 export function DealerPricePage({ token }) {
-  const [phase, setPhase] = useState('loading'), [info, setInfo] = useState(null), [items, setItems] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [listed, setListed] = useState(0);
+  const [phase, setPhase] = useState('loading'), [info, setInfo] = useState(null), [items, setItems] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [listed, setListed] = useState(0), [editingAddress, setEditingAddress] = useState(false);
   useEffect(() => {
     document.title = 'Set your prices | Credabilia';
     const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; document.head.appendChild(robots);
@@ -258,7 +286,37 @@ export function DealerPricePage({ token }) {
     <h1>Set your prices, {info.business_name}</h1>
     <p>{items.length} item{items.length === 1 ? '' : 's'} waiting. Set a price and the item goes live. We take {money(info.fee_bps)} only when it sells, and that covers payment processing.</p>
     {message && <p role="alert" className="error">{message}</p>}
-    <div className="dealer-price-list">{items.map(item => <PriceCard key={item.id} item={item} bps={info.fee_bps} onAnswer={answer} busy={busy}/>)}</div>
+    {info.ship_from && !editingAddress ? <p className="dealer-ship-saved">Shipping from: {addressLine(info.ship_from)} <button type="button" className="text-button" onClick={() => setEditingAddress(true)}>Change</button></p>
+      : <ShipFromForm initial={info.ship_from} phone={info.phone} saveLabel="Save address" note="Printed on the shipping label. We email you the label when something sells." onSave={async address => { await callPrices({ action: 'ship_from', token, address }); setInfo(current => ({ ...current, ship_from: address })); setEditingAddress(false); setMessage(''); }}/>}
+    <div className="dealer-price-list">{items.map(item => <PriceCard key={item.id} item={item} bps={info.fee_bps} onAnswer={answer} busy={busy} blocked={!info.ship_from}/>)}</div>
+  </>;
+  return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
+}
+
+// The page behind the label link: the label to print or save, the carrier and the tracking number.
+const LABEL_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-label`;
+export function DealerLabelPage({ token }) {
+  const [phase, setPhase] = useState('loading'), [info, setInfo] = useState(null), [message, setMessage] = useState('');
+  useEffect(() => {
+    document.title = 'Your shipping label | Credabilia';
+    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; document.head.appendChild(robots);
+    fetch(LABEL_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE() }, body: JSON.stringify({ token }) })
+      .then(async response => { const data = await response.json().catch(() => ({})); if (!response.ok) throw Object.assign(new Error(data.error || 'Something went wrong.'), { status: response.status }); return data; })
+      .then(data => { setInfo(data); setPhase('ready'); }).catch(err => { setMessage(err.message); setPhase(err.status === 404 ? 'invalid' : 'error'); });
+    return () => robots.remove();
+  }, [token]);
+  let body;
+  if (phase === 'loading') body = <p role="status">Opening your label…</p>;
+  else if (phase !== 'ready') body = <><h1>{phase === 'invalid' ? 'This link has expired' : 'Something went wrong'}</h1><p>{message || 'Call us and we will send a new one.'}</p></>;
+  else body = <>
+    <h1>Your item sold, {info.business_name}</h1>
+    <div className="dealer-answer-item">{info.photo && <img src={info.photo} alt="" decoding="async"/>}<h2>{info.title}</h2></div>
+    <ol className="dealer-steps"><li>Print the label (or save it and print at a shop).</li><li>Pack the item safely and tape the label on the outside.</li><li>Drop it off with {info.carrier || 'the carrier'}. It is already paid for.</li></ol>
+    <div className="dealer-actions dealer-answer-actions">
+      <a className="primary button-link" href={info.label_url} target="_blank" rel="noopener noreferrer">Open the label (PDF)</a>
+    </div>
+    {info.tracking_number && <p className="dealer-muted">{info.carrier} {info.service} · tracking {info.tracking_url ? <a href={info.tracking_url} target="_blank" rel="noopener noreferrer">{info.tracking_number}</a> : info.tracking_number}{info.delivered ? ' · delivered' : ''}</p>}
+    <p className="dealer-muted">Payment arrives in your Stripe account after the buyer receives the item. Questions? Call us.</p>
   </>;
   return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
 }
@@ -299,7 +357,8 @@ export function DealerAnswerPage({ token, preferred }) {
         <button type="button" className={preferred === 'no' ? 'primary' : 'text-button'} disabled={busy} onClick={() => answer('no')}>No, it is sold</button>
       </div>
     </>;
-    else if (info.state === 'yes') body = <><h1>Thank you, we told the buyer</h1><p>The buyer can pay now. We will send the shipping details when they do.</p>{item}</>;
+    else if (info.state === 'yes') body = <><h1>Thank you, we told the buyer</h1><p>The buyer can pay now. When they do, we email you the shipping label.</p>{item}
+      {info.needs_ship_from && <ShipFromForm phone={info.phone} title="One more thing: where do we ship from?" note="We need this to make your label." onSave={async address => { await callAnswer({ action: 'ship_from', token, address }); setInfo(current => ({ ...current, needs_ship_from: false })); }}/>}</>;
     else if (info.state === 'no') body = <><h1>Thank you, we took it down</h1><p>We told the buyer it is no longer available and removed the item.</p>{item}</>;
     else body = <><h1>This request has ended</h1><p>It was not answered in time, so the item went back on sale. Call us if it is no longer available.</p>{item}</>;
   }
@@ -334,6 +393,11 @@ export function DealerAdmin({ service }) {
   const loadRequests = () => service.adminDealerRequests().then(setRequests).catch(() => setRequests([]));
   useEffect(() => { loadRequests(); }, []);
   const answerRequest = (entry, available) => run(async () => { await service.adminAnswerDealerRequest(entry.request_id, available); await loadRequests(); });
+  const [sales, setSales] = useState([]), [addressFor, setAddressFor] = useState(null);
+  const loadSales = () => service.adminDealerSales().then(setSales).catch(() => setSales([]));
+  useEffect(() => { loadSales(); }, []);
+  const buyLabel = sale => { if (!window.confirm(`Buy the shipping label for "${sale.title}" and email it to ${sale.business_name}?`)) return; run(async () => { const result = await service.adminDealerAction({ action: 'buy_label', purchase_id: sale.purchase_id }); setLink({ name: sale.business_name, url: result.label_page_url, kind: 'label' }); await loadSales(); }); };
+  const labelLink = (sale, send) => run(async () => { const result = await service.adminDealerAction({ action: 'label_link', purchase_id: sale.purchase_id, send }); setLink({ name: sale.business_name, url: result.label_page_url, kind: 'label' }); await loadSales(); });
   const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
   const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
   const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); return; } setUploads(await service.adminDealerUploads(dealer.user_id) || []); setOpen(dealer.user_id); });
@@ -359,6 +423,16 @@ export function DealerAdmin({ service }) {
         <div className="dealer-actions"><button type="button" className="primary" disabled={busy} onClick={() => answerRequest(entry, true)}>Still available</button> <button type="button" className="text-button" disabled={busy} onClick={() => answerRequest(entry, false)}>Sold</button></div>
       </li>)}</ul>
     </section>}
+    {sales.length > 0 && <section className="dealer-requests dealer-sales" aria-label="Dealer orders to ship">
+      <h3>Dealer orders ({sales.length})</h3>
+      <ul>{sales.map(sale => <li key={sale.purchase_id}>
+        <div><strong>{sale.title}</strong> · {usd(sale.price_cents)}<br/><span className="field-note">{sale.business_name}{sale.contact_phone ? ` · ${sale.contact_phone}` : ''} · sold {when(sale.created_at)}{sale.service ? ` · ${sale.service}` : ''}{sale.shipped_at ? ` · label bought ${when(sale.shipped_at)}${sale.tracking_number ? ' · ' + sale.tracking_number : ''}` : ''}{sale.refund_open ? ' · REFUND OPEN' : ''}{!sale.has_ship_from && !sale.shipped_at ? ' · NO SHIP-FROM ADDRESS' : ''}</span></div>
+        <div className="dealer-actions">
+          {sale.shipped_at ? <><button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, false)}>Copy label link</button> <button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, true)}>Email again</button></>
+            : <button type="button" className="primary" disabled={busy || !sale.has_ship_from || sale.refund_open} onClick={() => buyLabel(sale)}>Buy label and email</button>}
+        </div>
+      </li>)}</ul>
+    </section>}
     <p className="field-note">Add a dealer, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
     <form className="dealer-new" onSubmit={create}>
       <label>Business name<input required minLength={2} maxLength={120} value={form.business_name} onChange={e => setForm({ ...form, business_name: e.target.value })}/></label>
@@ -367,9 +441,9 @@ export function DealerAdmin({ service }) {
       <button type="submit" className="primary" disabled={busy}>Add dealer</button>
     </form>
     {link && <div className="dealer-link-box" role="status">
-      <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : 'upload link'}</strong>
+      <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : link.kind === 'label' ? 'label page link' : 'upload link'}</strong>
       <code>{link.url}</code>
-      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
+      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
       <div><button type="button" className="primary" onClick={() => copy(link.url)}>{copied ? 'Copied' : 'Copy link'}</button> <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
     {dealers.length === 0 ? <p className="field-note">No dealers yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
@@ -382,10 +456,12 @@ export function DealerAdmin({ service }) {
             <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New link' : 'Make link'}</button>
             {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New payout link' : 'Payout link'}</button>}
             {d.draft_listings > 0 && <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => priceLink(d)}>{d.has_price_link ? `New price link (${d.draft_listings})` : `Price link (${d.draft_listings})`}</button>}
+            <button type="button" className="text-button" disabled={busy} onClick={() => setAddressFor(addressFor === d.user_id ? null : d.user_id)}>{d.ship_from ? 'Ship-from' : 'Add ship-from'}</button>
             <button type="button" className="text-button" disabled={busy} onClick={() => showUploads(d)}>{open === d.user_id ? 'Hide files' : 'Files'}</button>
             <button type="button" className="text-button" disabled={busy} onClick={() => setEdit({ ...d, fee_percent: d.fee_bps / 100, agreement_accepted: !!d.agreement_accepted_at })}>Edit</button>
           </div></td>
         </tr>
+        {addressFor === d.user_id && <tr><td colSpan={7}><ShipFromForm initial={d.ship_from} phone={d.contact_phone} title={`${d.business_name}: where they ship from`} saveLabel="Save address" onSave={async address => { await service.adminSetDealerShipFrom(d.user_id, address); setAddressFor(null); await load(); }}/></td></tr>}
         {open === d.user_id && <tr><td colSpan={7}>{uploads.length === 0 ? <p className="field-note">Nothing uploaded yet.</p> : <>
           <ul className="dealer-list dealer-files">{uploads.map(u => <li key={u.id}>
             <button type="button" className="text-button" onClick={() => openFile(u)}>{u.file_name}</button><span>{size(u.size_bytes)} · {when(u.created_at)} · {u.status}{u.cleaned_path ? ' · background removed' : ''}</span>

@@ -65,7 +65,7 @@ test('shipping helpers: one option per service, cheapest first, buyer prices car
 
 test('the shipping helper and markup are identical in every function that carries a copy', async () => {
   const reference=await sourceOf('create-checkout-session','shippingRates.js');
-  for(const dir of ['checkout-shipping-options','shippo-get-rates','shippo-buy-label']) assert.equal(await sourceOf(dir,'shippingRates.js'),reference,dir+' has a drifted copy of shippingRates.js');
+  for(const dir of ['checkout-shipping-options','shippo-get-rates','shippo-buy-label','dealer-admin']) assert.equal(await sourceOf(dir,'shippingRates.js'),reference,dir+' has a drifted copy of shippingRates.js');
   assert.equal(await sourceOf('checkout-shipping-options','markup.js'),await sourceOf('create-checkout-session','markup.js'));
 });
 

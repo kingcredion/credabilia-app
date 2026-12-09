@@ -465,3 +465,89 @@ test('DEALER BUY REQUEST: the operator is alerted at 6 hours, the dealer reminde
   assert.equal(await countEvent(w, 'Dealer Not Answering'), 1); assert.equal(await countEvent(w, 'Dealer Buy Request Reminder'), 1);
   assert.equal((await w.raw("select count(*)::int n from cron.job where jobname='dealer-request-reminders'")).rows[0].n, 1);
 });
+
+const ADDR = {name: '', street1: '12 Card Lane', street2: '', city: 'Reno', state: 'nv', zip: '89501', phone: ''};
+
+test('SHIP-FROM: a dealer without an address cannot put an item live; the price link, the Yes link and the operator can all save one', async () => {
+  const w = await world();
+  await makeDealer(w, B1);
+  await w.raw('update public.profiles set shipping_address=null where id=$1', [B1]);
+  const draft = await draftItem(w, 'Jersey', 100); // seller is S in this helper, so make one for B1
+  await w.raw('update public.listings set seller_id=$1 where id=$2', [B1, draft]);
+  await w.as(B1, 'service_role');
+  await w.db.query('select public.issue_dealer_price_link($1,$2,7)', [B1, await sha('sp1')]);
+  const price = async cents => (await w.db.query('select public.dealer_price_item($1,$2,$3,$4) as r', [await sha('sp1'), draft, 'price', cents])).rows[0].r;
+  assert.equal((await w.db.query('select public.use_dealer_price_link($1) as r', [await sha('sp1')])).rows[0].r.ship_from, null);
+  await assert.rejects(price(50000), /Add the address you ship from first/);
+  await assert.rejects(w.db.query('select public.dealer_set_ship_from_via_price_link($1,$2)', [await sha('sp1'), {...ADDR, street1: ''}]), /required address/);
+  await w.db.query('select public.dealer_set_ship_from_via_price_link($1,$2)', [await sha('sp1'), ADDR]);
+  const saved = (await w.raw('select shipping_address a from public.profiles where id=$1', [B1])).rows[0].a;
+  assert.equal(saved.state, 'NV'); assert.equal(saved.country, 'US'); assert.equal(saved.name, "Sam's Sports Cards", 'the name defaults to the business'); assert.equal(saved.phone, '555-0100', 'the phone defaults to the dealer contact');
+  await w.as(B1, 'service_role');
+  assert.deepEqual(await price(50000), {ok: true, remaining: 0});
+  // the operator can replace it; nobody else can
+  await w.as(OP); await w.db.query('select public.admin_set_dealer_ship_from($1,$2)', [B1, {...ADDR, city: 'Sparks'}]);
+  assert.equal((await w.raw('select shipping_address->>\'city\' c from public.profiles where id=$1', [B1])).rows[0].c, 'Sparks');
+  await w.as(B2); await assert.rejects(w.db.query('select public.admin_set_dealer_ship_from($1,$2)', [B1, ADDR]), /Only an operator/);
+  for (const role of ['anon', 'authenticated']) { await w.as(B1, role); await assert.rejects(w.db.query('select public.save_dealer_ship_from($1,$2)', [B1, ADDR]), /permission denied/); await assert.rejects(w.db.query('select public.dealer_set_ship_from_via_price_link($1,$2)', [await sha('sp1'), ADDR]), /permission denied/); }
+  await w.as(B2); await assert.rejects(w.db.query('select public.save_dealer_ship_from($1,$2)', [S, ADDR]), /permission denied/);
+});
+
+test('SHIP-FROM: the Yes page reports a missing address and the Yes link can save it', async () => {
+  const w = await world();
+  await w.raw("select vault.create_secret('test-key','klaviyo_private_api_key')");
+  await makeDealer(w);
+  const item = await liveItem(w);
+  const req = await askToBuy(w, item);
+  const token = await answerToken(w, req.id);
+  await w.as(S, 'service_role');
+  await w.db.query('select public.use_dealer_answer_link($1,true)', [token]);
+  await w.raw('update public.profiles set shipping_address=null where id=$1', [S]);
+  await w.as(S, 'service_role');
+  assert.equal((await w.db.query('select public.use_dealer_answer_link($1) as r', [token])).rows[0].r.needs_ship_from, true);
+  await w.db.query('select public.dealer_set_ship_from_via_answer_link($1,$2)', [token, ADDR]);
+  assert.equal((await w.db.query('select public.use_dealer_answer_link($1) as r', [token])).rows[0].r.needs_ship_from, false);
+  await assert.rejects(w.db.query('select public.dealer_set_ship_from_via_answer_link($1,$2)', ['e'.repeat(64), ADDR]), /not valid/);
+});
+
+test('LABEL LINK: needs a bought label, is the same link every time, opens one order, expires after 30 days, and is server-only', async () => {
+  const w = await world();
+  await w.raw("select vault.create_secret('test-key','klaviyo_private_api_key')");
+  await makeDealer(w);
+  const sale = await w.sale(B1);
+  const purchaseId = (await w.raw('select id from public.purchases where seller_id=$1 order by created_at desc limit 1', [S])).rows[0].id;
+  await w.as(S, 'service_role');
+  await assert.rejects(w.db.query('select public.issue_dealer_label_link($1)', [purchaseId]), /Buy the label first/);
+  await w.db.query("select public.record_shipment($1,$2,'tx1','TRK1','https://track.test/TRK1','https://shippo.test/l.pdf')", [purchaseId, S]);
+  const first = (await w.db.query('select public.issue_dealer_label_link($1) as r', [purchaseId])).rows[0].r;
+  const second = (await w.db.query('select public.issue_dealer_label_link($1,false) as r', [purchaseId])).rows[0].r;
+  assert.equal(first.token, second.token); assert.match(first.token, /^[0-9a-f]{64}$/);
+  assert.equal(await countEvent(w, 'Dealer Label Ready'), 1, 'the email event goes out once, not for a copy-only call');
+  assert.ok((await sentEvents(w)).some(b => b.includes('/dealer/label/' + first.token)));
+  const page = (await w.db.query('select public.use_dealer_label_link($1) as r', [first.token])).rows[0].r;
+  assert.equal(page.label_url, 'https://shippo.test/l.pdf'); assert.equal(page.tracking_number, 'TRK1'); assert.equal(page.title, 'Signed helmet');
+  assert.equal((await w.db.query('select public.use_dealer_label_link($1) as r', ['f'.repeat(64)])).rows[0].r, null);
+  for (const role of ['anon', 'authenticated']) { await w.as(S, role); await assert.rejects(w.db.query('select public.use_dealer_label_link($1)', [first.token]), /permission denied/); await assert.rejects(w.db.query('select * from public.dealer_label_links'), /permission denied/); }
+  await w.raw("update public.dealer_label_links set expires_at=now()-interval '1 minute'");
+  await w.as(S, 'service_role');
+  assert.equal((await w.db.query('select public.use_dealer_label_link($1) as r', [first.token])).rows[0].r, null);
+  // a sale from an ordinary seller can never get a dealer label link
+  await w.raw('delete from public.dealer_profiles where user_id=$1', [S]);
+  await w.as(S, 'service_role');
+  await assert.rejects(w.db.query('select public.issue_dealer_label_link($1)', [purchaseId]), /not from a Trusted dealer/);
+});
+
+test('DEALER SALES: the operator list shows paid dealer orders, ship-from state and label link, and nobody else can read it', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await w.sale(B1);
+  const purchaseId = (await w.raw('select id from public.purchases where seller_id=$1 order by created_at desc limit 1', [S])).rows[0].id;
+  await w.as(B1); assert.equal((await w.db.query('select public.admin_dealer_sales() as r')).rows[0].r, null);
+  await w.as(OP);
+  let list = (await w.db.query('select public.admin_dealer_sales() as r')).rows[0].r;
+  assert.equal(list.length, 1); assert.equal(list[0].purchase_id, purchaseId); assert.equal(list[0].has_ship_from, true); assert.equal(list[0].has_label_link, false); assert.equal(list[0].shipped_at, null);
+  await w.raw('update public.profiles set shipping_address=null where id=$1', [S]);
+  await w.as(OP); list = (await w.db.query('select public.admin_dealer_sales() as r')).rows[0].r;
+  assert.equal(list[0].has_ship_from, false);
+  assert.ok((await w.db.query('select public.admin_dealers() as r')).rows[0].r[0].ship_from === null);
+});

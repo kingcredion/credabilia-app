@@ -166,5 +166,3 @@ begin
   end loop;
 end;$$;
 revoke all on function public.send_dealer_request_reminders() from public,anon,authenticated;
-
-select cron.schedule('dealer-request-reminders','*/15 * * * *','select public.send_dealer_request_reminders();');

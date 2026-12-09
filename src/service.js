@@ -536,6 +536,8 @@ export function makeService() {
     async adminPodcastSetIndex(guid, state) { return unwrap(await client.rpc('admin_podcast_set_index', { p_guid: guid, p_state: state || null })); },
     async adminPodcastSetHidden(guid, hidden) { return unwrap(await client.rpc('admin_podcast_set_hidden', { p_guid: guid, p_hidden: !!hidden })); },
     async adminDealers() { return unwrap(await client.rpc('admin_dealers')); },
+    async adminDealerSales() { return unwrap(await client.rpc('admin_dealer_sales')); },
+    async adminSetDealerShipFrom(dealerId, address) { return unwrap(await client.rpc('admin_set_dealer_ship_from', { p_dealer: dealerId, p_address: address })); },
     async adminDealerRequests() { return unwrap(await client.rpc('admin_dealer_requests')); },
     async adminAnswerDealerRequest(requestId, available) { return unwrap(await client.rpc('admin_answer_dealer_request', { p_request: requestId, p_available: available })); },
     async adminDealerUploads(dealerId) { return unwrap(await client.rpc('admin_dealer_uploads', { p_dealer: dealerId })); },

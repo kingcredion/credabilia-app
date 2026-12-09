@@ -47,7 +47,7 @@ import { setPageHead, markNoIndex } from './pageHead.js';
 import { listingSeo, categoryDescription, HOME_DESCRIPTION, STATIC_PAGES } from './seoText.js';
 import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 import { BuyAssurance } from './BuyAssurance.jsx';
-import { DealerAdmin, DealerAnswerPage, DealerBadge, DealerPayoutPage, DealerPricePage, DealerUploadPage } from './Dealer.jsx';
+import { DealerAdmin, DealerAnswerPage, DealerBadge, DealerLabelPage, DealerPayoutPage, DealerPricePage, DealerUploadPage } from './Dealer.jsx';
 import { pushLinkTarget } from './nativePush.js';
 import { AdminReviewQueue } from './AdminReviewQueue.jsx';
 import { DiscoverHero, DiscoverChecks, TopStoreBadges, LandingTrust, LandingWays, pickFeatured } from './DiscoverHero.jsx';
@@ -2364,7 +2364,7 @@ export default function App() {
   const storefrontSlug = null; // a member's page now lives inside the app (see `view` below), so nothing here is skipped for it any more
   // /terms, /privacy, and /help are standalone, no-login-required pages -- checked before
   // storefrontSlug so they can never be shadowed by a seller's store name (also reserved server-side).
-  const legalPage = /^\/dealer\/upload\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-upload' : /^\/dealer\/payouts\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-payouts' : /^\/dealer\/prices\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-prices' : /^\/dealer\/answer\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-answer' : window.location.pathname === '/terms' ? 'terms' : window.location.pathname === '/privacy' ? 'privacy' : window.location.pathname === '/help' ? 'help' : window.location.pathname === '/certificate' ? 'certificate' : window.location.pathname === '/giveaway-rules' ? 'giveaway-rules' : window.location.pathname === '/podcast' ? 'podcast' : /^\/podcast\/[^/]+\/?$/.test(window.location.pathname) ? 'podcast-episode' : (window.location.pathname === '/sell' || window.location.pathname === '/founding' /* the closed Founding 100 page: old links show the seller page */ || (isSellHost(window.location.hostname) && window.location.pathname === '/')) ? 'sell' : null;
+  const legalPage = /^\/dealer\/upload\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-upload' : /^\/dealer\/payouts\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-payouts' : /^\/dealer\/prices\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-prices' : /^\/dealer\/answer\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-answer' : /^\/dealer\/label\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-label' : window.location.pathname === '/terms' ? 'terms' : window.location.pathname === '/privacy' ? 'privacy' : window.location.pathname === '/help' ? 'help' : window.location.pathname === '/certificate' ? 'certificate' : window.location.pathname === '/giveaway-rules' ? 'giveaway-rules' : window.location.pathname === '/podcast' ? 'podcast' : /^\/podcast\/[^/]+\/?$/.test(window.location.pathname) ? 'podcast-episode' : (window.location.pathname === '/sell' || window.location.pathname === '/founding' /* the closed Founding 100 page: old links show the seller page */ || (isSellHost(window.location.hostname) && window.location.pathname === '/')) ? 'sell' : null;
   // /item/<id> gives each listing its own shareable, bookmarkable, back-button-friendly URL --
   // parsed once here (same pattern as storefrontSlug/legalPage above) and reconciled against the
   // loaded `items`/`buyRequests` once they're fetched, below.
@@ -2780,6 +2780,7 @@ export default function App() {
   if (service.mode === 'unconfigured') return <main className="setup"><div className="brand"><Brand/></div><h1>The new foundation is ready to connect.</h1><p>Configure your Supabase project URL and public publishable key to enable email sign-in. Local development also includes a separate sample workspace.</p><p>See README.md for the Supabase setup steps. No real accounts are active in this build yet.</p></main>;
   if (legalPage === 'terms') return <TermsPage/>;
   if (legalPage === 'dealer-upload') return <DealerUploadPage token={window.location.pathname.split('/')[3]}/>;
+  if (legalPage === 'dealer-label') return <DealerLabelPage token={window.location.pathname.split('/')[3]}/>;
   if (legalPage === 'dealer-answer') return <DealerAnswerPage token={window.location.pathname.split('/')[3]} preferred={new URLSearchParams(window.location.search).get('a')}/>;
   if (legalPage === 'dealer-prices') return <DealerPricePage token={window.location.pathname.split('/')[3]}/>;
   if (legalPage === 'dealer-payouts') return <DealerPayoutPage token={window.location.pathname.split('/')[3]} service={service}/>;

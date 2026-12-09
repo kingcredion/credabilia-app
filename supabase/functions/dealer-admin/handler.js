@@ -1,4 +1,7 @@
 import { keptShare, cutoutIsTooSmall } from './cutoutQuality.js';
+import { shippoAddress, quoteRates, findChoice, maxLabelCents, needsSignature } from './shippingRates.js';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Operator-only. Creates a trusted dealer's account, issues (or re-issues) their personal upload link, and opens a file they sent.
 // The link is shown once, here, because only its hash is stored: to get a link again, issue a new one, which cancels the old one.
@@ -79,6 +82,66 @@ export function createHandler({ createClient, env, randomToken = defaultToken, s
         const { data, error } = await client.rpc('issue_dealer_price_link', { p_dealer: dealerId, p_token_hash: await sha256(token), p_days: 7 });
         if (error) return reply({ error: error.message }, 400);
         return reply({ price_url: `${origin}/dealer/prices/${token}`, expires_days: 7, waiting: data?.waiting ?? null });
+      }
+
+      // Buys the shipping label for a paid dealer order, on the dealer's behalf, and emails the dealer the link to the label page. Same rules as a
+      // seller buying their own label (shippo-buy-label): only the service the buyer chose and paid for, held while a refund is open, never twice.
+      if (body.action === 'buy_label') {
+        if (!env('SHIPPO_API_KEY')) return reply({ error: 'Shipping is not connected yet.' }, 503);
+        const purchaseId = String(body.purchase_id || '');
+        if (!UUID_RE.test(purchaseId)) return reply({ error: 'Invalid request.' }, 400);
+        const { data: sale } = await client.from('purchases').select('id,seller_id,price_cents,platform_fee_cents,shipped_at,label_url,tracking_number,tracking_url,escrow_status,fulfillment_method,shipping_address,insured,insured_value_cents,shipping_provider,shipping_service,shipping_quote_cents,seller_pays_shipping,listings!purchases_listing_id_fkey(weight_oz,length_in,width_in,height_in)').eq('id', purchaseId).maybeSingle();
+        if (!sale) return reply({ error: 'Sale not found.' }, 404);
+        const { data: isDealer } = await client.rpc('is_trusted_dealer', { p_user: sale.seller_id });
+        if (isDealer !== true) return reply({ error: 'That sale is not from a Trusted dealer.' }, 400);
+        const sendLink = async () => { const { data, error } = await client.rpc('issue_dealer_label_link', { p_purchase: purchaseId, p_notify: true }); if (error) throw new Error(error.message); return data.label_page_url; };
+        if (sale.shipped_at) return reply({ label_page_url: await sendLink(), tracking_number: sale.tracking_number, already_bought: true });
+        if (sale.fulfillment_method !== 'ship') return reply({ error: 'This order is a pickup, so it has no label.' }, 400);
+        if (sale.escrow_status && sale.escrow_status !== 'held') return reply({ error: 'This order is no longer waiting to ship.' }, 409);
+        const { data: openRefund } = await client.from('refund_requests').select('id').eq('purchase_id', purchaseId).in('status', ['pending', 'contested', 'partial_offered', 'return_required', 'accepted']).limit(1);
+        if (openRefund?.length) return reply({ error: 'There is an open refund request on this order. Wait until it is resolved before shipping.' }, 409);
+        const stored = sale.listings;
+        const parcel = { weight_oz: Number(stored?.weight_oz), length_in: Number(stored?.length_in), width_in: Number(stored?.width_in), height_in: Number(stored?.height_in) };
+        if (!Object.values(parcel).every(n => Number.isFinite(n) && n > 0)) return reply({ error: 'This item has no package weight and size.' }, 400);
+        if (!sale.shipping_address) return reply({ error: 'This buyer has no shipping address on file.' }, 400);
+        const { data: sender } = await client.from('profiles').select('shipping_address').eq('id', sale.seller_id).maybeSingle();
+        if (!sender?.shipping_address) return reply({ error: 'Add the dealer\'s ship-from address first.' }, 400);
+        const { data: dealer } = await client.from('dealer_profiles').select('contact_email').eq('user_id', sale.seller_id).maybeSingle();
+        let quote;
+        try {
+          quote = await quoteRates({ shippoKey: env('SHIPPO_API_KEY'), fetchImpl: fetcher, from: shippoAddress(sender.shipping_address, dealer?.contact_email), to: shippoAddress(sale.shipping_address), parcel,
+            insurance: sale.insured ? { amount_cents: sale.insured_value_cents, content: 'Item' } : null, signature: needsSignature(sale.price_cents) });
+        } catch { return reply({ error: 'Shipping service is temporarily unavailable. Try again later.' }, 503); }
+        if (!quote.options.length) return reply({ error: 'Could not get shipping rates. Check both addresses and try again.' }, 400);
+        let picked, sellerCostCents = null;
+        if (sale.seller_pays_shipping) {
+          const room = Number(sale.price_cents) - Number(sale.platform_fee_cents);
+          picked = quote.options.find(option => option.amount_cents - option.insurance_cents > 0 && room - (option.amount_cents - option.insurance_cents) >= 0);
+          if (!picked) return reply({ error: 'No shipping service costs less than the payout from this sale.' }, 409);
+          sellerCostCents = picked.amount_cents - picked.insurance_cents;
+        } else if (sale.shipping_provider && sale.shipping_service) {
+          picked = findChoice(quote.options, { provider: sale.shipping_provider, service: sale.shipping_service });
+          if (!picked) return reply({ error: "The shipping service the buyer chose isn't available right now. Try again later." }, 409);
+          if (picked.amount_cents > maxLabelCents(sale.shipping_quote_cents ?? picked.amount_cents)) return reply({ error: 'The carrier price has changed a lot since checkout, so this label is paused.' }, 409);
+        } else picked = quote.options[0];
+        const transaction = await fetcher('https://api.goshippo.com/transactions/', { method: 'POST', headers: { Authorization: `ShippoToken ${env('SHIPPO_API_KEY')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ rate: picked.rate_id, label_file_type: 'PDF', async: false }) }).then(r => r.json());
+        if (transaction.status !== 'SUCCESS') return reply({ error: transaction.messages?.[0]?.text || 'Could not buy this label. Try again.' }, 400);
+        const { error: recordError } = await client.rpc('record_shipment', { p_purchase_id: purchaseId, p_seller_id: sale.seller_id, p_shippo_transaction_id: transaction.object_id, p_tracking_number: transaction.tracking_number, p_tracking_url: transaction.tracking_url_provider, p_label_url: transaction.label_url });
+        if (recordError) return reply({ error: `Label purchased, but could not be saved. Keep this tracking number: ${transaction.tracking_number}` }, 500);
+        if (sellerCostCents !== null) {
+          const { error: chargeError } = await client.rpc('set_seller_shipping_charge', { p_purchase_id: purchaseId, p_seller_id: sale.seller_id, p_charge_cents: sellerCostCents });
+          if (chargeError) { try { await client.rpc('notify_operator_alert', { p_event: 'Admin Alert: Payment Problem', p_properties: { summary: 'A free-shipping label was bought for a dealer but the dealer was not charged for it.', reference: purchaseId, detail: 'Label cost: ' + sellerCostCents + ' cents.' } }); } catch {} }
+        }
+        return reply({ label_page_url: await sendLink(), tracking_number: transaction.tracking_number });
+      }
+
+      // The label page link again (to copy and send by text). send:true also re-sends the email.
+      if (body.action === 'label_link') {
+        const purchaseId = String(body.purchase_id || '');
+        if (!UUID_RE.test(purchaseId)) return reply({ error: 'Invalid request.' }, 400);
+        const { data, error } = await client.rpc('issue_dealer_label_link', { p_purchase: purchaseId, p_notify: body.send === true });
+        if (error) return reply({ error: error.message }, 400);
+        return reply({ label_page_url: data.label_page_url });
       }
 
       // Removes the background from one of a dealer's photos (Photoroom, same service the app uses for sellers) and keeps the cutout in the dealer's own folder of

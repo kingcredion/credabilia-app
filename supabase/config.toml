@@ -64,6 +64,10 @@ verify_jwt = false
 # A dealer opens this from the one-time payout link an operator sends. The handler checks the link's token against its stored hash.
 verify_jwt = false
 
+[functions.dealer-label]
+# A dealer opens this from the label link an operator sends. The handler only accepts the link's own token.
+verify_jwt = false
+
 [functions.dealer-answer]
 # A dealer opens this from the Yes / No link in the buy-request email. The handler only accepts the link's own token.
 verify_jwt = false

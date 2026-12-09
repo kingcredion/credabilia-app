@@ -5,6 +5,11 @@ export async function sha256Hex(text) {
   return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+const field = (value, max) => String(value ?? '').trim().slice(0, max);
+export function cleanAddress(a) {
+  return { name: field(a?.name, 100), street1: field(a?.street1, 100), street2: field(a?.street2, 100), city: field(a?.city, 60), state: field(a?.state, 30), zip: field(a?.zip, 12), country: field(a?.country || 'US', 2), phone: field(a?.phone, 30) };
+}
+
 export function createHandler({ createClient, env, sha256 = sha256Hex }) {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
   const reply = (body, status = 200) => Response.json(body, { status, headers: { ...cors, 'Cache-Control': 'no-store' } });
@@ -30,7 +35,13 @@ export function createHandler({ createClient, env, sha256 = sha256Hex }) {
           if (item.photo_path) { const { data: signed } = await client.storage.from('listing-media').createSignedUrl(item.photo_path, 3600); photo = signed?.signedUrl || null; }
           items.push({ id: item.id, title: item.title, description: item.description, suggested_cents: item.suggested_cents, photo });
         }
-        return reply({ business_name: data.business_name, fee_bps: data.fee_bps, payouts_ready: !!data.payouts_ready, items });
+        return reply({ business_name: data.business_name, fee_bps: data.fee_bps, payouts_ready: !!data.payouts_ready, ship_from: data.ship_from || null, phone: data.phone || '', items });
+      }
+
+      if (body.action === 'ship_from') {
+        const { error } = await client.rpc('dealer_set_ship_from_via_price_link', { p_token_hash: hash, p_address: cleanAddress(body.address) });
+        if (error) return reply({ error: String(error.message || 'Could not save that.').slice(0, 160) }, 400);
+        return reply({ ok: true });
       }
 
       if (body.action === 'price' || body.action === 'pass') {

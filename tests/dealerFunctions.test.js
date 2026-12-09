@@ -5,6 +5,7 @@ import {createHandler as adminHandler} from '../supabase/functions/dealer-admin/
 import {createHandler as payoutHandler} from '../supabase/functions/dealer-payout/handler.js';
 import {createHandler as pricesHandler} from '../supabase/functions/dealer-prices/handler.js';
 import {createHandler as answerHandler} from '../supabase/functions/dealer-answer/handler.js';
+import {createHandler as labelHandler} from '../supabase/functions/dealer-label/handler.js';
 
 const DEALER = '11111111-1111-4111-8111-111111111111', LINK = '22222222-2222-4222-8222-222222222222';
 const TOKEN = 'a'.repeat(43);
@@ -306,7 +307,7 @@ const LISTING = '33333333-3333-4333-8333-333333333333';
 test('prices: open lists the dealer\'s items with a signed photo link, and never the photo path or any other account detail', async () => {
   const w = pricesWorld();
   const result = await (await w.handler(post({action: 'open', token: PRICE_TOKEN}))).json();
-  assert.deepEqual(result, {business_name: 'Sam Cards', fee_bps: 1500, payouts_ready: false, items: [{id: 'i1', title: 'Jersey', description: 'Signed.', suggested_cents: null, photo: 'https://signed.test/listing-media/' + DEALER + '/p.png'}]});
+  assert.deepEqual(result, {business_name: 'Sam Cards', fee_bps: 1500, payouts_ready: false, ship_from: null, phone: '', items: [{id: 'i1', title: 'Jersey', description: 'Signed.', suggested_cents: null, photo: 'https://signed.test/listing-media/' + DEALER + '/p.png'}]});
   assert.deepEqual(w.calls.rpc, [['use_dealer_price_link', {p_token_hash: 'hash:' + PRICE_TOKEN}]]);
   assert.equal((await pricesWorld({open: null}).handler(post({action: 'open', token: PRICE_TOKEN}))).status, 404);
   assert.equal((await pricesWorld().handler(post({action: 'open', token: 'short'}))).status, 404);
@@ -353,7 +354,7 @@ function answerWorld(result = {data: {state: 'open', title: 'Jersey', price_cent
 test('answer: opening only looks, tapping Yes or No answers once, and only a 64-character token is accepted', async () => {
   const w = answerWorld();
   const opened = await (await w.handler(post({action: 'open', token: ANSWER_TOKEN}))).json();
-  assert.deepEqual(opened, {state: 'open', title: 'Jersey', price_cents: 150000, business_name: 'Sam Cards', photo: 'https://signed.test/listing-media/' + DEALER + '/p.png'});
+  assert.deepEqual(opened, {state: 'open', title: 'Jersey', price_cents: 150000, business_name: 'Sam Cards', needs_ship_from: false, phone: '', photo: 'https://signed.test/listing-media/' + DEALER + '/p.png'});
   assert.deepEqual(w.calls[0], ['use_dealer_answer_link', {p_token: ANSWER_TOKEN, p_available: null}]);
   await w.handler(post({action: 'yes', token: ANSWER_TOKEN})); await w.handler(post({action: 'no', token: ANSWER_TOKEN}));
   assert.deepEqual(w.calls[1], ['use_dealer_answer_link', {p_token: ANSWER_TOKEN, p_available: true}]);
@@ -375,4 +376,98 @@ test('answer: the page, route, admin list and config are wired', async () => {
   assert.ok(app.includes("<DealerAnswerPage token={window.location.pathname.split('/')[3]}"));
   assert.ok(service.includes("rpc('admin_dealer_requests')") && service.includes("rpc('admin_answer_dealer_request'"));
   assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-answer]'));
+});
+
+const FULL_ADDRESS = {name: 'Sam', street1: '1 Main St', street2: '', city: 'Reno', state: 'NV', zip: '89501', phone: '555'};
+
+test('ship-from: the price and Yes pages pass a cleaned address to the database function for their own link, nothing else', async () => {
+  const prices = pricesWorld();
+  assert.equal((await prices.handler(post({action: 'ship_from', token: PRICE_TOKEN, address: {...FULL_ADDRESS, street1: '  1 Main St  ', extra: 'x'}}))).status, 200);
+  assert.deepEqual(prices.calls.rpc[0], ['dealer_set_ship_from_via_price_link', {p_token_hash: 'hash:' + PRICE_TOKEN, p_address: {name: 'Sam', street1: '1 Main St', street2: '', city: 'Reno', state: 'NV', zip: '89501', country: 'US', phone: '555'}}]);
+  const answers = answerWorld();
+  assert.equal((await answers.handler(post({action: 'ship_from', token: ANSWER_TOKEN, address: FULL_ADDRESS}))).status, 200);
+  assert.deepEqual(answers.calls[0][0], 'dealer_set_ship_from_via_answer_link'); assert.equal(answers.calls[0][1].p_token, ANSWER_TOKEN);
+  assert.equal((await answerWorld().handler(post({action: 'ship_from', token: 'short', address: FULL_ADDRESS}))).status, 404);
+});
+
+function labelWorld(data) {
+  const calls = [];
+  const client = {rpc: async (name, args) => { calls.push([name, args]); return {data, error: null}; }, storage: {from: bucket => ({createSignedUrl: async path => ({data: {signedUrl: 'https://signed.test/' + bucket + '/' + path}, error: null})})}};
+  return {calls, handler: labelHandler({createClient: () => client, env: n => 'x'})};
+}
+test('label page: shows the label, carrier and tracking for a valid link, 404 for an unknown or expired one', async () => {
+  const w = labelWorld({business_name: 'Sam Cards', title: 'Jersey', label_url: 'https://shippo.test/label.pdf', tracking_number: 'T1', tracking_url: 'https://track.test/T1', carrier: 'USPS', service: 'Priority Mail', delivered: false, photo_path: DEALER + '/p.png'});
+  const result = await (await w.handler(post({token: ANSWER_TOKEN}))).json();
+  assert.equal(result.label_url, 'https://shippo.test/label.pdf'); assert.equal(result.tracking_number, 'T1'); assert.equal(result.photo, 'https://signed.test/listing-media/' + DEALER + '/p.png');
+  assert.deepEqual(w.calls[0], ['use_dealer_label_link', {p_token: ANSWER_TOKEN}]);
+  assert.equal((await labelWorld(null).handler(post({token: ANSWER_TOKEN}))).status, 404);
+  assert.equal((await labelWorld({}).handler(post({token: 'nope'}))).status, 404);
+});
+
+// A small mock of the database client for buying a label: tables return what the test gives them; rpc calls are recorded.
+function buyWorld({sale = {}, refunds = [], sender = FULL_ADDRESS, dealer = true, shippo = {}} = {}) {
+  const calls = {rpc: [], fetch: []};
+  const saleRow = {id: PURCHASE, seller_id: DEALER, price_cents: 100000, platform_fee_cents: 15000, shipped_at: null, label_url: null, tracking_number: null, tracking_url: null, escrow_status: 'held', fulfillment_method: 'ship',
+    shipping_address: {name: 'Buyer', street1: '9 Oak', city: 'Austin', state: 'TX', zip: '73301', country: 'US'}, insured: false, insured_value_cents: null, shipping_provider: 'USPS', shipping_service: 'usps_priority', shipping_quote_cents: 900, seller_pays_shipping: false,
+    listings: {weight_oz: 20, length_in: 14, width_in: 12, height_in: 3}, ...sale};
+  const tables = {purchases: saleRow, profiles: {shipping_address: sender}, dealer_profiles: {contact_email: 'sam@example.test'}};
+  const query = table => { const chain = {select: () => chain, eq: () => chain, in: () => chain, limit: async () => ({data: table === 'refund_requests' ? refunds : []}), maybeSingle: async () => ({data: tables[table] ?? null})}; return chain; };
+  const client = {
+    auth: {getUser: async () => ({data: {user: {id: 'op'}}, error: null})},
+    rpc: async (name, args) => { calls.rpc.push([name, args]); if (name === 'is_operator') return {data: true}; if (name === 'is_trusted_dealer') return {data: dealer}; if (name === 'issue_dealer_label_link') return {data: {label_page_url: 'https://credabilia.com/dealer/label/' + 'L'.repeat(64)}, error: null}; return {data: {}, error: null}; },
+    from: query, storage: {from: () => ({})},
+  };
+  const fetcher = async (url, init) => {
+    calls.fetch.push([url, init?.body ? JSON.parse(init.body) : null]);
+    if (url.endsWith('/shipments/')) return Response.json(shippo.shipment || {object_id: 'shp', rates: [{object_id: 'r1', provider: 'USPS', amount: '9.00', servicelevel: {token: 'usps_priority', name: 'Priority Mail'}, estimated_days: 3}, {object_id: 'r2', provider: 'UPS', amount: '6.00', servicelevel: {token: 'ups_ground', name: 'Ground'}, estimated_days: 5}]});
+    if (url.endsWith('/transactions/')) return Response.json(shippo.transaction || {status: 'SUCCESS', object_id: 'tx1', tracking_number: 'TRK1', tracking_url_provider: 'https://track.test/TRK1', label_url: 'https://shippo.test/l.pdf'});
+    return Response.json({});
+  };
+  const handler = adminHandler({createClient: () => client, env: n => ({SUPABASE_URL: 'u', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', SHIPPO_API_KEY: 'k'})[n], randomToken: () => 'T'.repeat(43), sha256: async t => 'hash:' + t, fetcher});
+  return {calls, handler};
+}
+const PURCHASE = '44444444-4444-4444-8444-444444444444';
+const buy = (w, body = {}) => w.handler(post({action: 'buy_label', purchase_id: PURCHASE, ...body}, auth));
+
+test('buy label: buys only the service the buyer chose, records the shipment for the dealer, and emails the label link', async () => {
+  const w = buyWorld();
+  const response = await buy(w);
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.tracking_number, 'TRK1'); assert.match(result.label_page_url, /\/dealer\/label\/L{64}$/);
+  const transaction = w.calls.fetch.find(([url]) => url.endsWith('/transactions/'));
+  assert.equal(transaction[1].rate, 'r1', 'the buyer chose USPS Priority, not the cheaper UPS');
+  const record = w.calls.rpc.find(([name]) => name === 'record_shipment');
+  assert.deepEqual(record[1], {p_purchase_id: PURCHASE, p_seller_id: DEALER, p_shippo_transaction_id: 'tx1', p_tracking_number: 'TRK1', p_tracking_url: 'https://track.test/TRK1', p_label_url: 'https://shippo.test/l.pdf'});
+  assert.deepEqual(w.calls.rpc.find(([name]) => name === 'issue_dealer_label_link')[1], {p_purchase: PURCHASE, p_notify: true});
+  const shipment = w.calls.fetch.find(([url]) => url.endsWith('/shipments/'))[1];
+  assert.equal(shipment.address_from.city, 'Reno'); assert.equal(shipment.address_to.city, 'Austin');
+});
+
+test('buy label: refused for a non-operator, a non-dealer sale, a pickup, an open refund, a missing ship-from, and never buys twice', async () => {
+  assert.equal((await buyWorld().handler(post({action: 'buy_label', purchase_id: PURCHASE}))).status, 401);
+  assert.equal((await buy(buyWorld({dealer: false}))).status, 400);
+  assert.equal((await buy(buyWorld({sale: {fulfillment_method: 'pickup'}}))).status, 400);
+  assert.equal((await buy(buyWorld({refunds: [{id: 1}]}))).status, 409);
+  assert.equal((await buy(buyWorld({sender: null}))).status, 400);
+  assert.equal((await buy(buyWorld({sale: {escrow_status: 'released'}}))).status, 409);
+  assert.equal((await buy(buyWorld({sale: {listings: {weight_oz: null}}}))).status, 400);
+  for (const world of [buyWorld({dealer: false}), buyWorld({refunds: [{id: 1}]}), buyWorld({sender: null})]) { await buy(world); assert.equal(world.calls.fetch.length, 0, 'no carrier call was made'); }
+  const done = buyWorld({sale: {shipped_at: '2026-12-09T00:00:00Z', label_url: 'x', tracking_number: 'OLD'}});
+  const again = await (await buy(done)).json();
+  assert.equal(again.already_bought, true); assert.equal(done.calls.fetch.length, 0, 'a label already bought is not bought again');
+  assert.equal((await buy(buyWorld(), {purchase_id: 'nope'})).status, 400);
+  const pricey = buyWorld({shippo: {shipment: {object_id: 'shp', rates: [{object_id: 'r1', provider: 'USPS', amount: '20.00', servicelevel: {token: 'usps_priority', name: 'Priority Mail'}}]}}});
+  assert.equal((await buy(pricey)).status, 409, 'a label far above the quoted price is paused');
+});
+
+test('label link: the operator can fetch the page link again (send false by default), and the admin page, route and config are wired', async () => {
+  const w = buyWorld();
+  const result = await (await w.handler(post({action: 'label_link', purchase_id: PURCHASE}, auth))).json();
+  assert.match(result.label_page_url, /dealer\/label\//);
+  assert.deepEqual(w.calls.rpc.find(([name]) => name === 'issue_dealer_label_link')[1], {p_purchase: PURCHASE, p_notify: false});
+  const page = await read('src/Dealer.jsx'), app = await read('src/App.jsx');
+  assert.ok(page.includes('export function DealerLabelPage') && page.includes('Open the label (PDF)') && page.includes('Buy label and email') && page.includes('Dealer orders') && page.includes('Where do we ship from?'));
+  assert.ok(app.includes("<DealerLabelPage token={window.location.pathname.split('/')[3]}/>"));
+  assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-label]'));
 });
