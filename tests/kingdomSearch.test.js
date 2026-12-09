@@ -16,6 +16,7 @@ test('sitemap lists the Kingdom archive and each published story once, with real
   const kingdom = urls.filter(u => u.loc.includes('/kingdom'));
   assert.deepEqual(kingdom, [
     {loc: SITE + '/kingdom', lastmod: '2026-11-14'},
+    {loc: SITE + '/kingdom/videos'},
     {loc: SITE + '/kingdom/darth-vader-saber', lastmod: '2026-11-14'},
     {loc: SITE + '/kingdom/john-lennon-guitar', lastmod: '2026-11-14'},
   ]);

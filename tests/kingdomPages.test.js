@@ -14,11 +14,11 @@ const story = { slug: 'mantle-card', title: 'A <Mantle> card', description: 'Why
   sections: [{ heading: 'The sale', text: 'It sold for $1 & change.', source: 'https://www.example.com/a?b=1' }, { text: 'Bad link paragraph here.', source: 'javascript:alert(1)' }] };
 
 test('archive lists stories newest first from the database order and links each slug', async () => {
-  let asked;
-  const handler = createHandler({ env, fetcher: async url => { asked = url; return new Response(JSON.stringify([story, { slug: 'john-lennon-guitar', title: 'Lennon', description: 'd', published_on: '2026-11-14' }])); } });
+  const asked = [];
+  const handler = createHandler({ env, fetcher: async url => { asked.push(url); return new Response(JSON.stringify(url.includes('youtube_videos') ? [] : [story, { slug: 'john-lennon-guitar', title: 'Lennon', description: 'd', published_on: '2026-11-14' }])); } });
   const r = await run(handler, {});
   assert.equal(r.status, 200);
-  assert.match(asked, /order=published_on\.desc,created_at\.desc/);
+  assert.ok(asked.some(url => /kingdom_articles.*order=published_on\.desc,created_at\.desc/.test(url)));
   assert.ok(r.body.indexOf('/kingdom/mantle-card') < r.body.indexOf('/kingdom/john-lennon-guitar'));
   assert.match(r.body, /A &lt;Mantle&gt; card/);
 });

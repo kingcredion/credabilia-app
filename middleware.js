@@ -309,6 +309,8 @@ export function sitemapUrls(data, origin = SITE_ORIGIN) {
     const stories = data.kingdom_articles.filter(k => typeof k?.slug === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(k.slug));
     const dates = stories.map(k => day(k.updated_at || k.published_on)).filter(Boolean).sort();
     urls.push({ loc: `${origin}/kingdom`, lastmod: dates[dates.length - 1] || '' });
+    // The channel's videos page (api/kingdom.js). It changes with every upload, so it carries no date of its own.
+    urls.push({ loc: `${origin}/kingdom/videos` });
     for (const k of stories) urls.push({ loc: `${origin}/kingdom/${k.slug}`, lastmod: day(k.updated_at || k.published_on) });
   }
   // Every address exactly once, even if two sources ever name the same page.
