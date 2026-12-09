@@ -539,6 +539,13 @@ export function makeService() {
     async adminDealerUploads(dealerId) { return unwrap(await client.rpc('admin_dealer_uploads', { p_dealer: dealerId })); },
     async adminUpdateDealer(dealerId, d) { return unwrap(await client.rpc('admin_update_dealer', { p_user: dealerId, p_business_name: d.business_name, p_phone: d.phone || null, p_notes: d.notes || '', p_active: !!d.active, p_fee_bps: d.fee_bps, p_agreement_accepted: !!d.agreement_accepted })); },
     async adminMarkDealerUploads(ids, status) { return unwrap(await client.rpc('admin_mark_dealer_uploads', { p_ids: ids, p_status: status })); },
+    // Sends one dealer photo (already resized to a JPEG) to have its background removed; the cleaned picture is kept with the dealer's upload.
+    async adminDealerCutout(uploadId, blob) {
+      const form = new FormData(); form.append('action', 'cutout'); form.append('upload_id', uploadId); form.append('image', blob, 'photo.jpg');
+      const {data,error}=await invokeFn('dealer-admin',{body:form});
+      if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not remove the background. Try again.'); }
+      return data;
+    },
     async adminDealerAction(body) {
       const {data,error}=await invokeFn('dealer-admin',{body});
       if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not do that. Try again.'); }

@@ -224,3 +224,68 @@ test('payout link: the page, route and function are wired, hidden from search, a
   assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-payout]'));
   assert.ok((await read('src/service.js')).includes("verifyOtp({ token_hash: tokenHash, type: 'magiclink' })"));
 });
+
+function cutoutWorld({operator = true, upload = {id: UPLOAD, dealer_id: DEALER, mime_type: 'image/jpeg', cleaned_path: null}, photoroom = {ok: true, bytes: new Uint8Array(5000).fill(7)}, key = 'pk'} = {}) {
+  const calls = {rpc: [], uploaded: [], photoroom: []};
+  const make = role => ({
+    auth: {getUser: async () => ({data: {user: {id: 'op'}}, error: null})},
+    rpc: async (name, args) => { calls.rpc.push([role, name, args]); if (name === 'is_operator') return {data: operator}; return {data: null, error: null}; },
+    from: () => ({select: () => ({eq: () => ({maybeSingle: async () => ({data: upload})})})}),
+    storage: {from: bucket => ({
+      upload: async (path, bytes, opts) => { calls.uploaded.push([bucket, path, opts]); return {error: null}; },
+      createSignedUrl: async path => ({data: {signedUrl: 'https://signed.test/' + path}, error: null}),
+    })},
+  });
+  const fetcher = async (url, init) => { calls.photoroom.push([url, init.headers['x-api-key']]); return photoroom.ok ? new Response(photoroom.bytes, {status: 200}) : new Response('no', {status: 500}); };
+  return {calls, handler: adminHandler({createClient: (u, k, opts) => make(opts?.global ? 'user' : 'service'), env: n => ({SUPABASE_URL: 'u', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', PHOTOROOM_API_KEY: key})[n], fetcher})};
+}
+const UPLOAD = '22222222-2222-4222-8222-222222222222';
+const JPEG = new Uint8Array(3000).fill(1); JPEG[0] = 255; JPEG[1] = 216; JPEG[2] = 255;
+function cutoutRequest(bytes = JPEG, {action = 'cutout', upload_id = UPLOAD, headers = auth} = {}) {
+  const form = new FormData(); form.append('action', action); form.append('upload_id', upload_id); if (bytes) form.append('image', new Blob([bytes], {type: 'image/jpeg'}), 'photo.jpg');
+  return new Request('https://x.test/f', {method: 'POST', headers, body: form});
+}
+
+test('cutout: only an operator, only a real JPEG, only a recorded dealer photo', async () => {
+  assert.equal((await cutoutWorld({operator: false}).handler(cutoutRequest())).status, 403);
+  assert.equal((await cutoutWorld().handler(cutoutRequest(JPEG, {headers: {}}))).status, 401);
+  assert.equal((await cutoutWorld().handler(cutoutRequest(new Uint8Array(3000).fill(9)))).status, 400, 'not a JPEG');
+  assert.equal((await cutoutWorld().handler(cutoutRequest(new Uint8Array(6 * 1024 * 1024).fill(255)))).status, 400, 'over 5 MB');
+  assert.equal((await cutoutWorld().handler(cutoutRequest(JPEG, {upload_id: 'nope'}))).status, 400);
+  assert.equal((await cutoutWorld({upload: null}).handler(cutoutRequest())).status, 404);
+  assert.equal((await cutoutWorld({upload: {id: UPLOAD, dealer_id: DEALER, mime_type: 'application/pdf'}}).handler(cutoutRequest())).status, 404, 'a spreadsheet or PDF is not a photo');
+  const none = cutoutWorld({key: ''});
+  assert.equal((await none.handler(cutoutRequest())).status, 503); assert.equal(none.calls.photoroom.length, 0);
+});
+
+test('cutout: the cleaned picture is kept in the dealer\'s own folder, recorded with the upload, and nothing is kept when the cleaning fails', async () => {
+  const w = cutoutWorld();
+  const response = await w.handler(cutoutRequest());
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.match(result.path, new RegExp('^' + DEALER + '/[0-9a-f-]{36}\\.png$'));
+  assert.equal(result.url, 'https://signed.test/' + result.path);
+  assert.deepEqual(w.calls.uploaded.map(([bucket, path, opts]) => [bucket, path, opts.contentType]), [['listing-media', result.path, 'image/png']]);
+  assert.deepEqual(w.calls.rpc.find(([, name]) => name === 'record_dealer_cleanup'), ['service', 'record_dealer_cleanup', {p_upload: UPLOAD, p_path: result.path}]);
+  assert.deepEqual(w.calls.photoroom, [['https://sdk.photoroom.com/v1/segment', 'pk']]);
+  const failed = cutoutWorld({photoroom: {ok: false}});
+  assert.equal((await failed.handler(cutoutRequest())).status, 502);
+  assert.equal(failed.calls.uploaded.length, 0); assert.equal(failed.calls.rpc.filter(([, n]) => n === 'record_dealer_cleanup').length, 0);
+});
+
+test('cutout: the cleaned photo can be opened again by an operator, and the page offers the button for photos only', async () => {
+  const w = cutoutWorld({upload: {cleaned_path: DEALER + '/abc.png'}});
+  const open = await w.handler(new Request('https://x.test/f', {method: 'POST', headers: auth, body: JSON.stringify({action: 'cleaned_file', upload_id: UPLOAD})}));
+  assert.equal((await open.json()).url, 'https://signed.test/' + DEALER + '/abc.png');
+  assert.equal((await cutoutWorld({upload: {cleaned_path: null}}).handler(new Request('https://x.test/f', {method: 'POST', headers: auth, body: JSON.stringify({action: 'cleaned_file', upload_id: UPLOAD})}))).status, 404);
+  const page = await read('src/Dealer.jsx');
+  assert.ok(page.includes("u.mime_type.startsWith('image/')") && page.includes('Remove background') && page.includes('View cleaned') && page.includes('shrinkToJpeg(original)'));
+  assert.ok((await read('src/service.js')).includes("form.append('upload_id', uploadId)"));
+  assert.ok((await read('supabase/functions/dealer-admin/cutoutQuality.js')) === await read('supabase/functions/remove-background/cutoutQuality.js'), 'the quality check is the same one the app uses');
+});
+
+test('photo tips: every upload page shows how to take the photos, with the same guide picture the app shows sellers', async () => {
+  const page = await read('src/Dealer.jsx');
+  assert.ok(page.includes('<PhotoTips/>') && page.includes('/brand/credabilia-jersey-photo-guide-v1-optimized.webp') && page.includes('Plain background.') && page.includes('Extra close-ups'));
+  await read('public/brand/credabilia-jersey-photo-guide-v1-optimized.webp');
+});

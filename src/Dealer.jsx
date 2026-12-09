@@ -51,6 +51,21 @@ export function PayoutCard({ ready, first }) {
   </section>;
 }
 
+// How to take the photos. We remove the background from the main photo, so the item has to stand out: the same guide picture the app shows sellers.
+export function PhotoTips() {
+  return <section className="dealer-tips" aria-label="How to take your photos">
+    <h2>How to take your photos</h2>
+    <p>We clean up the main photo and remove the background for you, so the item needs to stand out.</p>
+    <img src="/brand/credabilia-jersey-photo-guide-v1-optimized.webp" width="800" height="560" alt="Example: a photo cropped too close to the item versus one showing the full item with space around it" loading="lazy" decoding="async"/>
+    <ul>
+      <li><strong>Show the whole item</strong> with a little space around it. Not too close.</li>
+      <li><strong>Plain background.</strong> A wall, table or floor. Take it out of the display case or off the shelf if you can.</li>
+      <li><strong>No glare.</strong> Glass and flash make reflections. Turn the flash off and shoot straight on.</li>
+      <li><strong>Extra close-ups</strong> of the signature and of any certificate sticker or hologram.</li>
+    </ul>
+  </section>;
+}
+
 // The page behind a dealer's personal link. The link in the address is the only credential: it can send files to this dealer's account and nothing more.
 // It signs nobody in, so the "see my items" button is an ordinary sign-in.
 export function DealerUploadPage({ token }) {
@@ -133,6 +148,7 @@ export function DealerUploadPage({ token }) {
       : <><img className="dealer-art" src="/brand/dealer/dealer-upload-header-v1.webp" width="1600" height="600" alt="King Credion with boxed memorabilia and a camera"/>
         <h1>Add more items{name ? `, ${name}` : ''}</h1>
         <p>Photos, spreadsheets, PDFs. Send as many as you like.</p></>}
+    <PhotoTips/>
     <div className={`dealer-drop${over ? ' is-over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}>
       <button type="button" className="primary" onClick={() => input.current?.click()} disabled={phase === 'uploading'}>{picked.length ? 'Add more photos or files' : 'Choose photos or files'}</button>
       <input ref={input} type="file" multiple accept="image/*,.heic,.heif,.pdf,.csv,.xls,.xlsx,.txt" aria-label="Choose photos or files" onChange={e => { addFiles(e.target.files); e.target.value = ''; }}/>
@@ -181,6 +197,15 @@ export function DealerPayoutPage({ token, service }) {
   return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
 }
 
+// Photos are resized to 1800 px on the long side before cleaning, exactly as the app does for sellers, so the result is small enough to use as a main photo.
+export async function shrinkToJpeg(blob, longest = 1800) {
+  const bitmap = await createImageBitmap(blob);
+  const scale = Math.min(1, longest / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas'); canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => canvas.toBlob(out => out ? resolve(out) : reject(new Error('Could not prepare the photo.')), 'image/jpeg', 0.88));
+}
+
 const money = bps => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
 const when = value => value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'never';
 const size = bytes => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -199,6 +224,12 @@ export function DealerAdmin({ service }) {
   const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
   const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); return; } setUploads(await service.adminDealerUploads(dealer.user_id) || []); setOpen(dealer.user_id); });
   const openFile = upload => run(async () => { const result = await service.adminDealerAction({ action: 'file', path: upload.storage_path }); window.open(result.url, '_blank', 'noopener,noreferrer'); });
+  const cleanPhoto = (dealer, upload) => run(async () => {
+    const original = await (await fetch((await service.adminDealerAction({ action: 'file', path: upload.storage_path })).url)).blob();
+    await service.adminDealerCutout(upload.id, await shrinkToJpeg(original));
+    setUploads(await service.adminDealerUploads(dealer.user_id) || []);
+  });
+  const openCleaned = upload => run(async () => { const result = await service.adminDealerAction({ action: 'cleaned_file', upload_id: upload.id }); window.open(result.url, '_blank', 'noopener,noreferrer'); });
   const mark = (dealer, ids, status) => run(async () => { await service.adminMarkDealerUploads(ids, status); setUploads(await service.adminDealerUploads(dealer.user_id) || []); await load(); });
   const save = e => { e.preventDefault(); run(async () => { await service.adminUpdateDealer(edit.user_id, { ...edit, phone: edit.contact_phone, fee_bps: Math.round(Number(edit.fee_percent) * 100) }); setEdit(null); await load(); }); };
 
@@ -234,7 +265,8 @@ export function DealerAdmin({ service }) {
         </tr>
         {open === d.user_id && <tr><td colSpan={7}>{uploads.length === 0 ? <p className="field-note">Nothing uploaded yet.</p> : <>
           <ul className="dealer-list dealer-files">{uploads.map(u => <li key={u.id}>
-            <button type="button" className="text-button" onClick={() => openFile(u)}>{u.file_name}</button><span>{size(u.size_bytes)} · {when(u.created_at)} · {u.status}</span>
+            <button type="button" className="text-button" onClick={() => openFile(u)}>{u.file_name}</button><span>{size(u.size_bytes)} · {when(u.created_at)} · {u.status}{u.cleaned_path ? ' · background removed' : ''}</span>
+            {u.mime_type.startsWith('image/') && (u.cleaned_path ? <button type="button" className="text-button" onClick={() => openCleaned(u)}>View cleaned</button> : <button type="button" className="text-button" disabled={busy} onClick={() => cleanPhoto(d, u)}>{busy ? 'Working…' : 'Remove background'}</button>)}
             {u.status === 'new' ? <button type="button" className="text-button" onClick={() => mark(d, [u.id], 'imported')}>Mark done</button> : <button type="button" className="text-button" onClick={() => mark(d, [u.id], 'new')}>Mark new</button>}
           </li>)}</ul>
           {uploads.some(u => u.status === 'new') && <button type="button" className="text-button" onClick={() => mark(d, uploads.filter(u => u.status === 'new').map(u => u.id), 'imported')}>Mark all done</button>}</>}</td></tr>}

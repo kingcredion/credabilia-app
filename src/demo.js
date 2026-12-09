@@ -721,6 +721,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async adminDealerUploads() { requireUser(); return []; },
     async adminUpdateDealer() { throw new Error('Dealers require the connected app. Not available in this practice preview.'); },
     async adminMarkDealerUploads() { throw new Error('Dealers require the connected app. Not available in this practice preview.'); },
+    async adminDealerCutout() { throw new Error('Dealers require the connected app. Not available in this practice preview.'); },
     async signInWithTokenHash() { throw new Error('Not available in this practice preview.'); },
     async adminDealerAction() { throw new Error('Dealers require the connected app. Not available in this practice preview.'); },
     async adminPodcastSetHidden() { throw new Error('Podcast pages require the connected app. Not available in this practice preview.'); },

@@ -46,3 +46,11 @@
 .dealer-stripe img { height: 30px; width: auto; display: block; }
 .dealer-payouts-ok { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #0b6b4f; font-weight: 600; font-size: 15px !important; }
 .dealer-badge-big { align-self: center; width: clamp(150px, 42vw, 200px); height: auto; margin: -4px 0; filter: drop-shadow(0 6px 14px rgba(11, 107, 79, .28)); }
+
+.dealer-tips { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; border: 2px solid #0b6b4f; border-radius: 16px; background: #fff; text-align: center; }
+.dealer-tips h2 { margin: 0; font-size: clamp(18px, 3.6vw, 22px); }
+.dealer-tips p { margin: 0; font-size: 15px; }
+.dealer-tips img { width: 100%; max-width: 420px; height: auto; border-radius: 10px; }
+.dealer-tips ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; text-align: left; font-size: 15px; width: 100%; max-width: 420px; }
+.dealer-tips li { padding-left: 22px; position: relative; }
+.dealer-tips li::before { content: '✓'; position: absolute; left: 0; color: #0b6b4f; font-weight: 800; }

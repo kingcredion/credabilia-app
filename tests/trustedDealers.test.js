@@ -271,3 +271,19 @@ test('PAYOUT LINK: nobody but the service can touch it, a switched-off dealer ca
   await w.as(S, 'service_role');
   assert.equal((await w.db.query('select public.use_dealer_payout_link($1) as r', [await sha('payout-x')])).rows[0].r, null);
 });
+
+test('CLEANED PHOTOS: only the server role records one, it must be in that dealer\'s own folder, and the operator list shows it', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await w.as(S, 'service_role');
+  const id = (await w.raw("insert into public.dealer_uploads(dealer_id,storage_path,file_name,mime_type,size_bytes) values($1,$2,'a.jpg','image/jpeg',10) returning id", [S, S + '/link/original-a.jpg'])).rows[0].id;
+  await w.as(S, 'service_role');
+  await assert.rejects(w.db.query('select public.record_dealer_cleanup($1,$2)', [id, S + '/not-a-uuid.png']), /not a cleaned-photo path/);
+  await assert.rejects(w.db.query('select public.record_dealer_cleanup($1,$2)', [id, B1 + '/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png']), /not a cleaned-photo path/);
+  const good = S + '/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png';
+  await w.db.query('select public.record_dealer_cleanup($1,$2)', [id, good]);
+  for (const role of ['anon', 'authenticated']) { await w.as(S, role); await assert.rejects(w.db.query('select public.record_dealer_cleanup($1,$2)', [id, good]), /permission denied/); }
+  await w.as(OP);
+  const files = (await w.db.query('select public.admin_dealer_uploads($1) as r', [S])).rows[0].r;
+  assert.equal(files[0].cleaned_path, good);
+});

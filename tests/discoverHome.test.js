@@ -39,11 +39,12 @@ test('one headline, two actions, real items; the mascot is a helper and the app 
   assert.match(brand, /\{!plain && <img className="brand-tagline"/, 'the Kingdom lockup stays everywhere else');
 });
 
-test('the store badges are at the top for signed-out website visitors on the home page only, and are not repeated lower down for them', async () => {
+test('the store badges are at the top for signed-out website visitors on the home page only, and are also at the bottom, next to the podcast badge, for everyone on the website', async () => {
   const app = await read('src/App.jsx'), css = await read('src/discover.css');
   assert.match(app, /const showTopBadges = authReady && !session && !isNativeApp\(\) && workspace === 'collector' && !selectedId;/);
   assert.equal(app.split('<TopStoreBadges/>').length - 1, 1);
-  assert.match(app, /<section className="get-app">[^\n]*\{session && <><a className="app-store-download"[^\n]*<\/>\}<a className="podcast-badge"/);
+  assert.match(app, /<section className="get-app">[^\n]*<div className="store-links"><a className="app-store-download"[^\n]*Get it on Google Play[^\n]*<a className="podcast-badge"/);
+  assert.doesNotMatch(app, /\{session && <><a className="app-store-download"/, 'signed-out visitors get the bottom badges too');
   assert.match(source, /href=\{APP_STORE_URL\}[\s\S]*app-store-badge-en\.svg[\s\S]*playStoreUrl\('home_header'\)[\s\S]*google-play-official-en\.png/);
   assert.match(css, /\.top-badges \.badge-apple img \{ width: 120px; height: 40px; \}/, 'no smaller than 40px');
 });
