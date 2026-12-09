@@ -1,0 +1,48 @@
+/* Trusted dealer: the upload page a dealer reaches from their emailed link, the badge on their items, and the staff Dealers tab. */
+.dealer-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--surface-2-border); color: var(--text); font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.dealer-badge img { display: block; width: 22px; height: 22px; }
+.dealer-badge-row { margin: 6px 0 2px; }
+
+.dealer-page { min-height: 100vh; background: #fdf3df; color: #243c48; display: flex; justify-content: center; padding: 20px 16px 48px; }
+.dealer-card { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+.dealer-card .dealer-art { width: 100%; height: auto; border-radius: 20px; display: block; }
+.dealer-card h1 { margin: 0; font-size: clamp(26px, 5vw, 36px); line-height: 1.15; }
+.dealer-card p { margin: 0; font-size: 17px; line-height: 1.45; }
+.dealer-card .dealer-muted { color: #5b6c75; font-size: 15px; }
+.dealer-drop { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 16px; border: 2px dashed #b99a4b; border-radius: 20px; background: #fffaf0; }
+.dealer-drop.is-over { background: #fff1cf; border-color: #08745c; }
+.dealer-drop .primary { min-height: 56px; font-size: 18px; padding-inline: 28px; }
+.dealer-drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dealer-notes { display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 15px; }
+.dealer-notes textarea { min-height: 84px; border-radius: 12px; border: 1px solid #d7c9a5; padding: 10px 12px; font: inherit; background: #fff; color: #243c48; resize: vertical; }
+.dealer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14.5px; }
+.dealer-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid #eadfc4; }
+.dealer-picked li { background: #0b6b4f; border-color: #08573f; color: #fff; align-items: center; }
+.dealer-picked .dealer-file-name { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; }
+.dealer-picked .dealer-file-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dealer-picked .dealer-file-name svg { flex: none; color: #f3d77a; }
+.dealer-picked .text-button { color: #fff; opacity: .9; }
+.dealer-picked .text-button:hover { opacity: 1; text-decoration: underline; }
+.dealer-list .is-error { color: #a3271f; }
+.dealer-progress { height: 10px; border-radius: 999px; background: #eadfc4; overflow: hidden; }
+.dealer-progress span { display: block; height: 100%; background: #08745c; transition: width .2s ease; }
+.dealer-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.dealer-actions .text-button { min-height: 44px; }
+.dealer-stores { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.dealer-stores img { height: 44px; width: auto; display: block; }
+
+.admin-dealers .dealer-new { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; }
+.admin-dealers .dealer-link-box { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--surface-2-border); border-radius: 12px; background: var(--surface-2); word-break: break-all; }
+.admin-dealers .dealer-edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.admin-dealers .dealer-files li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.dealer-payouts { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px 22px; border: 2px solid #0b6b4f; border-radius: 20px; background: #fffaf0; }
+.dealer-payouts.is-first { background: #fff; box-shadow: 0 6px 24px rgba(11, 107, 79, .18); }
+.dealer-payouts img:first-child { width: min(100%, 300px); height: auto; }
+.dealer-payouts h2 { margin: 0; font-size: clamp(20px, 4vw, 26px); }
+.dealer-payouts p { font-size: 16px; }
+.dealer-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 12px; font-size: 17px; font-weight: 700; text-decoration: none; }
+.dealer-stripe { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; color: #5b6c75; font-size: 14px !important; }
+.dealer-stripe img { height: 30px; width: auto; display: block; }
+.dealer-payouts-ok { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #0b6b4f; font-weight: 600; font-size: 15px !important; }
+.dealer-badge-big { align-self: center; width: clamp(150px, 42vw, 200px); height: auto; margin: -4px 0; filter: drop-shadow(0 6px 14px rgba(11, 107, 79, .28)); }

@@ -119,6 +119,8 @@ function detailPairs(item) {
 
 // schema.org Product for one listing, so Google can show price and availability. Only facts the listing already states publicly; a giveaway prize has no offer because it is not for sale.
 export function productJsonLd(item, pageUrl, image) {
+  // A giveaway prize is not for sale, so it has no price to show. Google rejects a Product with no offer, review or rating (Search Console, December 2026), so the prize page is described as a plain page instead.
+  if (item.giveaway_prize) return { '@context': 'https://schema.org', '@type': 'WebPage', name: item.title, description: shorten(`Giveaway prize, not for sale. ${item.description || ''}`, 500), url: pageUrl, ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: image } } : {}) };
   const props = detailPairs(item).map(([name, value]) => ({ '@type': 'PropertyValue', name, value }));
   const offer = {
     '@type': 'Offer',

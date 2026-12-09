@@ -188,6 +188,8 @@ export function makeService() {
       const result = await this.signInWithEmail(APP_REVIEW_EMAIL);
       if (!result?.signedIn) throw new Error('Review sign-in is not available right now.');
     },
+    // The dealer payout link's page hands over a one-time sign-in token for that dealer's own account.
+    async signInWithTokenHash(tokenHash) { unwrap(await client.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' })); },
     async verifyEmailCode(email, code) {
       const token = cleanEmailCode(code);
       if (token.length < EMAIL_CODE_MIN || token.length > EMAIL_CODE_MAX) throw new Error('Enter the 6-digit code from your email.');
@@ -533,6 +535,15 @@ export function makeService() {
     async adminPodcastOverview() { return unwrap(await client.rpc('admin_podcast_overview')); },
     async adminPodcastSetIndex(guid, state) { return unwrap(await client.rpc('admin_podcast_set_index', { p_guid: guid, p_state: state || null })); },
     async adminPodcastSetHidden(guid, hidden) { return unwrap(await client.rpc('admin_podcast_set_hidden', { p_guid: guid, p_hidden: !!hidden })); },
+    async adminDealers() { return unwrap(await client.rpc('admin_dealers')); },
+    async adminDealerUploads(dealerId) { return unwrap(await client.rpc('admin_dealer_uploads', { p_dealer: dealerId })); },
+    async adminUpdateDealer(dealerId, d) { return unwrap(await client.rpc('admin_update_dealer', { p_user: dealerId, p_business_name: d.business_name, p_phone: d.phone || null, p_notes: d.notes || '', p_active: !!d.active, p_fee_bps: d.fee_bps, p_agreement_accepted: !!d.agreement_accepted })); },
+    async adminMarkDealerUploads(ids, status) { return unwrap(await client.rpc('admin_mark_dealer_uploads', { p_ids: ids, p_status: status })); },
+    async adminDealerAction(body) {
+      const {data,error}=await invokeFn('dealer-admin',{body});
+      if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not do that. Try again.'); }
+      return data;
+    },
     async adminResolveReport(reportId, status, note, removeListing) { return unwrap(await client.rpc('admin_resolve_report', { p_report_id: reportId, p_status: status, p_note: note || null, p_remove_listing: !!removeListing })); },
     async adminListSupportConversations() { return unwrap(await client.rpc('admin_list_support_conversations')); },
     async adminGetSupportThread(userId) { return unwrap(await client.rpc('admin_get_support_thread', { p_user_id: userId })); },

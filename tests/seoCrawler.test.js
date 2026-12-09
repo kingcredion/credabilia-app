@@ -86,6 +86,9 @@ test('SEO text is derived from real fields, never invents anything, and keeps de
 test('the giveaway prize is described honestly: not for sale, no offer, no category link, a link to the rules', async () => {
   const prize = {...ITEM, title: 'Michael Vick #7 Football Jersey', giveaway_prize: true};
   assert.equal(productJsonLd({...prize, id: ID}, 'https://credabilia.com/item/' + ID, null).offers, undefined, 'a prize has no price or availability');
+  const prizeData = productJsonLd({...prize, id: ID}, 'https://credabilia.com/item/' + ID, null);
+  assert.notEqual(prizeData['@type'], 'Product', 'Google rejects a Product with no offer, review or rating, so the prize is a plain page');
+  assert.equal(productJsonLd({...ITEM, id: ID}, 'https://credabilia.com/item/' + ID, null)['@type'], 'Product', 'a real listing is still a Product with an offer');
   assert.match(listingSeo(prize).description, /prize in the Credabilia giveaway\. Not for sale\./);
   const f = withFetch({get_listing_preview: () => ({body: prize}), seo_listing_index: () => ({body: [{id: OTHER, title: 'Should not appear', price_cents: 1}]})});
   try {

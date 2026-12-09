@@ -55,3 +55,15 @@ verify_jwt = false
 [functions.listing-video]
 # Mux's webhook calls this without a Supabase sign-in; it checks Mux's signature instead, and app requests check the member's sign-in themselves.
 verify_jwt = false
+
+[functions.dealer-upload]
+# A dealer opens this from the personal link in their email, with no sign-in. The handler checks the link's token against its stored hash.
+verify_jwt = false
+
+[functions.dealer-payout]
+# A dealer opens this from the one-time payout link an operator sends. The handler checks the link's token against its stored hash.
+verify_jwt = false
+
+[functions.dealer-admin]
+# The handler validates the caller's JWT through auth.getUser() and requires an operator.
+verify_jwt = false

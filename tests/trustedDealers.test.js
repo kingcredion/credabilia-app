@@ -1,0 +1,273 @@
+import {test} from 'node:test';
+import {PLATFORM_STUBS, forPglite} from './support/platformStubs.js';
+import assert from 'node:assert/strict';
+import {readFile, readdir} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+import {vector} from '@electric-sql/pglite/vector';
+
+const MIGRATIONS = (await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(f => f.endsWith('.sql')).sort();
+
+async function freshDb() {
+  const db = new PGlite({extensions:{vector}});
+  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create schema storage;create schema extensions;
+    create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}',raw_app_meta_data jsonb default '{}',created_at timestamptz default now());
+    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+    create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text,unique(bucket_id,name));
+    alter table storage.objects enable row level security;
+    grant usage on schema public,auth,storage to anon,authenticated;grant select,insert,delete,update on storage.objects to anon,authenticated;
+    create schema vault;
+    create table vault.secrets(id uuid primary key default gen_random_uuid(),name text unique,secret text,description text,created_at timestamptz not null default now());
+    create view vault.decrypted_secrets as select id,name,secret as decrypted_secret from vault.secrets;
+    create function vault.create_secret(p_secret text,p_name text,p_description text default null) returns uuid language plpgsql as $$
+      declare new_id uuid; begin insert into vault.secrets(name,secret,description) values(p_name,p_secret,p_description) returning id into new_id; return new_id; end;$$;
+    create function public.gen_random_bytes(p_len integer) returns bytea language sql as $$select decode(md5(random()::text||clock_timestamp()::text),'hex')$$;
+    create schema net;
+    create table net._http_calls(id serial primary key,url text,body jsonb,headers jsonb,called_at timestamptz default now());
+    create function net.http_post(url text,body jsonb default null,headers jsonb default null,timeout_milliseconds integer default null) returns bigint
+      language plpgsql as $$ declare new_id bigint; begin insert into net._http_calls(url,body,headers) values(url,body,headers) returning id into new_id; return new_id; end; $$;`);
+  await db.exec(PLATFORM_STUBS);
+  for (const file of MIGRATIONS) { const sql = await readFile(new URL('../supabase/migrations/'+file, import.meta.url), 'utf8'); await db.exec(forPglite(sql)); }
+  async function as(actor, role = 'authenticated') { await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false)", [actor || '']); await db.exec('set role ' + role); }
+  async function raw(sql, params) { await db.exec('reset role'); return db.query(sql, params); }
+  return {db, as, raw};
+}
+
+const ADDRESS = {name: 'Jamie Buyer', street1: '123 Main St', city: 'Springfield', state: 'IL', zip: '62704', country: 'US'};
+const OP = '00000000-0000-4000-8000-0000000000a1', S = '11111111-1111-4111-8111-111111111111', B1 = '22222222-2222-4222-8222-222222222222', B2 = '33333333-3333-4333-8333-333333333333';
+let counter = 0;
+const uid = () => '99999999-0000-4000-8000-' + String(++counter).padStart(12, '0');
+
+async function member(raw, email, {verified = true} = {}) {
+  const id = uid();
+  await raw('insert into auth.users(id,email,email_confirmed_at) values($1,$2,$3)', [id, email, verified ? new Date().toISOString() : null]);
+  return id;
+}
+
+// A world with an operator, a seller, two buyers, and a finished auction ready to be paid for.
+async function world() {
+  const ctx = await freshDb(); const {db, as, raw} = ctx;
+  await raw('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now()),($3,$4,now()),($5,$6,now()),($7,$8,now())', [OP, 'operator@example.test', S, 'seller@example.test', B1, 'buyer1@example.test', B2, 'buyer2@example.test']);
+  await raw('insert into public.operators(user_id) values($1)', [OP]);
+  for (const [id, fp] of [[B1, 'fp_b1_000001'], [B2, 'fp_b2_000002']]) await raw("insert into public.payment_fingerprints(user_id,kind,fingerprint) values($1,'card',$2)", [id, fp]);
+  await as(S);
+  await db.query('select public.save_shipping_address($1)', [{...ADDRESS, name: 'Sam Seller'}]);
+  await db.query("select public.save_stripe_account('acct_test_seller')");
+  await as(S, 'service_role');
+  await db.query("select public.update_stripe_account_status('acct_test_seller',true,true)");
+  let n = 0;
+  ctx.sale = async (buyer = B1, {credit = 0, cents = 80000} = {}) => {
+    n++;
+    const path = S + `/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa${String(n).padStart(4, '0')}.png`;
+    await as(S); await raw("insert into storage.objects(bucket_id,name) values('listing-media',$1)", [path]);
+    const id = (await db.query("select public.create_listing_with_details('Signed helmet','A fictional listing for testing.','Sports',$1,'',null,null,null,$2,'{}','[]',40,12,12,12,false,p_listing_type=>'auction',p_auction_days=>5) as id", [cents, JSON.stringify([{path, kind: 'item'}])])).rows[0].id;
+    await as(buyer); await db.query('select public.place_bid($1,$2)', [id, cents]);
+    await db.exec("select set_config('app.auction_internal','1',false)");
+    await raw("update public.listings set auction_ends_at=now()-interval '1 minute' where id=$1", [id]);
+    await db.exec("select set_config('app.auction_internal','',false)");
+    await as(S, 'service_role'); await db.query('select public.settle_ended_auctions()');
+    await as(buyer);
+    if (credit) await raw("insert into public.credit_events(user_id,amount_cents,reason) values($1,$2,'test')", [buyer, credit]);
+    await as(buyer);
+    const reservation = (await db.query('select public.reserve_listing_checkout($1,$2,$3) as r', [id, ADDRESS, credit])).rows[0].r;
+    const session = 'cs_' + n;
+    await db.query('select public.attach_stripe_checkout_session($1,$2)', [reservation.checkout_session_id, session]);
+    await as(buyer, 'service_role'); await db.query('select public.finalize_checkout_session($1,$2)', [session, 'pi_' + n]);
+    const purchase = (await raw('select price_cents,platform_fee_cents,selling_fee_waived,waived_selling_fee_cents,seller_payout_cents from public.purchases where stripe_checkout_session_id=$1', [session])).rows[0];
+    return {reservation, purchase: Object.fromEntries(Object.entries(purchase).map(([k, v]) => [k, typeof v === 'string' ? Number(v) : v]))};
+  };
+  // Starts the campaign as the operator and loads invitations the way staff would.
+  ctx.startCampaign = async () => { await as(OP); return (await db.query('select public.admin_start_founding_campaign() as r')).rows[0].r; };
+  ctx.invite = async rows => { await as(OP); return (await db.query('select public.admin_founding_import($1) as r', [JSON.stringify(rows)])).rows[0].r; };
+  ctx.claim = async who => { await as(who); return (await db.query('select public.claim_founding_spot() as r')).rows[0].r; };
+  ctx.status = async who => { await as(who); return (await db.query('select public.founding_status() as r')).rows[0].r; };
+  return ctx;
+}
+
+const sha = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+async function makeDealer(w, user = S, {fee = 1500} = {}) {
+  await w.as(user, 'service_role');
+  await w.db.query('select public.create_dealer($1,$2,$3,$4,$5)', [user, 'Sam\'s Sports Cards', 'sam@example.test', '555-0100', fee]);
+}
+
+test('DEALER FEE: an ordinary seller is charged exactly as before; a trusted dealer pays a flat 15% and nothing else', async () => {
+  const w = await world();
+  const ordinary = await w.sale(B1);
+  assert.equal(ordinary.purchase.platform_fee_cents, 10920, 'unchanged: 13.6% + 40c');
+  await makeDealer(w);
+  const dealer = await w.sale(B2);
+  assert.equal(dealer.purchase.platform_fee_cents, 12000, '15% of $800 and no fixed amount on top');
+  assert.equal(dealer.purchase.seller_payout_cents, 68000);
+});
+
+test('DEALER FEE: a dealer who is switched off goes back to the normal fee, and the rate can be changed per dealer', async () => {
+  const w = await world();
+  await makeDealer(w, S, {fee: 1000});
+  assert.equal((await w.sale(B1)).purchase.platform_fee_cents, 8000, '10% of $800');
+  await w.as(OP);
+  await w.db.query('select public.admin_update_dealer($1,$2,$3,$4,$5,$6,$7)', [S, 'Sam\'s Sports Cards', null, '', false, 1500, false]);
+  assert.equal((await w.sale(B2)).purchase.platform_fee_cents, 10920, 'inactive: normal fee again');
+});
+
+test('DEALER BADGE: listings from a trusted dealer say so in the browse payload, and nobody else\'s do', async () => {
+  const w = await world();
+  const flags = async () => { await w.as(B1); const rows = (await w.db.query('select public.browse_listings_with_certificates(50) as r')).rows[0].r; return rows.map(row => row.trusted_dealer); };
+  await w.as(S);
+  const path = S + '/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0001.png';
+  await w.raw("insert into storage.objects(bucket_id,name) values('listing-media',$1)", [path]);
+  await w.db.query("select public.create_listing_with_details('Signed ball','A fictional listing for testing.','Sports',5000,'',null,null,null,$1,'{}','[]',40,12,12,12,false)", [JSON.stringify([{path, kind: 'item', position: 0}])]);
+  assert.deepEqual(await flags(), [false]);
+  await makeDealer(w);
+  assert.deepEqual(await flags(), [true]);
+});
+
+test('DEALER ACCESS: members cannot read or change anything about dealers, and only operators can use the admin screens', async () => {
+  const w = await world();
+  await makeDealer(w);
+  for (const table of ['dealer_profiles', 'dealer_upload_links', 'dealer_uploads']) { await w.as(B1); await assert.rejects(w.db.query(`select * from public.${table}`), /permission denied/); await w.as(S); await assert.rejects(w.db.query(`select * from public.${table}`), /permission denied/); }
+  await w.as(B1);
+  assert.equal((await w.db.query('select public.admin_dealers() as r')).rows[0].r, null, 'a member sees nothing');
+  await assert.rejects(w.db.query('select public.admin_update_dealer($1,$2,$3,$4,$5,$6,$7)', [S, 'x y', null, '', true, 0, true]), /Only an operator/);
+  await assert.rejects(w.db.query('select public.create_dealer($1,$2,$3)', [B1, 'Nope', 'a@example.test']), /permission denied/);
+  await w.as(OP);
+  const list = (await w.db.query('select public.admin_dealers() as r')).rows[0].r;
+  assert.equal(list.length, 1); assert.equal(list[0].fee_bps, 1500); assert.equal(list[0].business_name, 'Sam\'s Sports Cards');
+});
+
+test('DEALER LINKS: a link attaches uploads to its dealer only; a new link cancels the old one; a switched-off dealer\'s link stops working; only the hash is stored', async () => {
+  const w = await world();
+  await makeDealer(w);
+  const tokenA = 'token-a-' + 'x'.repeat(40), tokenB = 'token-b-' + 'y'.repeat(40);
+  await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_link($1,$2,365)', [S, await sha(tokenA)]);
+  const first = (await w.db.query('select public.use_dealer_link($1) as r', [await sha(tokenA)])).rows[0].r;
+  assert.equal(first.dealer_id, S); assert.equal(first.welcome, true, 'the first visit shows the welcome');
+  const second = (await w.db.query('select public.use_dealer_link($1) as r', [await sha(tokenA)])).rows[0].r;
+  assert.equal(second.welcome, false, 'after that it is just an upload page');
+  assert.equal((await w.db.query('select public.use_dealer_link($1) as r', [await sha('not-a-real-token')])).rows[0].r, null);
+
+  await w.db.query('select public.record_dealer_upload($1,$2,$3,$4,$5)', [first.link_id, `${S}/${first.link_id}/1-photo.jpg`, 'photo.jpg', 'image/jpeg', 1234]);
+  await w.as(OP);
+  const uploads = (await w.db.query('select public.admin_dealer_uploads($1) as r', [S])).rows[0].r;
+  assert.equal(uploads.length, 1); assert.equal(uploads[0].status, 'new');
+  assert.equal((await w.db.query('select public.admin_mark_dealer_uploads($1,$2) as n', [[uploads[0].id], 'imported'])).rows[0].n, 1);
+
+  await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_link($1,$2,365)', [S, await sha(tokenB)]);
+  assert.equal((await w.db.query('select public.use_dealer_link($1) as r', [await sha(tokenA)])).rows[0].r, null, 'the old link is cancelled');
+  assert.ok((await w.db.query('select public.use_dealer_link($1) as r', [await sha(tokenB)])).rows[0].r);
+  await assert.rejects(w.db.query('select public.record_dealer_upload($1,$2,$3,$4,$5)', [first.link_id, 'x/y.jpg', 'y.jpg', 'image/jpeg', 1]), /no longer active/);
+
+  await w.as(OP);
+  await w.db.query('select public.admin_update_dealer($1,$2,$3,$4,$5,$6,$7)', [S, 'Sam\'s Sports Cards', null, '', false, 1500, false]);
+  await w.as(S, 'service_role');
+  assert.equal((await w.db.query('select public.use_dealer_link($1) as r', [await sha(tokenB)])).rows[0].r, null, 'a switched-off dealer\'s link stops working');
+  const stored = (await w.raw('select token_hash from public.dealer_upload_links')).rows.map(r => r.token_hash);
+  assert.ok(stored.every(h => /^[0-9a-f]{64}$/.test(h)) && !stored.includes(tokenA), 'only hashes are kept');
+});
+
+test('DEALER LINKS: a day\'s uploads are capped, and the private bucket only takes photos, PDFs and spreadsheets', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_link($1,$2,365)', [S, await sha('cap-token')]);
+  const link = (await w.db.query('select public.use_dealer_link($1) as r', [await sha('cap-token')])).rows[0].r.link_id;
+  await w.raw("insert into public.dealer_uploads(dealer_id,link_id,storage_path,file_name,mime_type,size_bytes) select $1,$2,'p/'||g,'f'||g,'image/jpeg',1 from generate_series(1,400) g", [S, link]);
+  await w.as(S, 'service_role');
+  await assert.rejects(w.db.query('select public.record_dealer_upload($1,$2,$3,$4,$5)', [link, 'p/last', 'last.jpg', 'image/jpeg', 1]), /a lot of files/);
+  const bucket = (await w.raw("select public, file_size_limit, allowed_mime_types from storage.buckets where id='dealer-uploads'")).rows[0];
+  assert.equal(bucket.public, false); assert.ok(Number(bucket.file_size_limit) <= 26214400);
+  assert.ok(bucket.allowed_mime_types.includes('text/csv') && !bucket.allowed_mime_types.includes('text/html') && !bucket.allowed_mime_types.includes('application/javascript'));
+});
+
+test('DEALER PROFILE: a new dealer\'s public name is the business name, and their store page address is made from it (with a number added if it is taken)', async () => {
+  const w = await world();
+  await makeDealer(w);
+  let row = (await w.raw('select display_name, slug from public.profiles where id=$1', [S])).rows[0];
+  assert.equal(row.display_name, 'Sam\'s Sports Cards');
+  assert.equal(row.slug, 'sam-s-sports-cards');
+  const second = await member(w.raw, 'second@example.test');
+  await w.as(second, 'service_role');
+  await w.db.query('select public.create_dealer($1,$2,$3)', [second, 'Sam\'s Sports Cards', 'second@example.test']);
+  row = (await w.raw('select slug from public.profiles where id=$1', [second])).rows[0];
+  assert.equal(row.slug, 'sam-s-sports-cards-2', 'a taken address gets a number');
+  const third = await member(w.raw, 'third@example.test');
+  await w.as(third, 'service_role');
+  await w.db.query('select public.create_dealer($1,$2,$3)', [third, '!!', 'third@example.test']);
+  assert.match((await w.raw('select slug from public.profiles where id=$1', [third])).rows[0].slug, /^dealer-[0-9a-f]{6}$/, 'a name with no letters still gets an address');
+  // The public page is reachable at that address and carries the dealer\'s name.
+  await w.as(B1);
+  assert.equal((await w.db.query('select public.get_storefront($1) as r', ['sam-s-sports-cards'])).rows[0].r.display_name, 'Sam\'s Sports Cards');
+  // Renaming keeps the public name in step.
+  await w.as(OP);
+  await w.db.query('select public.admin_update_dealer($1,$2,$3,$4,$5,$6,$7)', [S, 'Sam Cards & Co', null, '', true, 1500, true]);
+  assert.equal((await w.raw('select display_name from public.profiles where id=$1', [S])).rows[0].display_name, 'Sam Cards & Co');
+});
+
+test('DEALER LINKS: the upload page is told whether payouts are already set up, so it only asks the dealer when it is still needed', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_link($1,$2,365)', [S, await sha('payout-token')]);
+  const opened = async () => (await w.db.query('select public.use_dealer_link($1) as r', [await sha('payout-token')])).rows[0].r;
+  assert.equal((await opened()).payouts_ready, true, 'the test seller finished Stripe setup in world()');
+  await w.raw("update public.stripe_accounts set charges_enabled=false where user_id=$1", [S]);
+  await w.as(S, 'service_role');
+  assert.equal((await opened()).payouts_ready, false);
+});
+
+test('PAYOUT LINK: lasts 10 hours, can be used a few times, is replaced by a newer one, and closes itself once Stripe setup is finished', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await w.raw('delete from public.stripe_accounts where user_id=$1', [S]);
+  await w.as(S, 'service_role');
+  const issue = async token => (await w.db.query('select public.issue_dealer_payout_link($1,$2,10) as r', [S, await sha(token)])).rows[0].r;
+  const use = async token => (await w.db.query('select public.use_dealer_payout_link($1) as r', [await sha(token)])).rows[0].r;
+  const link = await issue('payout-one');
+  const hours = (new Date(link.expires_at) - Date.now()) / 3600000;
+  assert.ok(hours > 9.9 && hours <= 10, 'ten hours');
+  const stored = (await w.raw('select token_hash from public.dealer_payout_links')).rows;
+  assert.equal(stored.length, 1); assert.equal(stored[0].token_hash, await sha('payout-one'), 'only the hash is stored');
+  const first = await use('payout-one');
+  assert.deepEqual(first, {done: false, dealer_id: S, business_name: 'Sam\'s Sports Cards', email: 'seller@example.test'});
+  assert.equal(await use('not-a-real-token'), null);
+  await issue('payout-two');
+  assert.equal(await use('payout-one'), null, 'a newer link cancels the older one');
+  assert.equal((await use('payout-two')).done, false);
+  // used up
+  for (let i = 0; i < 8; i++) assert.equal((await use('payout-two')).done, false);
+  assert.equal((await use('payout-two')).done, false, 'the tenth use still works');
+  assert.equal(await use('payout-two'), null, 'ten uses at most');
+  // expires after 10 hours
+  await issue('payout-three');
+  await w.raw("update public.dealer_payout_links set expires_at=now()-interval '1 minute' where token_hash=$1", [await sha('payout-three')]);
+  await w.as(S, 'service_role');
+  assert.equal(await use('payout-three'), null);
+  // finished setup closes it and says so; a finished dealer cannot be given a new one
+  await issue('payout-four');
+  await w.as(S); await w.db.query("select public.save_stripe_account('acct_test_seller')");
+  await w.as(S, 'service_role'); await w.db.query("select public.update_stripe_account_status('acct_test_seller',false,true)");
+  assert.deepEqual(await use('payout-four'), {done: true, business_name: 'Sam\'s Sports Cards'});
+  assert.equal(await use('payout-four'), null, 'closed for good');
+  await assert.rejects(issue('payout-five'), /already finished/);
+});
+
+test('PAYOUT LINK: nobody but the service can touch it, a switched-off dealer cannot use it, and the operator list shows the state', async () => {
+  const w = await world();
+  await makeDealer(w);
+  await w.raw('delete from public.stripe_accounts where user_id=$1', [S]);
+  await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_payout_link($1,$2,10)', [S, await sha('payout-x')]);
+  for (const role of ['anon', 'authenticated']) {
+    await w.as(S, role);
+    await assert.rejects(w.db.query('select public.use_dealer_payout_link($1)', [await sha('payout-x')]), /permission denied/);
+    await assert.rejects(w.db.query('select public.issue_dealer_payout_link($1,$2,10)', [S, await sha('y')]), /permission denied/);
+    await assert.rejects(w.db.query('select * from public.dealer_payout_links'), /permission denied/);
+  }
+  await w.as(OP);
+  const listed = (await w.db.query('select public.admin_dealers() as r')).rows[0].r[0];
+  assert.equal(listed.has_payout_link, true); assert.equal(listed.payouts_ready, false); assert.equal(listed.payouts_submitted, false);
+  await w.db.query('select public.admin_update_dealer($1,$2,$3,$4,false,1500,true)', [S, 'Sam', null, '']);
+  await w.as(S, 'service_role');
+  assert.equal((await w.db.query('select public.use_dealer_payout_link($1) as r', [await sha('payout-x')])).rows[0].r, null);
+});

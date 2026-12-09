@@ -1,0 +1,254 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import { Check, FileSpreadsheet, FileText, Image as ImageIcon } from 'lucide-react';
+import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
+import { storeBadgesFor } from './shareItem.js';
+import './dealer.css';
+import './founding.css';
+
+// A small gold-ringed chip for an item sold by a Trusted dealer (the database decides who is one: dealer_profiles).
+export function DealerBadge({ className = '' }) {
+  return <span className={`dealer-badge ${className}`.trim()} title="Sold by a Trusted dealer. Credabilia handles the sale and confirms the item is available."><img src="/brand/badges/trusted-dealer-v1-64.webp" width="22" height="22" alt="" loading="lazy" decoding="async"/>Trusted dealer</span>;
+}
+
+const FUNCTION_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-upload`;
+const PUBLISHABLE = () => (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '').trim();
+export const BATCH = 25, PARALLEL = 3;
+
+// A small icon for what kind of file it is: a picture, a spreadsheet, or a document.
+export function FileKindIcon({ name = '', type = '' }) {
+  const ending = String(name).toLowerCase().split('.').pop();
+  if (type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(ending)) return <ImageIcon size={20} aria-hidden="true"/>;
+  if (['csv', 'xls', 'xlsx'].includes(ending)) return <FileSpreadsheet size={20} aria-hidden="true"/>;
+  return <FileText size={20} aria-hidden="true"/>;
+}
+
+async function callUpload(body) {
+  const response = await fetch(FUNCTION_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE() }, body: JSON.stringify(body) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: response.status });
+  return data;
+}
+
+// Runs the jobs a few at a time.
+export async function runPool(jobs, size, worker) {
+  const results = new Array(jobs.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, jobs.length) }, async () => { while (next < jobs.length) { const i = next++; results[i] = await worker(jobs[i], i); } }));
+  return results;
+}
+
+// The prompt to set up payouts (Stripe), shown on every dealer page until it is done, and most prominently the first time. The button opens the normal
+// sign-in (an emailed code) and then Stripe's own setup page. The upload link itself never starts Stripe, so a forwarded link cannot point payouts at someone else's bank.
+export function PayoutCard({ ready, first }) {
+  if (ready) return <p className="dealer-payouts-ok" role="status"><Check size={18} aria-hidden="true"/> Your payouts are set up. Buyers can purchase your items.</p>;
+  return <section className={`dealer-payouts${first ? ' is-first' : ''}`} aria-label="Set up your payouts">
+    <img src="/brand/dealer/dealer-payouts-clear-v1.webp" width="940" height="860" alt="" loading="lazy" decoding="async"/>
+    <h2>{first ? 'One more step: set up your payouts' : 'Set up your payouts'}</h2>
+    <p>This is how you get paid when something sells. It takes about 5 minutes and you only do it once. <strong>Buyers cannot purchase your items until it is done.</strong></p>
+    <a className="primary dealer-cta" href="/?payouts=setup" target="_blank" rel="noopener noreferrer">Set up payouts</a>
+    <p className="dealer-muted">We email you a short sign-in code, then Stripe's secure page opens.</p>
+    <p className="dealer-stripe"><a href="https://stripe.com" target="_blank" rel="noopener noreferrer"><img src="/brand/stripe/powered-by-stripe-blurple.svg" width="150" height="34" alt="Powered by Stripe"/></a><span>Payouts are handled securely by Stripe.</span></p>
+  </section>;
+}
+
+// The page behind a dealer's personal link. The link in the address is the only credential: it can send files to this dealer's account and nothing more.
+// It signs nobody in, so the "see my items" button is an ordinary sign-in.
+export function DealerUploadPage({ token }) {
+  const [phase, setPhase] = useState('loading'), [info, setInfo] = useState(null), [message, setMessage] = useState('');
+  const [picked, setPicked] = useState([]), [notes, setNotes] = useState(''), [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [outcome, setOutcome] = useState(null), [over, setOver] = useState(false);
+  const storage = useRef(null);
+  const input = useRef(null);
+
+  useEffect(() => {
+    document.title = 'Send us your items | Credabilia';
+    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; document.head.appendChild(robots);
+    callUpload({ action: 'open', token }).then(data => { setInfo(data); setMessage(''); setPhase('ready'); }).catch(err => { setMessage(err.message); setPhase(err.status === 404 ? 'invalid' : 'error'); });
+    return () => robots.remove();
+  }, [token]);
+
+  function addFiles(list) { const next = [...list].filter(file => file && file.size > 0); if (next.length) setPicked(current => [...current, ...next]); }
+
+  async function send() {
+    const files = [...picked];
+    if (notes.trim()) files.push(new File([notes.trim()], `notes-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`, { type: 'text/plain' }));
+    if (!files.length) return;
+    setPhase('uploading'); setMessage(''); setProgress({ done: 0, total: files.length });
+    if (!storage.current) storage.current = createClient((import.meta.env.VITE_SUPABASE_URL || '').trim(), PUBLISHABLE(), { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }).storage.from('dealer-uploads');
+    let saved = 0; const problems = []; let stopped = '';
+    for (let start = 0; start < files.length && !stopped; start += BATCH) {
+      const batch = files.slice(start, start + BATCH);
+      try {
+        const { files: signed } = await callUpload({ action: 'sign', token, files: batch.map(f => ({ name: f.name, type: f.type, size: f.size })) });
+        const sent = await runPool(signed.map((s, i) => ({ s, file: batch[i] })), PARALLEL, async ({ s, file }) => {
+          if (s.error) { problems.push(`${file.name}: ${s.error}`); setProgress(p => ({ ...p, done: p.done + 1 })); return null; }
+          const { error } = await storage.current.uploadToSignedUrl(s.path, s.token, file, { contentType: s.type });
+          setProgress(p => ({ ...p, done: p.done + 1 }));
+          if (error) { problems.push(`${file.name}: did not upload`); return null; }
+          return { path: s.path, name: file.name, type: s.type, size: file.size };
+        });
+        const arrived = sent.filter(Boolean);
+        if (arrived.length) {
+          const result = await callUpload({ action: 'done', token, files: arrived });
+          saved += result.saved; for (const name of result.failed || []) problems.push(`${name}: could not be saved`);
+        }
+      } catch (err) { stopped = err.message; if (err.status === 404) { setPhase('invalid'); setMessage(err.message); return; } }
+    }
+    setOutcome({ saved, problems, stopped });
+    setPicked([]); setNotes('');
+    setPhase(saved > 0 ? 'done' : 'ready');
+    if (!saved) setMessage(stopped || 'None of the files could be sent. Photos, PDFs and spreadsheets under 25 MB work best.');
+  }
+
+  const stores = storeBadgesFor(typeof navigator === 'undefined' ? '' : navigator.userAgent);
+  const first = !!info?.welcome;
+  const name = info?.business_name;
+
+  let body;
+  if (phase === 'loading') body = <p role="status">Opening your page…</p>;
+  else if (phase === 'invalid' || phase === 'error') body = <><h1>{phase === 'invalid' ? 'This link is not valid any more' : 'Something went wrong'}</h1><p>{message || 'Ask us for a new link and we will send it right away.'}</p></>;
+  else if (phase === 'done') body = <>
+    <img className="dealer-art" src="/brand/dealer/dealer-received-v1.webp" width="1200" height="800" alt="King Credion giving a thumbs up next to a sealed package"/>
+    <h1>Got it. Thank you{name ? `, ${name}` : ''}.</h1>
+    <p>We received {outcome.saved} {outcome.saved === 1 ? 'file' : 'files'}. We will turn them into listings and let you know when your new items are up.</p>
+    {outcome.problems.length > 0 && <ul className="dealer-list" aria-label="Files that could not be sent">{outcome.problems.map(p => <li key={p} className="is-error">{p}</li>)}</ul>}
+    <PayoutCard ready={!!info?.payouts_ready} first={first}/>
+    <div className="dealer-actions">
+      <button type="button" className="primary" onClick={() => { setOutcome(null); setPhase('ready'); }}>Add more</button>
+      <a className="text-button" href="/">Sign in to see my items</a>
+    </div>
+    {first && stores.length > 0 && <><p className="dealer-muted">Want alerts on your phone? Get the app.</p>
+      <div className="dealer-stores">
+        {stores.includes('apple') && <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer"><img src="/brand/app-store-badge-en.svg" width="120" height="40" alt="Download on the App Store"/></a>}
+        {stores.includes('google') && <a href={playStoreUrl('dealer_upload')} target="_blank" rel="noopener noreferrer"><img src="/brand/google-play-official-en.png" width="646" height="250" alt="Get it on Google Play"/></a>}
+      </div></>}
+  </>;
+  else body = <>
+    {first
+      ? <><img className="dealer-art" src="/brand/dealer/dealer-welcome-hero-v1.webp" width="1600" height="900" alt="King Credion presenting the Trusted dealer badge"/>
+        <img className="dealer-badge-big" src="/brand/badges/trusted-dealer-v1-360.webp" width="180" height="180" alt="Trusted dealer badge"/>
+        <h1>Congratulations{name ? `, ${name}` : ''}. You are a Trusted dealer.</h1>
+        <p>Send us your photos and any spreadsheet you have. We turn them into listings, answer buyers, and call you when someone wants to buy. There is nothing to pay until something sells.</p>
+        <PayoutCard ready={!!info?.payouts_ready} first/></>
+      : <><img className="dealer-art" src="/brand/dealer/dealer-upload-header-v1.webp" width="1600" height="600" alt="King Credion with boxed memorabilia and a camera"/>
+        <h1>Add more items{name ? `, ${name}` : ''}</h1>
+        <p>Photos, spreadsheets, PDFs. Send as many as you like.</p></>}
+    <div className={`dealer-drop${over ? ' is-over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}>
+      <button type="button" className="primary" onClick={() => input.current?.click()} disabled={phase === 'uploading'}>{picked.length ? 'Add more photos or files' : 'Choose photos or files'}</button>
+      <input ref={input} type="file" multiple accept="image/*,.heic,.heif,.pdf,.csv,.xls,.xlsx,.txt" aria-label="Choose photos or files" onChange={e => { addFiles(e.target.files); e.target.value = ''; }}/>
+      <span className="dealer-muted">Photos from your phone or computer, spreadsheets, PDFs. Up to 25 MB each.</span>
+    </div>
+    {picked.length > 0 && <ul className="dealer-list dealer-picked" aria-label="Files ready to send">
+      {picked.map((file, i) => <li key={file.name + i}><span className="dealer-file-name"><FileKindIcon name={file.name} type={file.type}/><span>{file.name}</span></span><button type="button" className="text-button" disabled={phase === 'uploading'} onClick={() => setPicked(list => list.filter((_, j) => j !== i))} aria-label={`Remove ${file.name}`}>Remove</button></li>)}
+    </ul>}
+    <label className="dealer-notes">Anything we should know? (optional)
+      <textarea value={notes} maxLength={4000} onChange={e => setNotes(e.target.value)} placeholder="Prices, what is signed, who signed it, where it came from…" disabled={phase === 'uploading'}/>
+    </label>
+    {message && <p role="alert" className="error">{message}</p>}
+    {phase === 'uploading' && <div role="status" aria-live="polite"><div className="dealer-progress"><span style={{ width: `${progress.total ? Math.round(progress.done / progress.total * 100) : 0}%` }}/></div><p className="dealer-muted">Sending {progress.done} of {progress.total}. Please keep this page open.</p></div>}
+    <div className="dealer-actions"><button type="button" className="primary" disabled={phase === 'uploading' || (!picked.length && !notes.trim())} onClick={send}>{phase === 'uploading' ? 'Sending…' : 'Send to Credabilia'}</button></div>
+    {!first && <PayoutCard ready={!!info?.payouts_ready}/>}
+  </>;
+  return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
+}
+
+// The page behind the one-time payout link: signs the dealer in on this device (one-time token for their own account) and opens the payout setup.
+// Nothing here asks for a code or a password. If the dealer has already finished the Stripe form, the link says so and does nothing else.
+export function DealerPayoutPage({ token, service }) {
+  const [phase, setPhase] = useState('loading'), [name, setName] = useState(''), [message, setMessage] = useState('');
+  useEffect(() => {
+    document.title = 'Set up your payouts | Credabilia';
+    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; document.head.appendChild(robots);
+    let alive = true;
+    (async () => {
+      try {
+        const response = await fetch(`${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-payout`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE() }, body: JSON.stringify({ token }) });
+        const data = await response.json().catch(() => ({}));
+        if (!alive) return;
+        if (!response.ok) { setMessage(data.error || 'Something went wrong. Please try again.'); setPhase(response.status === 404 ? 'invalid' : 'error'); return; }
+        setName(data.business_name || '');
+        if (data.done) { setPhase('done'); return; }
+        await service.signInWithTokenHash(data.token_hash);
+        window.location.replace('/?payouts=setup');
+      } catch (err) { if (alive) { setMessage(err.message || 'Something went wrong. Please try again.'); setPhase('error'); } }
+    })();
+    return () => { alive = false; robots.remove(); };
+  }, [token]);
+  let body;
+  if (phase === 'loading') body = <p role="status">Opening your payout setup…</p>;
+  else if (phase === 'done') body = <><img className="dealer-art" src="/brand/dealer/dealer-received-v1.webp" width="1200" height="800" alt=""/><h1>Your payouts are set up{name ? `, ${name}` : ''}.</h1><p>Buyers can now purchase your items. Nothing more to do here.</p><div className="dealer-actions"><a className="primary dealer-cta" href="/">Open Credabilia</a></div></>;
+  else body = <><h1>{phase === 'invalid' ? 'This link has expired' : 'Something went wrong'}</h1><p>{message || 'Ask us for a new link and we will send it right away.'}</p></>;
+  return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
+}
+
+const money = bps => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
+const when = value => value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'never';
+const size = bytes => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+// Staff tab: add a dealer, get their personal upload link, see what they sent.
+export function DealerAdmin({ service }) {
+  const [dealers, setDealers] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({ business_name: '', email: '', phone: '' }), [link, setLink] = useState(null), [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(null), [uploads, setUploads] = useState([]), [edit, setEdit] = useState(null);
+  async function load() { setError(''); try { setDealers(await service.adminDealers() || []); } catch (err) { setError(err.message); } }
+  useEffect(() => { load(); }, []);
+  async function run(action) { setBusy(true); setError(''); try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
+  async function copy(text) { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { setError('Could not copy. Select the link and copy it by hand.'); } }
+  const create = e => { e.preventDefault(); run(async () => { const result = await service.adminDealerAction({ action: 'create', ...form }); setLink({ name: form.business_name, url: result.upload_url, existing: result.existing_account }); setForm({ business_name: '', email: '', phone: '' }); await load(); }); };
+  const payoutLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'payout_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.payout_url, kind: 'payout', hours: result.expires_hours }); await load(); });
+  const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
+  const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); return; } setUploads(await service.adminDealerUploads(dealer.user_id) || []); setOpen(dealer.user_id); });
+  const openFile = upload => run(async () => { const result = await service.adminDealerAction({ action: 'file', path: upload.storage_path }); window.open(result.url, '_blank', 'noopener,noreferrer'); });
+  const mark = (dealer, ids, status) => run(async () => { await service.adminMarkDealerUploads(ids, status); setUploads(await service.adminDealerUploads(dealer.user_id) || []); await load(); });
+  const save = e => { e.preventDefault(); run(async () => { await service.adminUpdateDealer(edit.user_id, { ...edit, phone: edit.contact_phone, fee_bps: Math.round(Number(edit.fee_percent) * 100) }); setEdit(null); await load(); }); };
+
+  if (!dealers) return <p role="status">{error || 'Loading…'}</p>;
+  return <div className="admin-founding admin-dealers">
+    <h2>Trusted dealers</h2>
+    {error && <p role="alert" className="error">{error}</p>}
+    <p className="field-note">Add a dealer, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
+    <form className="dealer-new" onSubmit={create}>
+      <label>Business name<input required minLength={2} maxLength={120} value={form.business_name} onChange={e => setForm({ ...form, business_name: e.target.value })}/></label>
+      <label>Email (their sign-in)<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></label>
+      <label>Phone<input type="tel" maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })}/></label>
+      <button type="submit" className="primary" disabled={busy}>Add dealer</button>
+    </form>
+    {link && <div className="dealer-link-box" role="status">
+      <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : 'upload link'}</strong>
+      <code>{link.url}</code>
+      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
+      <div><button type="button" className="primary" onClick={() => copy(link.url)}>{copied ? 'Copied' : 'Copy link'}</button> <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
+    </div>}
+    {dealers.length === 0 ? <p className="field-note">No dealers yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
+      {dealers.map(d => <React.Fragment key={d.user_id}>
+        <tr>
+          <td>{d.slug ? <a href={`/${d.slug}`} target="_blank" rel="noopener noreferrer">{d.business_name}</a> : d.business_name}{!d.active && <> <em>(off)</em></>}{!d.agreement_accepted_at && <div className="field-note">Agreement not yet accepted</div>}</td>
+          <td>{d.contact_email}{d.contact_phone ? <><br/>{d.contact_phone}</> : null}</td>
+          <td>{money(d.fee_bps)}</td><td>{d.new_uploads}</td><td>{d.live_listings}</td><td>{when(d.last_upload_at)}</td>
+          <td><div className="founding-actions">
+            <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New link' : 'Make link'}</button>
+            {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New payout link' : 'Payout link'}</button>}
+            <button type="button" className="text-button" disabled={busy} onClick={() => showUploads(d)}>{open === d.user_id ? 'Hide files' : 'Files'}</button>
+            <button type="button" className="text-button" disabled={busy} onClick={() => setEdit({ ...d, fee_percent: d.fee_bps / 100, agreement_accepted: !!d.agreement_accepted_at })}>Edit</button>
+          </div></td>
+        </tr>
+        {open === d.user_id && <tr><td colSpan={7}>{uploads.length === 0 ? <p className="field-note">Nothing uploaded yet.</p> : <>
+          <ul className="dealer-list dealer-files">{uploads.map(u => <li key={u.id}>
+            <button type="button" className="text-button" onClick={() => openFile(u)}>{u.file_name}</button><span>{size(u.size_bytes)} · {when(u.created_at)} · {u.status}</span>
+            {u.status === 'new' ? <button type="button" className="text-button" onClick={() => mark(d, [u.id], 'imported')}>Mark done</button> : <button type="button" className="text-button" onClick={() => mark(d, [u.id], 'new')}>Mark new</button>}
+          </li>)}</ul>
+          {uploads.some(u => u.status === 'new') && <button type="button" className="text-button" onClick={() => mark(d, uploads.filter(u => u.status === 'new').map(u => u.id), 'imported')}>Mark all done</button>}</>}</td></tr>}
+      </React.Fragment>)}
+    </tbody></table></div>}
+    {edit && <form className="dealer-edit" onSubmit={save}>
+      <strong style={{ gridColumn: '1 / -1' }}>Edit {edit.business_name}</strong>
+      <label>Business name<input required minLength={2} maxLength={120} value={edit.business_name} onChange={e => setEdit({ ...edit, business_name: e.target.value })}/></label>
+      <label>Phone<input type="tel" maxLength={40} value={edit.contact_phone || ''} onChange={e => setEdit({ ...edit, contact_phone: e.target.value })}/></label>
+      <label>Our fee (%)<input type="number" min="0" max="50" step="0.5" value={edit.fee_percent} onChange={e => setEdit({ ...edit, fee_percent: e.target.value })}/></label>
+      <label>Notes<textarea maxLength={2000} value={edit.notes || ''} onChange={e => setEdit({ ...edit, notes: e.target.value })}/></label>
+      <label><input type="checkbox" checked={edit.agreement_accepted} onChange={e => setEdit({ ...edit, agreement_accepted: e.target.checked })}/> Agreement accepted</label>
+      <label><input type="checkbox" checked={edit.active} onChange={e => setEdit({ ...edit, active: e.target.checked })}/> Active (turning this off cancels their link and returns them to the normal fee)</label>
+      <div className="founding-actions"><button type="submit" className="primary" disabled={busy}>Save</button><button type="button" className="text-button" onClick={() => setEdit(null)}>Cancel</button></div>
+    </form>}
+  </div>;
+}
