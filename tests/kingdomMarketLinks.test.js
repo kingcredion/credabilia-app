@@ -65,7 +65,7 @@ test('no member can take "kingdom" or "kingcredion" as a store name, and earlier
     const user = '99999999-0000-4000-8000-000000000001';
     await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())', [user, 'seller@example.test']);
     await db.query("select set_config('request.jwt.claim.sub',$1,false)", [user]); await db.exec('set role authenticated');
-    for (const reserved of ['kingdom', 'kingcredion', 'marketplace', 'founding', 'podcast', 'category']) await assert.rejects(db.query('select public.update_store_slug($1)', [reserved]), /reserved/, reserved);
+    for (const reserved of ['kingdom', 'kingcredion', 'marketplace', 'founding', 'podcast', 'category', 'autograph', 'autographs']) await assert.rejects(db.query('select public.update_store_slug($1)', [reserved]), /reserved/, reserved);
     await db.query("select public.update_store_slug('kingdom-cards')");
   } finally { await db.close(); }
 });

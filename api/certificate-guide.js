@@ -4,29 +4,12 @@
 // The only live part is the short list of Credabilia listings carrying that issuer's certificate, which is optional: if it cannot be read, the guide still shows.
 import { ISSUERS } from '../src/certificates.js';
 import { GUIDE_LIST, guidePath } from '../src/certificateGuides.js';
+import { SITE, escapeHtml, safeHttps, list, outLink, breadcrumb, page, sendHtml } from '../src/guideShell.js';
+export { escapeHtml };
 
-const SITE = 'https://credabilia.com';
 const UPDATED = '2026-12-08';
 export const GUIDES = GUIDE_LIST.map(g => ({ ...g, issuer: ISSUERS.find(i => i.id === g.id) })).filter(g => g.issuer?.profile);
 export { guidePath };
-
-export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const safeHttps = url => { try { const u = new URL(url); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
-const json = data => JSON.stringify(data).replace(/</g, '\\u003c');
-const list = items => `<ul>${items.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
-const outLink = (url, text) => { const href = safeHttps(url); return href ? `<a href="${escapeHtml(href)}" rel="noopener">${escapeHtml(text)}</a>` : ''; };
-const breadcrumb = trail => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: url })) });
-
-const STYLE = `*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#192f2b;font:18px/1.65 system-ui,sans-serif}header{background:#0b2923;padding:1rem max(6vw,calc((100vw - 46rem)/2));border-bottom:3px solid #cda85d;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}header a{color:#f5dd9d;text-decoration:none;font-weight:700}main{max-width:46rem;margin:auto;padding:2.5rem 1.3rem 4rem}h1,h2{font-family:Georgia,serif;line-height:1.12;text-wrap:balance}h1{font-size:clamp(2.1rem,6vw,3.2rem);margin:.5rem 0 1rem}h2{font-size:clamp(1.35rem,3.6vw,1.75rem);margin:2.2rem 0 .5rem}a{color:#1d5a4c}small,.note{color:#53665c}.note{font-size:.9rem}ol li,ul li{margin:.35rem 0}.steps li{margin:.7rem 0}.box{background:#fff;border:1px solid #d6ccb0;border-radius:14px;padding:1rem 1.2rem;margin:1.4rem 0}.cta{display:inline-block;background:#0b2923;color:#faf5de;border:2px solid #cda85d;border-radius:999px;padding:.55rem 1.2rem;font-weight:700;text-decoration:none;margin:.3rem .5rem .3rem 0}.rating{font-weight:700}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid #e2d9c2;vertical-align:top}footer{max-width:46rem;margin:auto;padding:0 1.3rem 3rem;font-size:.9rem;color:#53665c}footer a{margin-right:1rem}`;
-const FOOTER = `<footer><a href="/certificate">Certificate lookup</a><a href="/certificate/guides">All certificate guides</a><a href="/">Browse the marketplace</a><a href="/sell">Sell your memorabilia</a><a href="/help">Help</a></footer>`;
-const page = ({ title, description, path, jsonLd, body }) => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${SITE}${path}">
-<meta property="og:type" content="article"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE}${path}">
-${jsonLd.map(d => `<script type="application/ld+json">${json(d)}</script>`).join('\n')}
-<style>${STYLE}</style></head><body><header><a href="/">Credabilia</a><a href="/certificate">Certificate lookup</a><a href="/certificate/guides">Certificate guides</a></header>
-<main>${body}</main>${FOOTER}</body></html>\n`;
 
 // What a buyer can do, step by step, for this kind of issuer.
 function steps(g) {
@@ -115,12 +98,11 @@ export function guidesIndexPage() {
   ] });
 }
 
-const NOT_FOUND = page({ title: 'Guide not found | Credabilia', description: 'This certificate guide does not exist.', path: '/certificate/guides', jsonLd: [], body: '<h1>Guide not found</h1><p><a href="/certificate/guides">See every certificate guide</a>.</p>' })
-  .replace('<head>', '<head><meta name="robots" content="noindex">');
+const NOT_FOUND = page({ title: 'Guide not found | Credabilia', description: 'This certificate guide does not exist.', path: '/certificate/guides', robots: 'noindex', body: '<h1>Guide not found</h1><p><a href="/certificate/guides">See every certificate guide</a>.</p>' });
 
 export function createHandler({ env, fetcher = fetch }) {
   const supabaseUrl = env('VITE_SUPABASE_URL'), key = env('VITE_SUPABASE_PUBLISHABLE_KEY');
-  const send = (res, status, html, cache) => { res.statusCode = status; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', cache); res.end(html); };
+  const send = sendHtml;
   return async (req, res) => {
     const raw = Array.isArray(req.query?.issuer) ? req.query.issuer[0] : req.query?.issuer;
     if (raw === 'guides' || raw === undefined || raw === '') return send(res, 200, guidesIndexPage(), 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800');

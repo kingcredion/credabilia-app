@@ -2,7 +2,10 @@
 // public.kingdom_articles so a story that passes the automatic source check is live without a rebuild.
 // Hand-built stories (static_page rows, e.g. the Lennon article) keep their own HTML file and only
 // appear in the archive list; vercel.json routes their addresses to those files.
+import { SIGNERS, signerPath } from '../src/signerGuides.js';
 const SITE = 'https://credabilia.com';
+// The autograph guides for people a story is about: any guide whose signer is named in the story's title.
+export const guidesFor = title => SIGNERS.filter(s => s.match.some(name => String(title || '').toLowerCase().includes(name.toLowerCase())));
 const STYLE = `*{box-sizing:border-box}body{margin:0;background:#f9f7ee;color:#19342e;font:18px/1.6 system-ui,sans-serif}header{background:#0b2923;color:#faf5de;border-bottom:3px solid #bd9754}header div,main{max-width:52rem;margin:auto;padding:2rem clamp(1.25rem,5vw,3rem)}header a{color:#f2d193;font-weight:650}h1,h2{font-family:Georgia,serif;line-height:1.1;text-wrap:balance}h1{font-size:clamp(2.6rem,7vw,4.6rem);margin:2rem 0 1rem}h2{font-size:clamp(1.6rem,4vw,2.35rem);margin:.55rem 0}article{padding:1.5rem 0;border-bottom:1px solid #d0c7ad}time{color:#53665c;font-size:.9rem}h2 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}p{margin:.7rem 0}`;
 const STORY_STYLE = `*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#192f2b;font:18px/1.65 system-ui,sans-serif}header{background:#0b2923;padding:1rem max(6vw,calc((100vw - 46rem)/2));border-bottom:3px solid #cda85d}header a{color:#f5dd9d;text-decoration:none;font-weight:700}main{max-width:46rem;margin:auto;padding:3rem 1.3rem 5rem}h1,h2{font-family:Georgia,serif;line-height:1.1;text-wrap:balance}h1{font-size:clamp(2.4rem,7vw,3.8rem);margin:.6rem 0 1.4rem}h2{font-size:clamp(1.45rem,4vw,1.9rem);margin:2.2rem 0 .4rem}small,small a,.note{color:#53665c}a{color:#1d5a4c}p a{white-space:nowrap}.note{font-size:.9rem;border-top:1px solid #d6ccb0;margin-top:3rem;padding-top:1rem}`;
 
@@ -90,6 +93,7 @@ export function storyPage(story, videos = []) {
 <h1>${escapeHtml(story.title)}</h1>
 ${watch}${sections}
 <p class="note">Source links appear alongside each paragraph.${clips.length ? ` More videos on <a href="/kingdom/videos">The Memorabilia Kingdom videos page</a>.` : ''}</p>
+${guidesFor(story.title).map(g => `<p><a href="${signerPath(g.slug)}">What a ${escapeHtml(g.name)} autograph is worth, and how to check one &rarr;</a></p>`).join('')}
 </article></main>${MARKET_FOOTER}${clips.length ? PLAY_SCRIPT : ''}</body></html>\n`;
 }
 

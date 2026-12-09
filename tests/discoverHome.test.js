@@ -28,7 +28,7 @@ test('the top of Discover shows only items a visitor can act on, King\'s Collect
 test('one headline, two actions, real items; the mascot is a helper and the app links sit near the bottom', async () => {
   const app = await read('src/App.jsx'), brand = await read('src/Brand.jsx');
   assert.match(source, /<h1>See the <em>evidence<\/em> before you buy\.<\/h1>/);
-  assert.match(source, />Browse items<\/button>[\s\S]*>Sell an item<\/button>/);
+  assert.match(source, /Browse items[\s\S]*>Sell an item<\/button>/);
   assert.match(source, /allKings \? 'From the King’s Collection' : 'On Credabilia now'/, 'the label never calls other members\' items the King\'s Collection');
   assert.match(source, /Not every item has one, and it is not authentication\./);
   const shown = source.slice(source.indexOf('export function DiscoverHero('), source.indexOf('export function DiscoverChecks('));

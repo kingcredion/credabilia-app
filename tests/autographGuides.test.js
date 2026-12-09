@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { signerPage, signersIndexPage, sourcesOf, createHandler } from '../api/autograph.js';
+import { SIGNERS, signerPath } from '../src/signerGuides.js';
+import { GUIDE_LIST } from '../src/certificateGuides.js';
+import { guidesFor } from '../api/kingdom.js';
+import { sitemapUrls } from '../middleware.js';
+import vercel from '../vercel.json' with { type: 'json' };
+
+const run = async (handler, signer) => {
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(body) { this.body = body; } };
+  await handler({ query: signer === undefined ? {} : { signer } }, res);
+  return res;
+};
+
+test('every signer entry is complete and every statement carries an https source', () => {
+  assert.ok(SIGNERS.length >= 5);
+  assert.equal(new Set(SIGNERS.map(s => s.slug)).size, SIGNERS.length);
+  const guideIds = new Set(GUIDE_LIST.map(g => g.id));
+  for (const s of SIGNERS) {
+    for (const key of ['who', 'whoUrl', 'summary', 'teaser', 'description', 'reviewed']) assert.ok(s[key], `${s.slug} ${key}`);
+    assert.ok(s.match.length && s.sales.length >= 8 && s.rarity.length >= 4 && s.factors.length >= 4 && s.checks.length >= 4 && s.caveats.length >= 2, s.slug);
+    for (const issuer of s.issuers) assert.ok(guideIds.has(issuer), `${s.slug} links ${issuer}`);
+    const cited = [s.whoUrl, ...s.sales, ...s.ranges, ...s.rarity, ...s.factors, ...s.checks].map(x => x.url || x);
+    for (const url of cited) assert.match(url, /^https:\/\//, `${s.slug}: ${url}`);
+    for (const x of s.sales) assert.ok(x.item && x.price.startsWith('$') && x.when, `${s.slug} sale`);
+    for (const x of sourcesOf(s)) assert.ok(s.titles[x.url], `${s.slug} needs a title for ${x.url}`);
+  }
+});
+
+test('a guide page: price table with sources, rarity, factors, checks, certificate guide links, live items, data and a source list', () => {
+  const ruth = SIGNERS.find(s => s.slug === 'babe-ruth');
+  const html = signerPage(ruth, {
+    listings: [{ id: '11111111-2222-3333-4444-555555555555', title: 'Babe <i>Ruth</i> ball', price_cents: 12500 }, { id: 'bad', title: 'x' }],
+    stories: [{ slug: 'one-babe-ruth-ball', title: 'One Babe Ruth Ball' }], videos: [{ video_id: 'NC3cPnjUB6c', title: 'Ruth ball' }],
+  });
+  assert.match(html, /<title>Babe Ruth Autograph Value: What It&#39;s Worth &amp; How to Check It \| Credabilia<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/credabilia.com\/autograph\/babe-ruth">/);
+  assert.match(html, /\$623,369/);
+  assert.match(html, /Why: how rare they are/);
+  assert.match(html, /href="\/certificate\/psa-dna"/);
+  assert.match(html, /href="\/item\/11111111-2222-3333-4444-555555555555">Babe &lt;i&gt;Ruth&lt;\/i&gt; ball<\/a> · \$125/);
+  assert.ok(!html.includes('/item/bad'));
+  assert.match(html, /href="\/kingdom\/one-babe-ruth-ball"/);
+  assert.match(html, /youtube.com\/watch\?v=NC3cPnjUB6c/);
+  assert.match(html, /"@type":"Person"/);
+  assert.match(html, /<ol class="sources">/);
+  assert.match(html, /does not authenticate items/);
+  assert.ok(!/<script>/.test(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')), 'no scripts but structured data');
+});
+
+test('the index lists every guide; the handler serves guides, 404s unknown ones and survives failed reads', async () => {
+  const index = signersIndexPage();
+  for (const s of SIGNERS) assert.ok(index.includes(`href="${signerPath(s.slug)}"`), s.slug);
+  const handler = createHandler({ env: () => 'x', fetcher: async () => { throw new Error('down'); } });
+  assert.equal((await run(handler)).statusCode, 200);
+  const ali = await run(handler, 'muhammad-ali');
+  assert.equal(ali.statusCode, 200);
+  assert.match(ali.body, /Muhammad Ali autographs/);
+  const missing = await run(handler, 'nobody');
+  assert.equal(missing.statusCode, 404);
+  assert.match(missing.body, /noindex/);
+});
+
+test('the handler searches listings, stories and videos by the signer\'s names', async () => {
+  const asked = [];
+  const handler = createHandler({ env: () => 'x', fetcher: async url => { asked.push(decodeURIComponent(url)); return { ok: true, json: async () => [] }; } });
+  await run(handler, 'muhammad-ali');
+  assert.equal(asked.length, 3);
+  for (const url of asked) assert.match(url, /title\.ilike\.\*Muhammad Ali\*,title\.ilike\.\*Cassius Clay\*/);
+});
+
+test('stories link to the matching guide, guides are routed before the app, reserved and in the sitemap', () => {
+  assert.deepEqual(guidesFor('One Babe Ruth Ball Is in the Smithsonian').map(g => g.slug), ['babe-ruth']);
+  assert.deepEqual(guidesFor("Space Jam at 30: What Michael Jordan's Signature Sells For, Plus Kobe Bryant's Jersey").map(g => g.slug).sort(), ['kobe-bryant', 'michael-jordan']);
+  assert.deepEqual(guidesFor('A story about nobody famous'), []);
+  const sources = vercel.rewrites.map(r => r.source);
+  assert.ok(sources.indexOf('/autograph/:signer([a-z0-9-]+)') < sources.indexOf('/(.*)'));
+  const locs = sitemapUrls({}).map(u => u.loc);
+  assert.ok(locs.includes('https://credabilia.com/autograph'));
+  assert.ok(locs.includes('https://credabilia.com/autograph/mike-tyson'));
+});

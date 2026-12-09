@@ -81,3 +81,23 @@
 .discover-card { position: relative; }
 .discover-share { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #ffffffd9; color: #0d3b2c; box-shadow: 0 1px 6px #0000002e; cursor: pointer; }
 .discover-share:hover, .discover-share:focus-visible { background: #fff; }
+
+/* Signed-out website visitors: why it is safe, then the three ways to use Credabilia. */
+.landing-trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+.landing-trust li { display: flex; gap: 9px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); font-size: 13.5px; line-height: 1.4; }
+.landing-trust svg { flex-shrink: 0; margin-top: 1px; color: var(--green); }
+.landing-trust strong { color: var(--text); }
+.landing-ways { margin: 0 0 22px; }
+.landing-ways h2 { margin: 0 0 10px; font-size: 20px; }
+.landing-ways-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.landing-ways article { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.landing-ways article > svg { color: var(--brand-gold); }
+.landing-ways h3 { margin: 2px 0 0; font-size: 18px; color: var(--green); }
+.landing-ways p { flex: 1; margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+.landing-ways button { min-height: 44px; margin: 0; justify-content: center; }
+.landing-ways .discover-sell { border: 1px solid var(--green); border-radius: 12px; background: var(--surface); color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 900px) { .landing-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .landing-trust { gap: 8px; } .landing-trust li { padding: 10px 11px; font-size: 12.5px; }
+  .landing-ways-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}

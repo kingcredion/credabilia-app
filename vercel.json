@@ -48,6 +48,14 @@
       "destination": "/api/certificate-guide?issuer=:issuer"
     },
     {
+      "source": "/autograph",
+      "destination": "/api/autograph"
+    },
+    {
+      "source": "/autograph/:signer([a-z0-9-]+)",
+      "destination": "/api/autograph?signer=:signer"
+    },
+    {
       "source": "/img/item/:id",
       "destination": "/api/email-image?id=:id"
     },

@@ -3,6 +3,7 @@ import { CATEGORIES } from './src/domain.js';
 import { DETAIL_FIELDS } from './src/listingDetails.js';
 import { categoryFromSlug, categoryPath } from './src/seoRoutes.js';
 import { GUIDE_LIST, guidePath } from './src/certificateGuides.js';
+import { SIGNERS, signerPath } from './src/signerGuides.js';
 import { shorten, listingSeo, issuerName, SITE_NAME, HOME_DESCRIPTION, STATIC_PAGES, CATEGORY_INTRO, categoryDescription } from './src/seoText.js';
 import { retiredStatus, redirectTarget, GONE_PAGE } from './src/retiredUrls.js';
 import { MEMORABILIA_FAQ, GENERAL_FAQ, faqJsonLd } from './src/faq.js';
@@ -16,7 +17,7 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const SITE_ORIGIN = 'https://credabilia.com';
 const DEFAULT_IMAGE = SITE_ORIGIN + '/brand/app-icons/crown-c/web/icon-512.png';
-const RESERVED_SLUGS = new Set(['terms', 'privacy', 'help', 'auth', 'kingdom', 'kingcredion', 'item', 'sell', 'certificate', 'giveaway-rules', 'category', 'podcast', 'marketplace', 'founding', 'account', 'profile', 'settings']);
+const RESERVED_SLUGS = new Set(['terms', 'privacy', 'help', 'auth', 'kingdom', 'kingcredion', 'item', 'sell', 'certificate', 'giveaway-rules', 'category', 'podcast', 'marketplace', 'founding', 'account', 'profile', 'settings', 'autograph', 'autographs']);
 // Includes Google's other fetchers (Search Console's live URL test is "Google-InspectionTool", which does not say "bot"), speed-test tools, and spiders that call themselves spider or crawler.
 const BOT_UA = /bot|spider|crawl|google-|googleother|lighthouse|pagespeed|facebookexternalhit|facebookcatalog|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|applebot|pinterest|redditbot|claude-user|perplexity-user|chatgpt-user|mistralai-user|vkshare|skypeuripreview|embedly|quora|outbrain|iframely|w3c_validator/i;
 export const isCrawler = userAgent => BOT_UA.test(userAgent || '');
@@ -107,7 +108,7 @@ export { shorten, listingSeo };
 // Category pages use the marketplace's real categories (src/domain.js). Each has its own wording; nothing here claims anything about the items themselves.
 export { categoryFromSlug };
 
-const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/help#faq">FAQ</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/certificate/guides">Certificate guides</a> · <a href="/sell">Sell</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
+const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/help#faq">FAQ</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/certificate/guides">Certificate guides</a> · <a href="/autograph">Autograph guides</a> · <a href="/sell">Sell</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
 const CATEGORY_LINKS = '<nav aria-label="Categories">' + CATEGORIES.map(c => '<a href="' + categoryPath(c) + '">' + escapeHtml(c) + '</a>').join(' · ') + '</nav>';
 
 // What a listing's own fields say, in the order a buyer reads them: only fields the seller filled in, with the labels the listing form uses.
@@ -303,6 +304,9 @@ export function sitemapUrls(data, origin = SITE_ORIGIN) {
   // The certificate guides (api/certificate-guide.js): the overview, then one page per issuer.
   urls.push({ loc: `${origin}/certificate/guides` });
   for (const g of GUIDE_LIST) urls.push({ loc: `${origin}${guidePath(g.slug)}` });
+  // The autograph guides (api/autograph.js), dated by their last review.
+  if (SIGNERS.length) urls.push({ loc: `${origin}/autograph` });
+  for (const s of SIGNERS) urls.push({ loc: `${origin}${signerPath(s.slug)}`, lastmod: s.reviewed });
   for (const c of data?.categories || []) if (c.count > 0 && CATEGORIES.includes(c.category)) urls.push({ loc: `${origin}${categoryPath(c.category)}`, lastmod: day(c.lastmod) });
   for (const item of data?.listings || []) urls.push({ loc: `${origin}/item/${item.id}`, lastmod: day(item.updated_at || item.created_at) });
   const stores = data?.storefront_entries?.length ? data.storefront_entries : (data?.storefronts || []).map(slug => ({ slug }));
@@ -386,7 +390,7 @@ export default async function middleware(request) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return next();
 
   const url = new URL(request.url);
-  if (url.pathname === '/kingdom') return next();
+  if (url.pathname === '/kingdom' || url.pathname === '/autograph') return next();
   if (url.pathname === '/sitemap.xml' || url.pathname.startsWith('/sitemaps/')) {
     const data = await sitemapData();
     if (!data) return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'retry-after': '300', 'cache-control': 'no-store' } });
