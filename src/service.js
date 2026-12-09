@@ -536,6 +536,8 @@ export function makeService() {
     async adminPodcastSetIndex(guid, state) { return unwrap(await client.rpc('admin_podcast_set_index', { p_guid: guid, p_state: state || null })); },
     async adminPodcastSetHidden(guid, hidden) { return unwrap(await client.rpc('admin_podcast_set_hidden', { p_guid: guid, p_hidden: !!hidden })); },
     async adminDealers() { return unwrap(await client.rpc('admin_dealers')); },
+    async adminDealerRequests() { return unwrap(await client.rpc('admin_dealer_requests')); },
+    async adminAnswerDealerRequest(requestId, available) { return unwrap(await client.rpc('admin_answer_dealer_request', { p_request: requestId, p_available: available })); },
     async adminDealerUploads(dealerId) { return unwrap(await client.rpc('admin_dealer_uploads', { p_dealer: dealerId })); },
     async adminUpdateDealer(dealerId, d) { return unwrap(await client.rpc('admin_update_dealer', { p_user: dealerId, p_business_name: d.business_name, p_phone: d.phone || null, p_notes: d.notes || '', p_active: !!d.active, p_fee_bps: d.fee_bps, p_agreement_accepted: !!d.agreement_accepted })); },
     async adminMarkDealerUploads(ids, status) { return unwrap(await client.rpc('admin_mark_dealer_uploads', { p_ids: ids, p_status: status })); },

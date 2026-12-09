@@ -4,6 +4,7 @@ import {createHandler as uploadHandler, fileKind, safeName, sha256Hex} from '../
 import {createHandler as adminHandler} from '../supabase/functions/dealer-admin/handler.js';
 import {createHandler as payoutHandler} from '../supabase/functions/dealer-payout/handler.js';
 import {createHandler as pricesHandler} from '../supabase/functions/dealer-prices/handler.js';
+import {createHandler as answerHandler} from '../supabase/functions/dealer-answer/handler.js';
 
 const DEALER = '11111111-1111-4111-8111-111111111111', LINK = '22222222-2222-4222-8222-222222222222';
 const TOKEN = 'a'.repeat(43);
@@ -340,4 +341,38 @@ test('prices: admin makes the link, and the page, route, config and receive-amou
   assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-prices]'));
   assert.ok(page.includes('export const youReceive = (cents, bps) => Math.round(cents * (10000 - bps) / 10000);'));
   assert.ok(page.includes('export const dollarsToCents'));
+});
+
+const ANSWER_TOKEN = 'ab12'.repeat(16);
+function answerWorld(result = {data: {state: 'open', title: 'Jersey', price_cents: 150000, business_name: 'Sam Cards', expires_at: 'x', photo_path: DEALER + '/p.png'}, error: null}) {
+  const calls = [];
+  const client = {rpc: async (name, args) => { calls.push([name, args]); return result; }, storage: {from: bucket => ({createSignedUrl: async path => ({data: {signedUrl: 'https://signed.test/' + bucket + '/' + path}, error: null})})}};
+  return {calls, handler: answerHandler({createClient: () => client, env: n => 'x'})};
+}
+
+test('answer: opening only looks, tapping Yes or No answers once, and only a 64-character token is accepted', async () => {
+  const w = answerWorld();
+  const opened = await (await w.handler(post({action: 'open', token: ANSWER_TOKEN}))).json();
+  assert.deepEqual(opened, {state: 'open', title: 'Jersey', price_cents: 150000, business_name: 'Sam Cards', photo: 'https://signed.test/listing-media/' + DEALER + '/p.png'});
+  assert.deepEqual(w.calls[0], ['use_dealer_answer_link', {p_token: ANSWER_TOKEN, p_available: null}]);
+  await w.handler(post({action: 'yes', token: ANSWER_TOKEN})); await w.handler(post({action: 'no', token: ANSWER_TOKEN}));
+  assert.deepEqual(w.calls[1], ['use_dealer_answer_link', {p_token: ANSWER_TOKEN, p_available: true}]);
+  assert.deepEqual(w.calls[2], ['use_dealer_answer_link', {p_token: ANSWER_TOKEN, p_available: false}]);
+  const before = w.calls.length;
+  assert.equal((await w.handler(post({action: 'open', token: 'short'}))).status, 404);
+  assert.equal((await w.handler(post({action: 'open', token: 'Z'.repeat(64)}))).status, 404);
+  assert.equal((await w.handler(post({action: 'delete', token: ANSWER_TOKEN}))).status, 400);
+  assert.equal(w.calls.length, before);
+  assert.equal((await answerWorld({data: null, error: null}).handler(post({action: 'open', token: ANSWER_TOKEN}))).status, 404);
+  assert.equal((await answerWorld({data: null, error: {message: 'x'}}).handler(post({action: 'open', token: ANSWER_TOKEN}))).status, 503);
+});
+
+test('answer: the page, route, admin list and config are wired', async () => {
+  const page = await read('src/Dealer.jsx'), app = await read('src/App.jsx'), service = await read('src/service.js');
+  assert.ok(page.includes('export function DealerAnswerPage') && page.includes('Yes, it is still available') && page.includes('No, it is sold') && page.includes('Buyers waiting on a dealer'));
+  assert.ok(page.includes("callAnswer({ action: 'open', token })"), 'opening only looks');
+  assert.ok(app.includes(String.raw`/^\/dealer\/answer\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-answer'`));
+  assert.ok(app.includes("<DealerAnswerPage token={window.location.pathname.split('/')[3]}"));
+  assert.ok(service.includes("rpc('admin_dealer_requests')") && service.includes("rpc('admin_answer_dealer_request'"));
+  assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-answer]'));
 });

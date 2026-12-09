@@ -63,3 +63,13 @@
 .dealer-price-card label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
 .dealer-price-card input { min-height: 48px; padding: 0 12px; font-size: 20px; border: 1px solid #b9a777; border-radius: 10px; }
 .dealer-receive { color: #0b6b4f; }
+
+.dealer-answer-item { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0; }
+.dealer-answer-item img { width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px; background: #f6efdc; }
+.dealer-answer-item h2 { margin: 4px 0 0; font-size: 18px; }
+.dealer-answer-actions { flex-direction: column; align-items: stretch; }
+.dealer-answer-actions button { min-height: 52px; font-size: 17px; }
+.dealer-requests { margin: 12px 0; padding: 12px 16px; border: 1px solid #d7a84a; border-radius: 14px; background: #fff8e4; }
+.dealer-requests h3 { margin: 0 0 4px; font-size: 16px; }
+.dealer-requests ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.dealer-requests li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }

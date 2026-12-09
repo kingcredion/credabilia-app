@@ -352,3 +352,116 @@ test('PRICE LINK: only the server role can use it, and the operator list shows t
   await w.as(S, 'service_role');
   assert.equal((await w.db.query('select public.use_dealer_price_link($1) as r', [await sha('px')])).rows[0].r, null, 'a switched-off dealer cannot use it');
 });
+
+async function liveItem(w, seller = S, title = 'Signed jersey', cents = 150000) {
+  const id = (await w.raw("insert into public.listings(seller_id,title,description,category,price_cents,status) values($1,$2,'A fictional signed jersey used only for testing.','Sports',$3,'active') returning id", [seller, title, cents])).rows[0].id;
+  await w.raw("insert into public.listing_media(path,listing_id,kind,position) values($1,$2,'item',0)", [seller + '/' + id + '.png', id]);
+  return id;
+}
+const sentEvents = async w => (await w.raw('select body from net._http_calls')).rows.map(r => JSON.stringify(r.body));
+const countEvent = async (w, name) => (await sentEvents(w)).filter(b => b.includes(name)).length;
+async function askToBuy(w, listing, buyer = B1) { await w.as(buyer); return (await w.db.query('select public.request_to_buy($1) as r', [listing])).rows[0].r; }
+async function answerToken(w, request) { return (await w.raw('select token from public.dealer_answer_links where request_id=$1', [request])).rows[0]?.token; }
+
+test('DEALER BUY REQUEST: the dealer gets one Yes/No email, an ordinary seller still gets the usual one, and an answer reaches the buyer', async () => {
+  const w = await world();
+  await w.raw("select vault.create_secret('test-key','klaviyo_private_api_key')");
+  const ordinary = await liveItem(w, S, 'Before they were a dealer');
+  await askToBuy(w, ordinary, B2);
+  assert.equal(await countEvent(w, 'Buy Request Received'), 1, 'an ordinary seller gets the usual email');
+  await makeDealer(w);
+  const mine = await liveItem(w);
+  const req = await askToBuy(w, mine);
+  const token = await answerToken(w, req.id);
+  assert.match(token, /^[0-9a-f]{64}$/);
+  const events = await sentEvents(w);
+  assert.equal(events.filter(b => b.includes('Dealer Buy Request') && !b.includes('Reminder') && !b.includes('Admin Alert')).length, 1);
+  assert.ok(events.some(b => b.includes('/dealer/answer/' + token + '?a=yes')) && events.some(b => b.includes('/dealer/answer/' + token + '?a=no')));
+  assert.equal(await countEvent(w, 'Admin Alert: Dealer Buy Request'), 1);
+  assert.equal(await countEvent(w, 'Buy Request Received'), 1, 'a dealer is not also sent the general email');
+  assert.equal((await w.raw('select count(*)::int n from public.dealer_answer_links')).rows[0].n, 1, 'no answer link for the ordinary request');
+
+  await w.as(S, 'service_role');
+  const look = async (tok, a = null) => (await w.db.query('select public.use_dealer_answer_link($1,$2) as r', [tok, a])).rows[0].r;
+  assert.equal(await look('f'.repeat(64)), null);
+  const opened = await look(token);
+  assert.equal(opened.state, 'open'); assert.equal(opened.title, 'Signed jersey'); assert.equal(opened.photo_path, S + '/' + mine + '.png');
+  assert.equal((await w.raw('select status from public.availability_requests where id=$1', [req.id])).rows[0].status, 'pending', 'looking answers nothing');
+  await w.as(S, 'service_role');
+  assert.equal((await look(token, true)).state, 'yes');
+  assert.equal((await w.raw('select status from public.availability_requests where id=$1', [req.id])).rows[0].status, 'confirmed');
+  assert.equal(await countEvent(w, 'Request Confirmed'), 1, 'the buyer is emailed like for any seller');
+  assert.equal((await w.raw('select used_at is not null u from public.dealer_answer_links where request_id=$1', [req.id])).rows[0].u, true);
+  await w.as(S, 'service_role');
+  assert.equal((await look(token, false)).state, 'yes', 'a second tap cannot flip an answered request');
+  assert.equal((await w.raw('select status from public.listings where id=$1', [mine])).rows[0].status, 'pending');
+  for (const role of ['anon', 'authenticated']) { await w.as(S, role); await assert.rejects(w.db.query('select public.use_dealer_answer_link($1,$2)', [token, true]), /permission denied/); }
+  await w.as(B1); await assert.rejects(w.db.query('select * from public.dealer_answer_links'), /permission denied/);
+});
+
+test('DEALER BUY REQUEST: a No archives the item (it sold elsewhere) and tells the buyer; a switched-off dealer link does nothing', async () => {
+  const w = await world();
+  await w.raw("select vault.create_secret('test-key','klaviyo_private_api_key')");
+  await makeDealer(w);
+  const item = await liveItem(w);
+  const req = await askToBuy(w, item);
+  const token = await answerToken(w, req.id);
+  await w.as(S, 'service_role');
+  assert.equal((await w.db.query('select public.use_dealer_answer_link($1,false) as r', [token])).rows[0].r.state, 'no');
+  assert.equal((await w.raw('select status from public.listings where id=$1', [item])).rows[0].status, 'archived');
+  assert.equal((await w.raw('select status from public.availability_requests where id=$1', [req.id])).rows[0].status, 'declined');
+  assert.equal(await countEvent(w, 'Request Declined'), 1);
+  const second = await liveItem(w, S, 'Second item');
+  const req2 = await askToBuy(w, second, B2);
+  const token2 = await answerToken(w, req2.id);
+  await w.as(OP); await w.db.query('select public.admin_update_dealer($1,$2,$3,$4,false,1500,true)', [S, 'Sam', null, '']);
+  await w.as(S, 'service_role');
+  assert.equal((await w.db.query('select public.use_dealer_answer_link($1,true) as r', [token2])).rows[0].r, null);
+});
+
+test('DEALER BUY REQUEST: the operator sees waiting buyers and can answer for the dealer; nobody else can', async () => {
+  const w = await world();
+  await makeDealer(w);
+  const item = await liveItem(w);
+  const req = await askToBuy(w, item);
+  await w.as(B1); assert.equal((await w.db.query('select public.admin_dealer_requests() as r')).rows[0].r, null);
+  await assert.rejects(w.db.query('select public.admin_answer_dealer_request($1,true)', [req.id]), /Only an operator/);
+  await w.as(OP);
+  const waiting = (await w.db.query('select public.admin_dealer_requests() as r')).rows[0].r;
+  assert.equal(waiting.length, 1); assert.equal(waiting[0].title, 'Signed jersey'); assert.equal(waiting[0].business_name, "Sam's Sports Cards");
+  await w.as(B2); await w.db.query('select public.save_shipping_address($1)', [{...ADDRESS, name: 'Bea Seller'}]); await w.db.query("select public.save_stripe_account('acct_test_b2')");
+  await w.as(B2, 'service_role'); await w.db.query("select public.update_stripe_account_status('acct_test_b2',true,true)");
+  const ordinary = await liveItem(w, B2, 'Ordinary');
+  const ordinaryReq = await askToBuy(w, ordinary, B1); await w.as(OP);
+  await assert.rejects(w.db.query('select public.admin_answer_dealer_request($1,true)', [ordinaryReq.id]), /not a dealer request/);
+  assert.deepEqual((await w.db.query('select public.admin_answer_dealer_request($1,true) as r', [req.id])).rows[0].r, {ok: true, status: 'confirmed'});
+  assert.equal((await w.raw('select status from public.availability_requests where id=$1', [req.id])).rows[0].status, 'confirmed');
+  await w.as(OP); assert.equal((await w.db.query('select public.admin_dealer_requests() as r')).rows[0].r.length, 0);
+  assert.equal((await w.raw("select nullif(current_setting('request.jwt.claim.sub',true),'') s")).rows[0].s, OP, 'the operator is still the operator afterwards');
+});
+
+test('DEALER BUY REQUEST: the operator is alerted at 6 hours, the dealer reminded at 12, each once, nothing after an answer', async () => {
+  const w = await world();
+  await w.raw("select vault.create_secret('test-key','klaviyo_private_api_key')");
+  await makeDealer(w);
+  const item = await liveItem(w), item2 = await liveItem(w, S, 'Second');
+  const req = await askToBuy(w, item), req2 = await askToBuy(w, item2, B2);
+  const run = async () => { await w.raw('select public.send_dealer_request_reminders()'); };
+  await run();
+  assert.equal(await countEvent(w, 'Dealer Not Answering'), 0); assert.equal(await countEvent(w, 'Dealer Buy Request Reminder'), 0);
+  await w.raw("update public.availability_requests set created_at=now()-interval '7 hours' where id=$1", [req.id]);
+  await run(); await run();
+  assert.equal(await countEvent(w, 'Dealer Not Answering'), 1, 'once');
+  assert.equal(await countEvent(w, 'Dealer Buy Request Reminder'), 0);
+  await w.raw("update public.availability_requests set created_at=now()-interval '13 hours' where id=$1", [req.id]);
+  await run(); await run();
+  assert.equal(await countEvent(w, 'Dealer Buy Request Reminder'), 1, 'once');
+  const reqToken = await answerToken(w, req.id);
+  assert.ok((await sentEvents(w)).some(b => b.includes('Reminder') && b.includes('/dealer/answer/' + reqToken + '?a=yes')), 'the reminder carries the same links');
+  // an answered request is never chased
+  await w.raw("update public.availability_requests set created_at=now()-interval '13 hours' where id=$1", [req2.id]);
+  await w.as(S, 'service_role'); await w.db.query('select public.use_dealer_answer_link($1,true)', [await answerToken(w, req2.id)]);
+  await run();
+  assert.equal(await countEvent(w, 'Dealer Not Answering'), 1); assert.equal(await countEvent(w, 'Dealer Buy Request Reminder'), 1);
+  assert.equal((await w.raw("select count(*)::int n from cron.job where jobname='dealer-request-reminders'")).rows[0].n, 1);
+});

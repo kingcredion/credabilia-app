@@ -263,6 +263,49 @@ export function DealerPricePage({ token }) {
   return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
 }
 
+// The page behind the Yes / No links in the buy-request email. Opening it only looks; the dealer taps a button to answer.
+const ANSWER_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-answer`;
+async function callAnswer(body) {
+  const response = await fetch(ANSWER_URL(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: PUBLISHABLE() }, body: JSON.stringify(body) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: response.status });
+  return data;
+}
+
+export function DealerAnswerPage({ token, preferred }) {
+  const [phase, setPhase] = useState('loading'), [info, setInfo] = useState(null), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
+  useEffect(() => {
+    document.title = 'Is it still available? | Credabilia';
+    const robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex, nofollow'; document.head.appendChild(robots);
+    callAnswer({ action: 'open', token }).then(data => { setInfo(data); setPhase('ready'); }).catch(err => { setMessage(err.message); setPhase(err.status === 404 ? 'invalid' : 'error'); });
+    return () => robots.remove();
+  }, [token]);
+  async function answer(action) {
+    setBusy(true); setMessage('');
+    try { setInfo(await callAnswer({ action, token })); } catch (err) { setMessage(err.message); } finally { setBusy(false); }
+  }
+  let body;
+  if (phase === 'loading') body = <p role="status">Opening…</p>;
+  else if (phase !== 'ready') body = <><h1>{phase === 'invalid' ? 'This link is not valid' : 'Something went wrong'}</h1><p>{message || 'Please call us and we will take care of it.'}</p></>;
+  else {
+    const item = <div className="dealer-answer-item">{info.photo && <img src={info.photo} alt="" decoding="async"/>}<h2>{info.title}</h2><p className="dealer-muted">{usd(info.price_cents)}</p></div>;
+    if (info.state === 'open') body = <>
+      <h1>Is it still available?</h1>
+      <p>A buyer wants this item. Tap one button and we take care of the rest.</p>
+      {item}
+      {message && <p role="alert" className="error">{message}</p>}
+      <div className="dealer-actions dealer-answer-actions">
+        <button type="button" className={preferred === 'no' ? 'text-button' : 'primary'} disabled={busy} onClick={() => answer('yes')}>Yes, it is still available</button>
+        <button type="button" className={preferred === 'no' ? 'primary' : 'text-button'} disabled={busy} onClick={() => answer('no')}>No, it is sold</button>
+      </div>
+    </>;
+    else if (info.state === 'yes') body = <><h1>Thank you, we told the buyer</h1><p>The buyer can pay now. We will send the shipping details when they do.</p>{item}</>;
+    else if (info.state === 'no') body = <><h1>Thank you, we took it down</h1><p>We told the buyer it is no longer available and removed the item.</p>{item}</>;
+    else body = <><h1>This request has ended</h1><p>It was not answered in time, so the item went back on sale. Call us if it is no longer available.</p>{item}</>;
+  }
+  return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
+}
+
 // Photos are resized to 1800 px on the long side before cleaning, exactly as the app does for sellers, so the result is small enough to use as a main photo.
 export async function shrinkToJpeg(blob, longest = 1800) {
   const bitmap = await createImageBitmap(blob);
@@ -287,6 +330,10 @@ export function DealerAdmin({ service }) {
   async function copy(text) { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { setError('Could not copy. Select the link and copy it by hand.'); } }
   const create = e => { e.preventDefault(); run(async () => { const result = await service.adminDealerAction({ action: 'create', ...form }); setLink({ name: form.business_name, url: result.upload_url, existing: result.existing_account }); setForm({ business_name: '', email: '', phone: '' }); await load(); }); };
   const payoutLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'payout_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.payout_url, kind: 'payout', hours: result.expires_hours }); await load(); });
+  const [requests, setRequests] = useState([]);
+  const loadRequests = () => service.adminDealerRequests().then(setRequests).catch(() => setRequests([]));
+  useEffect(() => { loadRequests(); }, []);
+  const answerRequest = (entry, available) => run(async () => { await service.adminAnswerDealerRequest(entry.request_id, available); await loadRequests(); });
   const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
   const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
   const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); return; } setUploads(await service.adminDealerUploads(dealer.user_id) || []); setOpen(dealer.user_id); });
@@ -304,6 +351,14 @@ export function DealerAdmin({ service }) {
   return <div className="admin-founding admin-dealers">
     <h2>Trusted dealers</h2>
     {error && <p role="alert" className="error">{error}</p>}
+    {requests.length > 0 && <section className="dealer-requests" aria-label="Buyers waiting on a dealer">
+      <h3>Buyers waiting on a dealer ({requests.length})</h3>
+      <p className="field-note">The dealer was emailed Yes and No links. If you reach them by phone, answer here for them.</p>
+      <ul>{requests.map(entry => <li key={entry.request_id}>
+        <div><strong>{entry.title}</strong> · {usd(entry.price_cents)}<br/><span className="field-note">{entry.business_name}{entry.contact_phone ? ` · ${entry.contact_phone}` : ''} · asked {when(entry.created_at)} · buyer {entry.buyer_name} · ends {when(entry.expires_at)}</span></div>
+        <div className="dealer-actions"><button type="button" className="primary" disabled={busy} onClick={() => answerRequest(entry, true)}>Still available</button> <button type="button" className="text-button" disabled={busy} onClick={() => answerRequest(entry, false)}>Sold</button></div>
+      </li>)}</ul>
+    </section>}
     <p className="field-note">Add a dealer, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
     <form className="dealer-new" onSubmit={create}>
       <label>Business name<input required minLength={2} maxLength={120} value={form.business_name} onChange={e => setForm({ ...form, business_name: e.target.value })}/></label>
