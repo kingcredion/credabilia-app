@@ -47,7 +47,8 @@ export const avatarInitial = name => (String(name || '').trim().slice(0, 1) || '
 
 // Pages: which address belongs to which part of the app. A single word that is not one of the pages below is somebody's profile link.
 export const ACCOUNT_PAGES = [
-  { key: 'dashboard', path: '/account', label: 'Dashboard' },
+  { key: 'dashboard', path: '/account', label: 'Overview' },
+  { key: 'orders', path: '/account/orders', label: 'Orders' },
   { key: 'profile', path: '/account/profile', label: 'Edit profile' },
   { key: 'payouts', path: '/account/payouts', label: 'Payouts and shipping' },
   { key: 'notifications', path: '/account/notifications', label: 'Notifications' },
