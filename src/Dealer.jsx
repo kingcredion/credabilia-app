@@ -67,18 +67,46 @@ export function PhotoTips() {
   </section>;
 }
 
+// The dealer agreement: plain words, one page. A dealer accepts it from their own page (the operator can also tick it in Edit). Draft wording: have it reviewed before relying on it.
+export function DealerAgreementPage() {
+  useEffect(() => { document.title = 'Trusted dealer agreement | Credabilia'; }, []);
+  return <main className="dealer-page"><div className="dealer-card dealer-agreement">
+    <h1>Trusted dealer agreement</h1>
+    <p className="dealer-muted">Credabilia LLC · version December 2026. Written in plain words on purpose.</p>
+    <h2>What we do</h2>
+    <ul><li>We turn your photos into listings and put them on Credabilia.</li><li>We answer buyers for you and ask you, with one tap, whether an item is still available.</li><li>We take the buyer's payment and give you a prepaid shipping label.</li></ul>
+    <h2>What you do</h2>
+    <ul><li>You own what you list and you have the right to sell it.</li><li>You tell us honestly what you know about each item: who signed it, where it came from, and anything that is damaged, restored or uncertain.</li><li>You answer "is it still available?" quickly. If you do not answer within 24 hours, the buyer is told it is unavailable.</li><li>When we send your label, you pack the item safely and drop it off promptly (we ask within 3 business days).</li></ul>
+    <h2>Fees</h2>
+    <ul><li>Listing is free. We keep 15% of the item price when it sells. Nothing is due until then.</li><li>The buyer pays shipping. You do not pay for the label.</li></ul>
+    <h2>Getting paid</h2>
+    <ul><li>Buyers pay Credabilia. After the buyer receives the item and accepts it (or the review period ends), we send your share to your Stripe account.</li><li>You set up your Stripe payouts once, using the link we give you. Buyers cannot buy your items until that is done.</li><li>We may hold a payout longer on a larger sale or while a problem is being looked at.</li></ul>
+    <h2>If something goes wrong</h2>
+    <ul><li>If a buyer says the item never arrived or is not as described, we look at it fairly. A refund can be given, the item comes back to you, and that sale is not paid out.</li><li>We may remove an item or pause an account if there is a real problem with authenticity or honesty.</li></ul>
+    <h2>Leaving</h2>
+    <ul><li>You can leave at any time and switch to a regular seller account from your dealer page. Sales already made are completed first.</li></ul>
+    <p className="dealer-muted">Questions? Call or text us. This page is a plain-language summary of how the program works, and it is accepted from your dealer page.</p>
+    <p><a href="/terms">Credabilia Terms of Service</a> also apply.</p>
+  </div></main>;
+}
+
 // "My page": what the dealer needs to do and how things stand, shown at the top of their personal page. Read-only, and never shows a buyer's details.
-export function DealerHome({ token }) {
-  const [home, setHome] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  useEffect(() => { callUpload({ action: 'home', token }).then(setHome).catch(() => setHome(null)); }, [token]);
+// Used with a personal link (token) or, for a signed-in dealer, with the app service.
+export function DealerHome({ token, service }) {
+  const [home, setHome] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [leaving, setLeaving] = useState(false);
+  const load = () => (token ? callUpload({ action: 'home', token }) : service.myDealerHome()).then(setHome).catch(() => setHome(null));
+  useEffect(() => { load(); }, [token]);
   if (!home) return null;
   const when = value => value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   const usdc = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 });
   const toShip = (home.sold || []).filter(x => !x.shipped_at || x.label_token && !x.delivered_at);
   const todo = (home.requests?.length || 0) + (home.waiting_prices > 0 ? 1 : 0) + (home.sold || []).filter(x => !x.shipped_at).length;
-  async function setPrices() { setBusy(true); setError(''); try { const result = await callUpload({ action: 'price_link', token }); window.location.href = result.price_url; } catch (err) { setError(err.message); setBusy(false); } }
+  async function agree() { setBusy(true); setError(''); try { if (token) await callUpload({ action: 'accept_agreement', token }); else await service.acceptDealerAgreement(); await load(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
+  async function leave() { setBusy(true); setError(''); try { await service.dealerLeave(); window.location.reload(); } catch (err) { setError(err.message); setBusy(false); } }
+  async function setPrices() { setBusy(true); setError(''); try { const url = token ? (await callUpload({ action: 'price_link', token })).price_url : await service.myDealerPriceLink(); window.location.href = url; } catch (err) { setError(err.message); setBusy(false); } }
   return <section className="dealer-home" aria-label="My page">
-    <h2>My page</h2>
+    <h2>{home.business_name && service ? `${home.business_name}: My dealer page` : 'My page'}</h2>
+    {home.agreement_accepted === false && <div className="dealer-todo-item"><strong>Please read and accept our dealer agreement</strong><span>It is short and in plain words: our 15% fee, how you get paid, and how sales work.</span><a className="text-button" href="/dealer/agreement" target="_blank" rel="noopener noreferrer">Read the agreement</a><button type="button" className="primary" disabled={busy} onClick={agree}>I have read it and I agree</button></div>}
     {todo === 0 ? <p className="dealer-muted">Nothing to do right now. We will text or email you when something needs you.</p>
       : <div className="dealer-todo" role="list" aria-label="To do">
         {(home.requests || []).map(r => <div role="listitem" key={r.token} className="dealer-todo-item"><strong>A buyer wants "{r.title}"</strong><span>Is it still available?</span><a className="primary button-link" href={`/dealer/answer/${r.token}`}>Answer now</a></div>)}
@@ -89,7 +117,11 @@ export function DealerHome({ token }) {
     {toShip.some(x => x.label_token && !x.delivered_at) && <div className="dealer-todo"><h3>Ship these</h3>{toShip.filter(x => x.label_token && !x.delivered_at).map(x => <div key={x.sold_at + x.title} className="dealer-todo-item"><strong>{x.title}</strong><span>{x.delivered_at ? 'Delivered' : 'Print the label and drop it off.'}{x.tracking_number ? ` · tracking ${x.tracking_number}` : ''}</span><a className="primary button-link" href={`/dealer/label/${x.label_token}`}>Open label</a></div>)}</div>}
     {(home.live || []).length > 0 && <details className="dealer-section"><summary>My items for sale ({home.live.length})</summary><ul className="dealer-list">{home.live.map(x => <li key={x.id}><a href={`/item/${x.id}`} target="_blank" rel="noopener noreferrer">{x.title}</a><span>{usdc(x.price_cents)}{x.status === 'pending' ? ' · a buyer is waiting' : ''}</span></li>)}</ul></details>}
     {(home.sold || []).length > 0 && <details className="dealer-section"><summary>Sold and paid ({home.sold.length})</summary><ul className="dealer-list">{home.sold.map(x => <li key={x.sold_at + x.title}><span>{x.title}</span><span>{usdc(x.price_cents)} · you receive {usdc(x.you_receive_cents)} · {x.paid_out ? 'paid out' : x.delivered_at ? 'delivered, payout coming' : x.shipped_at ? 'shipped' : 'sold ' + when(x.sold_at)}</span></li>)}</ul></details>}
-    <p className="dealer-muted">Want the full seller tools later? <a href="/">Sign in</a> with your email and everything here comes with you.</p>
+    {service
+      ? (leaving
+        ? <div className="dealer-todo-item"><strong>Switch to a regular seller account?</strong><span>You keep your account and your listings. You will list and answer buyers yourself, and the normal seller fee applies instead of the dealer arrangement. Credabilia will no longer answer buyers or ship for you.</span><button type="button" className="primary" disabled={busy} onClick={leave}>Yes, switch my account</button> <button type="button" className="text-button" disabled={busy} onClick={() => setLeaving(false)}>Cancel</button></div>
+        : <p className="dealer-muted">Want to run everything yourself? <button type="button" className="text-button" onClick={() => setLeaving(true)}>Switch to a regular seller account</button></p>)
+      : <p className="dealer-muted">Want the full seller tools later? <a href="/">Sign in</a> with your email and everything here comes with you.</p>}
   </section>;
 }
 
@@ -460,17 +492,44 @@ function OperatorAddFiles({ dealer, service, onDone }) {
   </div>;
 }
 
+// Staff: buyers' messages about a dealer's item. The operator answers here, and the buyer sees it as "Credabilia, on behalf of <dealer>".
+function DealerMessages({ service }) {
+  const [list, setList] = useState([]), [text, setText] = useState({}), [busy, setBusy] = useState(null), [note, setNote] = useState('');
+  const load = () => service.adminDealerMessages().then(setList).catch(() => setList([]));
+  useEffect(() => { load(); }, []);
+  if (!list.length && !note) return null;
+  async function send(entry) {
+    const body = (text[entry.conversation_id] || '').trim(); if (!body) return;
+    setBusy(entry.conversation_id); setNote('');
+    try { await service.adminDealerReply(entry.conversation_id, body); setText(t => ({ ...t, [entry.conversation_id]: '' })); setNote('Sent. The buyer was notified.'); await load(); }
+    catch (err) { setNote('Not sent: ' + err.message); } finally { setBusy(null); }
+  }
+  return <section className="dealer-requests dealer-messages" aria-label="Buyer messages for dealers">
+    <h3>Buyer messages for dealers ({list.length})</h3>
+    {note && <p role="status" className="field-note"><strong>{note}</strong></p>}
+    <ul>{list.map(entry => <li key={entry.conversation_id}>
+      <div><strong>{entry.buyer_name}</strong> asked about <strong>{entry.title}</strong> <span className="field-note">({entry.dealer})</span>
+        {(entry.thread || []).map((m, i) => <p key={i} className={m.from === 'buyer' ? 'dealer-msg-buyer' : 'dealer-msg-dealer field-note'}>{m.from === 'buyer' ? entry.buyer_name : 'You, for ' + entry.dealer}: {m.body}</p>)}
+      </div>
+      <label>Your answer (sent as "Credabilia, on behalf of {entry.dealer}")
+        <textarea maxLength={1800} value={text[entry.conversation_id] || ''} onChange={e => setText(t => ({ ...t, [entry.conversation_id]: e.target.value }))} disabled={busy === entry.conversation_id}/>
+      </label>
+      <button type="button" className="primary" disabled={busy === entry.conversation_id || !(text[entry.conversation_id] || '').trim()} onClick={() => send(entry)}>{busy === entry.conversation_id ? 'Sending…' : 'Send answer'}</button>
+    </li>)}</ul>
+  </section>;
+}
+
 // Staff tab: add a dealer, get their personal upload link, see what they sent.
 export function DealerAdmin({ service }) {
   const [dealers, setDealers] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ business_name: '', email: '', phone: '' }), [link, setLink] = useState(null), [copied, setCopied] = useState(false);
-  const [open, setOpen] = useState(null), [uploads, setUploads] = useState([]), [edit, setEdit] = useState(null), [addFilesFor, setAddFilesFor] = useState(null);
+  const [open, setOpen] = useState(null), [uploads, setUploads] = useState([]), [edit, setEdit] = useState(null), [addFilesFor, setAddFilesFor] = useState(null), [emailedLink, setEmailedLink] = useState(false);
   async function load() { setError(''); try { setDealers(await service.adminDealers() || []); } catch (err) { setError(err.message); } }
   useEffect(() => { load(); }, []);
   async function run(action) { setBusy(true); setError(''); try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   async function copy(text) { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { setError('Could not copy. Select the link and copy it by hand.'); } }
   const create = e => { e.preventDefault(); run(async () => { const result = await service.adminDealerAction({ action: 'create', ...form }); setLink({ name: form.business_name, url: result.upload_url, existing: result.existing_account }); setForm({ business_name: '', email: '', phone: '' }); await load(); }); };
-  const payoutLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'payout_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.payout_url, kind: 'payout', hours: result.expires_hours }); await load(); });
+  const payoutLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'payout_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.payout_url, kind: 'payout', hours: result.expires_hours, dealerId: dealer.user_id, email: dealer.contact_email }); setEmailedLink(false); await load(); });
   const [requests, setRequests] = useState([]);
   const loadRequests = () => service.adminDealerRequests().then(setRequests).catch(() => setRequests([]));
   useEffect(() => { loadRequests(); }, []);
@@ -515,6 +574,7 @@ export function DealerAdmin({ service }) {
         <div className="dealer-actions"><button type="button" className="primary" disabled={busy} onClick={() => answerRequest(entry, true)}>Still available</button> <button type="button" className="text-button" disabled={busy} onClick={() => answerRequest(entry, false)}>Sold</button></div>
       </li>)}</ul>
     </section>}
+    <DealerMessages service={service}/>
     {sales.some(sale => !sale.shipped_at) && <p className="dealer-requests dealer-sales-note" role="status"><strong>{sales.filter(sale => !sale.shipped_at).length} dealer order{sales.filter(sale => !sale.shipped_at).length === 1 ? '' : 's'} waiting for a label.</strong> The Buy label button is on that dealer's card below.</p>}
     <p className="field-note">Add a dealer, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
     <form className="dealer-new" onSubmit={create}>
@@ -528,7 +588,7 @@ export function DealerAdmin({ service }) {
       <code>{link.url}</code>
       <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
       <p className="dealer-text-preview"><span className="field-note">Ready to send:</span> {linkMessage(link)}</p>
-      <div><button type="button" className="primary" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
+      <div><button type="button" className="primary" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> {link.kind === 'payout' && link.dealerId && <button type="button" className="text-button" disabled={busy || emailedLink} onClick={() => run(async () => { await service.adminDealerAction({ action: 'email_payout_link', dealer_id: link.dealerId, url: link.url }); setEmailedLink(true); })}>{emailedLink ? `Emailed to ${link.email || 'the dealer'}` : `Email it to ${link.email || 'the dealer'}`}</button>} <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
     {dealers.length === 0 ? <p className="field-note">No dealers yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
       {dealers.map(d => <React.Fragment key={d.user_id}>

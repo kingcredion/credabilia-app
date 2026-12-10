@@ -530,3 +530,16 @@ test('dealer page: home returns the database summary for this link\'s dealer onl
   assert.equal(bad.calls.rpc.filter(([name]) => name === 'dealer_home' || name === 'issue_dealer_price_link').length, 0);
   assert.ok((await read('src/Dealer.jsx')).includes('<DealerHome token={token}/>'));
 });
+
+test('SELF-SERVICE WIRING: agreement page, accept from the dealer page, emailed payout link, signed-in dealer view, message relay screen', async () => {
+  const dealer = await readFile(new URL('../src/Dealer.jsx', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const upload = await readFile(new URL('../supabase/functions/dealer-upload/handler.js', import.meta.url), 'utf8');
+  const admin = await readFile(new URL('../supabase/functions/dealer-admin/handler.js', import.meta.url), 'utf8');
+  assert.ok(app.includes("'/dealer/agreement'") && app.includes('<DealerAgreementPage/>'));
+  assert.ok(dealer.includes('export function DealerAgreementPage') && dealer.includes('I have read it and I agree'));
+  assert.ok(upload.includes("action === 'accept_agreement'") && upload.includes("'accept_dealer_agreement'"));
+  assert.ok(admin.includes("'email_payout_link'") && admin.includes("'email_dealer_payout_link'") && admin.includes("origin + '/dealer/payouts/'"));
+  assert.ok(dealer.includes('Switch to a regular seller account') && app.includes('<DealerHome service={service}/>'));
+  assert.ok(dealer.includes('function DealerMessages') && dealer.includes('Credabilia, on behalf of'));
+});

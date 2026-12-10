@@ -607,3 +607,89 @@ test('DEALER HOME: the dealer summary lists what they must do and what sold, and
   await w.as(S); await assert.rejects(w.db.query('select public.dealer_home($1)', [S]), /permission denied/);
   void draft;
 });
+
+test('STORE PAGE BADGE: get_storefront says whether the store belongs to a Trusted dealer, and the store page shows the badge', async () => {
+  const w = await world();
+  await w.raw("update public.profiles set slug='sam-cards' where id=$1", [S]);
+  const store = async () => (await w.raw("select public.get_storefront('sam-cards') as r")).rows[0].r;
+  assert.equal((await store()).trusted_dealer, false);
+  await makeDealer(w);
+  assert.equal((await store()).trusted_dealer, true);
+  const page = await readFile(new URL('../src/Storefront.jsx', import.meta.url), 'utf8');
+  assert.ok(page.includes('store.trusted_dealer && <DealerBadge'));
+});
+
+test('DEALER MESSAGE RELAY: a buyer\'s message to a dealer alerts the operator (not the dealer), sits in the bell until answered, and the operator\'s answer goes out on the dealer\'s side', async () => {
+  const w = await world();
+  await w.raw("insert into vault.secrets(name,secret) values('push_trigger_secret','push-secret'),('sms_trigger_secret','sms-secret'),('klaviyo_private_api_key','k') on conflict (name) do update set secret=excluded.secret");
+  await w.raw("insert into public.push_devices(user_id,platform,token) values($1,'ios','operator-device-token-0123456789abcdef0123'),($2,'ios','dealer-device-token-0123456789abcdef01234'),($3,'ios','buyer-device-token-0123456789abcdef0123456')", [OP, S, B1]);
+  await makeDealer(w);
+  const item = await liveItem(w, S, 'Signed helmet', 90000);
+  const conv = (await w.raw('insert into public.conversations(listing_id,buyer_id,seller_id) values($1,$2,$3) returning id', [item, B1, S])).rows[0].id;
+  const calls = async () => (await w.raw('select url,body from net._http_calls')).rows;
+  await w.as(B1);
+  await w.db.query('select public.send_message($1,$2)', [conv, 'Is the signature on the front or the back?']);
+  const after = await calls();
+  assert.ok(after.some(c => JSON.stringify(c.body).includes('Admin Alert: Dealer Message')), 'operator email alert');
+  assert.ok(after.some(c => c.url.endsWith('send-push') && c.body.user_id === OP && /Dealer message/.test(c.body.title)), 'operator push');
+  assert.ok(!after.some(c => c.url.endsWith('send-push') && c.body.user_id === S), 'the dealer is not pushed');
+  assert.ok(!after.some(c => JSON.stringify(c.body).includes('"New Message"') && JSON.stringify(c.body).includes('Signed helmet')), 'the dealer gets no New Message email');
+  // bell + list
+  await w.as(OP);
+  const bell = (await w.db.query('select public.my_dealer_alerts() as r')).rows[0].r;
+  assert.ok(bell.some(b => b.kind === 'admin_dealer_messages' && b.count === 1 && /1 dealer message waiting for an answer/.test(b.message)));
+  const list = (await w.db.query('select public.admin_dealer_messages() as r')).rows[0].r;
+  assert.equal(list.length, 1); assert.equal(list[0].title, 'Signed helmet'); assert.equal(list[0].dealer, "Sam's Sports Cards"); assert.equal(list[0].last_message, 'Is the signature on the front or the back?');
+  await w.as(B1); await assert.rejects(w.db.query('select public.admin_dealer_messages()'), /Only an operator/);
+  await assert.rejects(w.db.query('select public.admin_dealer_reply($1,$2)', [conv, 'hi']), /Only an operator/);
+  // reply
+  await w.as(OP);
+  const reply = (await w.db.query('select public.admin_dealer_reply($1,$2) as r', [conv, 'The front, under the number.'])).rows[0].r;
+  assert.equal(reply.body, "Credabilia, on behalf of Sam's Sports Cards: The front, under the number.");
+  const last = (await w.raw('select sender_id, body from public.messages where conversation_id=$1 order by created_at desc, id limit 1', [conv])).rows[0];
+  assert.equal(last.sender_id, S);
+  assert.ok((await calls()).some(c => c.url.endsWith('send-push') && c.body.user_id === B1), 'the buyer is notified');
+  await w.as(OP);
+  assert.deepEqual((await w.db.query('select public.admin_dealer_messages() as r')).rows[0].r, [], 'answered, so it leaves the list');
+  assert.ok(!(await w.db.query('select public.my_dealer_alerts() as r')).rows[0].r.some(b => b.kind === 'admin_dealer_messages'));
+  // an ordinary seller's conversation is untouched by all of this
+  await w.raw("delete from public.dealer_profiles where user_id=$1", [S]);
+  await w.as(B1);
+  await w.db.query('select public.send_message($1,$2)', [conv, 'Still there?']);
+  await w.as(OP);
+  assert.deepEqual((await w.db.query('select public.admin_dealer_messages() as r')).rows[0].r, []);
+});
+
+test('DEALER SELF-SERVICE: signed-in dealer summary, agreement, own price link, leaving the program, and the emailed payout link', async () => {
+  const w = await world();
+  await w.raw("insert into vault.secrets(name,secret) values('klaviyo_private_api_key','k') on conflict (name) do update set secret=excluded.secret");
+  await makeDealer(w);
+  await w.raw("update public.dealer_profiles set contact_email='sam@example.test' where user_id=$1", [S]);
+  // everyone else gets nothing
+  await w.as(B1); assert.equal((await w.db.query('select public.my_dealer_home() as r')).rows[0].r, null);
+  await assert.rejects(w.db.query('select public.my_dealer_price_link($1)', ['a'.repeat(64)]), /Only a Trusted dealer/);
+  await assert.rejects(w.db.query('select public.my_dealer_leave()'), /Only a Trusted dealer/);
+  // the dealer
+  await w.as(S);
+  let home = (await w.db.query('select public.my_dealer_home() as r')).rows[0].r;
+  assert.equal(home.business_name, "Sam's Sports Cards"); assert.equal(home.fee_bps, 1500); assert.equal(home.agreement_accepted, false); assert.ok(Array.isArray(home.sold));
+  await w.db.query('select public.my_accept_dealer_agreement()');
+  home = (await w.db.query('select public.my_dealer_home() as r')).rows[0].r; assert.equal(home.agreement_accepted, true);
+  await assert.rejects(w.db.query('select public.my_dealer_price_link($1)', ['not-a-hash']), /Invalid request/);
+  await w.raw("insert into public.listings(seller_id,title,description,category,price_cents,status) values($1,'Draft','A fictional signed jersey used only for testing.','Sports',100,'draft')", [S]);
+  await w.as(S);
+  await w.db.query('select public.my_dealer_price_link($1)', ['b'.repeat(64)]);
+  // not callable by anyone but the service role
+  await assert.rejects(w.db.query('select public.email_dealer_payout_link($1,$2)', [S, 'https://credabilia.com/dealer/payouts/x']), /permission denied/);
+  await assert.rejects(w.db.query('select public.accept_dealer_agreement($1)', [S]), /permission denied/);
+  // emailed payout link (service role)
+  await w.as(OP, 'service_role');
+  await w.db.query('select public.email_dealer_payout_link($1,$2)', [S, 'https://credabilia.com/dealer/payouts/TESTTOKEN']);
+  const sent = (await w.raw('select body from net._http_calls')).rows.map(r => JSON.stringify(r.body));
+  assert.ok(sent.some(b => b.includes('Dealer Payout Link') && b.includes('/dealer/payouts/TESTTOKEN') && b.includes('sam@example.test')));
+  // leaving
+  await w.as(S);
+  await w.db.query('select public.my_dealer_leave()');
+  assert.equal((await w.db.query('select public.my_dealer_home() as r')).rows[0].r, null);
+  assert.equal((await w.raw('select active from public.dealer_profiles where user_id=$1', [S])).rows[0].active, false);
+});

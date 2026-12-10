@@ -539,6 +539,19 @@ export function makeService() {
     async adminDealerSales() { return unwrap(await client.rpc('admin_dealer_sales')); },
     async adminSetDealerShipFrom(dealerId, address) { return unwrap(await client.rpc('admin_set_dealer_ship_from', { p_dealer: dealerId, p_address: address })); },
     async adminDealerRequests() { return unwrap(await client.rpc('admin_dealer_requests')); },
+    // The signed-in dealer's own view (null for anyone who is not a Trusted dealer).
+    async myDealerHome() { const { data, error } = await client.rpc('my_dealer_home'); if (error) return null; return data; },
+    async acceptDealerAgreement() { return unwrap(await client.rpc('my_accept_dealer_agreement')); },
+    async dealerLeave() { return unwrap(await client.rpc('my_dealer_leave')); },
+    async myDealerPriceLink() {
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      const token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(b => b.toString(16).padStart(2, '0')).join('');
+      unwrap(await client.rpc('my_dealer_price_link', { p_token_hash: hash }));
+      return `${window.location.origin}/dealer/prices/${token}`;
+    },
+    async adminDealerMessages() { return unwrap(await client.rpc('admin_dealer_messages')); },
+    async adminDealerReply(conversationId, body) { return unwrap(await client.rpc('admin_dealer_reply', { p_conversation: conversationId, p_body: body })); },
     async adminAnswerDealerRequest(requestId, available) { return unwrap(await client.rpc('admin_answer_dealer_request', { p_request: requestId, p_available: available })); },
     async adminDealerUploads(dealerId) { return unwrap(await client.rpc('admin_dealer_uploads', { p_dealer: dealerId })); },
     async adminUpdateDealer(dealerId, d) { return unwrap(await client.rpc('admin_update_dealer', { p_user: dealerId, p_business_name: d.business_name, p_phone: d.phone || null, p_notes: d.notes || '', p_active: !!d.active, p_fee_bps: d.fee_bps, p_agreement_accepted: !!d.agreement_accepted })); },

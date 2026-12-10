@@ -52,6 +52,11 @@ export function createHandler({ createClient, env }) {
         if (error) return reply({ error: 'Something went wrong. Please try again.' }, 503);
         return reply(data || {});
       }
+      if (action === 'accept_agreement') {
+        const { error } = await client.rpc('accept_dealer_agreement', { p_dealer: link.dealer_id });
+        if (error) return reply({ error: 'Something went wrong. Please try again.' }, 503);
+        return reply({ accepted: true });
+      }
       if (action === 'price_link') {
         const raw = crypto.getRandomValues(new Uint8Array(32));
         const priceToken = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

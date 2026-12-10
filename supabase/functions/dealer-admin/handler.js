@@ -79,6 +79,16 @@ export function createHandler({ createClient, env, randomToken = defaultToken, s
         return reply({ payout_url: `${origin}/dealer/payouts/${token}`, expires_hours: 48 });
       }
 
+      // Emails the dealer a payout link the operator has just made (the raw link is shown once; this only forwards one that really is this site's payout link).
+      if (body.action === 'email_payout_link') {
+        const dealerId = String(body.dealer_id || ''), url = String(body.url || '');
+        if (!UUID_RE.test(dealerId)) return reply({ error: 'Invalid request.' }, 400);
+        if (!url.startsWith(origin + '/dealer/payouts/') || !/^[A-Za-z0-9_-]{20,100}$/.test(url.slice((origin + '/dealer/payouts/').length))) return reply({ error: 'That is not a payout link.' }, 400);
+        const { error } = await client.rpc('email_dealer_payout_link', { p_dealer: dealerId, p_url: url });
+        if (error) return reply({ error: error.message }, 400);
+        return reply({ sent: true });
+      }
+
       if (body.action === 'price_link') {
         const dealerId = String(body.dealer_id || '');
         if (!/^[0-9a-f-]{36}$/i.test(dealerId)) return reply({ error: 'Invalid request.' }, 400);

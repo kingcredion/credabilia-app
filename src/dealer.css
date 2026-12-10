@@ -158,3 +158,9 @@
 .dealer-todo-item .primary, .dealer-todo-item .button-link { min-height: 48px; display: flex; align-items: center; justify-content: center; margin-top: 6px; }
 .dealer-section summary { cursor: pointer; font-weight: 600; padding: 8px 0; min-height: 44px; }
 .dealer-section .dealer-list li { display: grid; gap: 2px; }
+.dealer-messages ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.dealer-messages li { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid rgba(0,0,0,.1); }
+.dealer-messages textarea { width: 100%; min-height: 80px; box-sizing: border-box; }
+.dealer-messages .primary { min-height: 48px; }
+.dealer-msg-buyer { margin: 4px 0; overflow-wrap: anywhere; }
+.dealer-msg-dealer { margin: 4px 0; overflow-wrap: anywhere; }
