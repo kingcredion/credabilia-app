@@ -467,7 +467,7 @@ test('label link: the operator can fetch the page link again (send false by defa
   assert.match(result.label_page_url, /dealer\/label\//);
   assert.deepEqual(w.calls.rpc.find(([name]) => name === 'issue_dealer_label_link')[1], {p_purchase: PURCHASE, p_notify: false});
   const page = await read('src/Dealer.jsx'), app = await read('src/App.jsx');
-  assert.ok(page.includes('export function DealerLabelPage') && page.includes('Open the label (PDF)') && page.includes('Buy label and email') && page.includes('Dealer orders') && page.includes('Where do we ship from?'));
+  assert.ok(page.includes('export function DealerLabelPage') && page.includes('Open the label (PDF)') && page.includes('Buy label and email') && page.includes('dealer-order') && page.includes('Where do we ship from?'));
   assert.ok(app.includes("<DealerLabelPage token={window.location.pathname.split('/')[3]}/>"));
   assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-label]'));
 });

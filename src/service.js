@@ -469,8 +469,8 @@ export function makeService() {
     async clearConversation(conversationId) { if (directIds.has(conversationId)) unwrap(await client.rpc('clear_direct_thread', { p_thread: conversationId })); else unwrap(await client.rpc('clear_conversation', { p_conversation_id: conversationId })); },
     // The bell: order, payment and message alerts, plus "new from people you follow" (kept in its own function; an older database without it just adds none).
     async myNotifications() {
-      const [main, follows] = await Promise.all([client.rpc('my_notifications'), client.rpc('my_follow_alerts')]);
-      return [...unwrap(main), ...(follows.error ? [] : (follows.data || []))];
+      const [main, follows, dealers] = await Promise.all([client.rpc('my_notifications'), client.rpc('my_follow_alerts'), client.rpc('my_dealer_alerts')]);
+      return [...unwrap(main), ...(follows.error ? [] : (follows.data || [])), ...(dealers.error ? [] : (dealers.data || []))];
     },
     async getSupportMessages() { return unwrap(await client.rpc('get_support_messages')); },
     async sendSupportMessage(body) {

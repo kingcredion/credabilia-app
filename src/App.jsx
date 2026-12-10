@@ -102,7 +102,7 @@ function Modal({ title, children, onClose, className }) {
 }
 
 // The alert kinds' icons. Messages get a bubble, anything about money or shipping a box, payouts a wallet, relisting arrows; everything else a plain alert mark.
-const ALERT_ICONS = { message: MessageCircle, ship_pending: Package, pickup_awaiting_handoff: Package, refund_pending: Package, return_required: Package, partial_offered: Package, payout_setup: Wallet, auction_relist: Repeat, new_listings: Bell };
+const ALERT_ICONS = { message: MessageCircle, ship_pending: Package, pickup_awaiting_handoff: Package, refund_pending: Package, return_required: Package, partial_offered: Package, payout_setup: Wallet, auction_relist: Repeat, new_listings: Bell, admin_dealer_orders: Package };
 
 function NotificationBell({ notifications, onNavigate, variant, glow = '', onOpen, freshKeys = [] }) {
   const [open, setOpen] = useState(false), [fresh, setFresh] = useState(() => new Set());

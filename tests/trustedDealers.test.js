@@ -551,3 +551,35 @@ test('DEALER SALES: the operator list shows paid dealer orders, ship-from state 
   assert.equal(list[0].has_ship_from, false);
   assert.ok((await w.db.query('select public.admin_dealers() as r')).rows[0].r[0].ship_from === null);
 });
+
+test('DEALER ORDER ALERTS: a paid dealer order pushes and texts the operator and sits in their bell until the label is bought; ordinary sales and test orders do not', async () => {
+  const w = await world();
+  await w.raw("insert into vault.secrets(name,secret) values('push_trigger_secret','push-secret'),('sms_trigger_secret','sms-secret') on conflict (name) do update set secret=excluded.secret");
+  await w.raw("insert into public.push_devices(user_id,platform,token) values($1,'ios','operator-device-token-0123456789abcdef0123')", [OP]);
+  await w.raw("update public.profiles set sms_opt_in=true, phone_number='+15555550100' where id=$1", [OP]);
+  const calls = async fn => (await w.raw('select url,body from net._http_calls where url like $1', ['%' + fn])).rows;
+  const bell = async who => { await w.as(who); return (await w.db.query('select public.my_dealer_alerts() as r')).rows[0].r; };
+
+  await w.sale(B1); // an ordinary seller: nothing for the operator
+  assert.equal((await calls('send-push')).filter(c => c.body.user_id === OP).length, 0);
+  assert.equal((await calls('send-sms')).filter(c => c.body.user_id === OP).length, 0);
+  assert.deepEqual(await bell(OP), []);
+
+  await w.raw('update public.purchases set shipped_at=now()'); // the earlier ordinary order is already shipped
+  await makeDealer(w);
+  await w.sale(B2);
+  const pushes = (await calls('send-push')).filter(c => c.body.user_id === OP), texts = (await calls('send-sms')).filter(c => c.body.user_id === OP);
+  assert.equal(pushes.length, 1); assert.match(pushes[0].body.title, /buy the label/i); assert.equal(pushes[0].body.url, '/account/admin');
+  assert.equal(texts.length, 1); assert.match(texts[0].body.body, /Buy the label: https:\/\/credabilia\.com\/account\/admin/); assert.match(texts[0].body.body, /Reply STOP/);
+
+  let items = await bell(OP);
+  assert.equal(items.length, 1); assert.equal(items[0].kind, 'admin_dealer_orders'); assert.equal(items[0].role, 'operator'); assert.equal(items[0].count, 1); assert.match(items[0].message, /^1 dealer order waiting for a label$/);
+  assert.deepEqual(await bell(B1), [], 'only the operator sees it');
+
+  const purchaseId = (await w.raw('select id from public.purchases where seller_id=$1 order by created_at desc limit 1', [S])).rows[0].id;
+  await w.raw("update public.purchases set shipped_at=now() where id=$1", [purchaseId]);
+  assert.deepEqual(await bell(OP), [], 'gone once the label is bought');
+
+  await w.raw("update public.purchases set shipped_at=null, test_order=true where id=$1", [purchaseId]);
+  assert.deepEqual(await bell(OP), [], 'a test order never shows');
+});

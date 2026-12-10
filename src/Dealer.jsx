@@ -420,20 +420,11 @@ export function DealerAdmin({ service }) {
       <h3>Buyers waiting on a dealer ({requests.length})</h3>
       <p className="field-note">The dealer was emailed Yes and No links. If you reach them by phone, answer here for them.</p>
       <ul>{requests.map(entry => <li key={entry.request_id}>
-        <div><strong>{entry.title}</strong> · {usd(entry.price_cents)}<br/><span className="field-note">{entry.business_name}{entry.contact_phone ? ` · ${entry.contact_phone}` : ''} · asked {when(entry.created_at)} · buyer {entry.buyer_name} · ends {when(entry.expires_at)}</span></div>
+        <div><strong>{entry.title}</strong> · {usd(entry.price_cents)}<br/><span className="field-note">{entry.business_name}{entry.contact_phone ? <> · <a href={`tel:${String(entry.contact_phone).replace(/[^+\d]/g, '')}`}>{entry.contact_phone}</a></> : ''} · asked {when(entry.created_at)} · buyer {entry.buyer_name} · ends {when(entry.expires_at)}</span></div>
         <div className="dealer-actions"><button type="button" className="primary" disabled={busy} onClick={() => answerRequest(entry, true)}>Still available</button> <button type="button" className="text-button" disabled={busy} onClick={() => answerRequest(entry, false)}>Sold</button></div>
       </li>)}</ul>
     </section>}
-    {sales.length > 0 && <section className="dealer-requests dealer-sales" aria-label="Dealer orders to ship">
-      <h3>Dealer orders ({sales.length})</h3>
-      <ul>{sales.map(sale => <li key={sale.purchase_id}>
-        <div><strong>{sale.title}</strong> · {usd(sale.price_cents)}<br/><span className="field-note">{sale.business_name}{sale.contact_phone ? ` · ${sale.contact_phone}` : ''} · sold {when(sale.created_at)}{sale.service ? ` · ${sale.service}` : ''}{sale.shipped_at ? ` · label bought ${when(sale.shipped_at)}${sale.tracking_number ? ' · ' + sale.tracking_number : ''}` : ''}{sale.refund_open ? ' · REFUND OPEN' : ''}{!sale.has_ship_from && !sale.shipped_at ? ' · NO SHIP-FROM ADDRESS' : ''}</span></div>
-        <div className="dealer-actions">
-          {sale.shipped_at ? <><button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, false)}>Copy label link</button> <button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, true)}>Email again</button></>
-            : <button type="button" className="primary" disabled={busy || !sale.has_ship_from || sale.refund_open} onClick={() => buyLabel(sale)}>Buy label and email</button>}
-        </div>
-      </li>)}</ul>
-    </section>}
+    {sales.some(sale => !sale.shipped_at) && <p className="dealer-requests dealer-sales-note" role="status"><strong>{sales.filter(sale => !sale.shipped_at).length} dealer order{sales.filter(sale => !sale.shipped_at).length === 1 ? '' : 's'} waiting for a label.</strong> The Buy label button is on that dealer's card below.</p>}
     <p className="field-note">Add a dealer, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
     <form className="dealer-new" onSubmit={create}>
       <label>Business name<input required minLength={2} maxLength={120} value={form.business_name} onChange={e => setForm({ ...form, business_name: e.target.value })}/></label>
@@ -451,9 +442,15 @@ export function DealerAdmin({ service }) {
       {dealers.map(d => <React.Fragment key={d.user_id}>
         <tr>
           <td>{d.slug ? <a href={`/${d.slug}`} target="_blank" rel="noopener noreferrer">{d.business_name}</a> : d.business_name}{!d.active && <> <em>(off)</em></>}{!d.agreement_accepted_at && <div className="field-note">Agreement not yet accepted</div>}</td>
-          <td data-label="Contact">{d.contact_email}{d.contact_phone ? <><br/>{d.contact_phone}</> : null}</td>
+          <td data-label="Contact">{d.contact_email ? <a href={`mailto:${d.contact_email}`}>{d.contact_email}</a> : null}{d.contact_phone ? <><br/><a href={`tel:${String(d.contact_phone).replace(/[^+\d]/g, '')}`}>{d.contact_phone}</a></> : null}</td>
           <td data-label="Fee">{money(d.fee_bps)}</td><td data-label="New files">{d.new_uploads}</td><td data-label="Live items">{d.live_listings}</td><td data-label="Last upload">{when(d.last_upload_at)}</td>
-          <td><div className="founding-actions">
+          <td>{sales.filter(sale => sale.dealer_id === d.user_id).map(sale => <div key={sale.purchase_id} className="dealer-requests dealer-sales dealer-order">
+            <div><strong>{sale.shipped_at ? 'Sold, label bought' : 'Sold: buy the label'}</strong><br/><span>{sale.title} · {usd(sale.price_cents)}</span><br/><span className="field-note">sold {when(sale.created_at)}{sale.service ? ` · ${sale.service}` : ''}{sale.shipped_at ? ` · label bought ${when(sale.shipped_at)}${sale.tracking_number ? ' · ' + sale.tracking_number : ''}` : ''}{sale.refund_open ? ' · REFUND OPEN, wait' : ''}{!sale.has_ship_from && !sale.shipped_at ? ' · No ship-from address yet. The dealer adds it from their Yes link, or add it with the Add ship-from button.' : ''}</span></div>
+            <div className="dealer-actions">
+              {sale.shipped_at ? <><button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, false)}>Copy label link</button> <button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, true)}>Email again</button></>
+                : <button type="button" className="primary" disabled={busy || !sale.has_ship_from || sale.refund_open} onClick={() => buyLabel(sale)}>Buy label and email</button>}
+            </div>
+          </div>)}<div className="founding-actions">
             <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New link' : 'Make link'}</button>
             {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New payout link' : 'Payout link'}</button>}
             {d.draft_listings > 0 && <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => priceLink(d)}>{d.has_price_link ? `New price link (${d.draft_listings})` : `Price link (${d.draft_listings})`}</button>}
