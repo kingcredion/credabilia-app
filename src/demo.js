@@ -167,6 +167,25 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       state.avatars[state.userId]=dataUrl; save();
       return {path:dataUrl,url:dataUrl};
     },
+    // Looking members up, and the private collection shelf (the connected app checks photos and notes on the server; here everything counts as passed).
+    async searchCollectors(query) {
+      const text=String(query||'').trim().toLowerCase();
+      if(text.length<2) return [];
+      return knownUserIds().filter(id=>id!==state.userId && !(state.hidden||{})[id] && !blockedBetween(id,state.userId)).map(id=>({id,display_name:nameOf(id),slug:slugOf(id),avatar_url:state.avatars[id]||null,rating_avg:sellerRatingStats(id).avg,rating_count:sellerRatingStats(id).count,trusted_dealer:false}))
+        .filter(person=>person.display_name.toLowerCase().includes(text)||person.slug.toLowerCase().includes(text)).slice(0,8);
+    },
+    async setHideFromSearch(hide) { requireUser(); state.hidden=state.hidden||{}; state.hidden[state.userId]=!!hide; save(); },
+    async myCollection() { requireUser(); return (state.collection||[]).filter(item=>item.owner_id===state.userId).map(item=>({...item,photo_url:item.photo_path,check_status:'ok'})); },
+    async addCollectionItem({title,note,blob,purchaseId}) {
+      requireUser();
+      const photo=await new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(new Error('That photo could not be read.')); reader.readAsDataURL(blob); });
+      state.collection=state.collection||[];
+      if(purchaseId && state.collection.some(item=>item.owner_id===state.userId && item.purchase_id===purchaseId)) throw new Error('That is already in your collection.');
+      const item={id:'col-'+Math.random().toString(36).slice(2,10),owner_id:state.userId,title,note:note||null,photo_path:photo,purchase_id:purchaseId||null,bought_here:!!purchaseId,show_on_profile:false,created_at:new Date().toISOString()};
+      state.collection.unshift(item); save(); return item.id;
+    },
+    async updateCollectionItem(id,{title,note,show}) { requireUser(); const item=(state.collection||[]).find(x=>x.id===id && x.owner_id===state.userId); if(!item) throw new Error('Item not found.'); Object.assign(item,{title,note:note||null,show_on_profile:!!show}); save(); },
+    async removeCollectionItem(id) { requireUser(); state.collection=(state.collection||[]).filter(x=>!(x.id===id && x.owner_id===state.userId)); save(); },
     async removeAvatar() { requireUser(); delete state.avatars[state.userId]; save(); },
     async adminClearProfileContent() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },
     async toggleFavorite(listingId) {
@@ -896,6 +915,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
         rating_avg:avg,rating_count:count,
         reviews:state.sellerRatings.filter(r=>r.seller_id===userId).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,20)
           .map(r=>demoReview(r)),
+        collection:(state.collection||[]).filter(item=>item.owner_id===userId && item.show_on_profile).map(item=>({id:item.id,title:item.title,note:item.note,photo_path:item.photo_path,photo_url:item.photo_path,bought_here:item.bought_here})),
         listings:sellerListings.map(item=>({id:item.id,title:item.title,category:item.category,price_cents:item.price_cents,
           media:(item.media||[]).filter(asset=>asset.kind==='item')})),
       };

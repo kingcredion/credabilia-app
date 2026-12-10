@@ -1,0 +1,34 @@
+/* Collector search results and the collection shelf on a profile. */
+.collector-results { margin: 14px 0 6px; }
+.collector-results ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.collector-result { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1px solid rgba(0,0,0,.12); border-radius: 12px; background: var(--card, #fff); text-decoration: none; color: inherit; }
+.collector-result:hover, .collector-result:focus-visible { border-color: var(--gold, #b8892b); }
+.collector-result-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.collector-result-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collector-result .dealer-badge { flex: 0 0 auto; }
+
+.collection-shelf { margin: 22px 0; }
+.collection-carousel { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 14px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.collection-card { flex: 0 0 220px; scroll-snap-align: start; display: grid; align-content: start; border: 1px solid rgba(0,0,0,.12); border-radius: 14px; overflow: hidden; background: var(--card, #fff); }
+.collection-card-photo { aspect-ratio: 1 / 1; background: rgba(0,0,0,.05); display: grid; place-items: center; overflow: hidden; }
+.collection-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.collection-card-body { padding: 10px 12px 12px; display: grid; gap: 6px; min-width: 0; }
+.collection-card-body h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.collection-card-tag { margin: 0; display: flex; align-items: center; gap: 4px; font-size: .8rem; color: rgba(0,0,0,.6); }
+.collection-card-note { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+.collection-card-actions { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.collection-card-actions .text-button { min-height: 40px; display: inline-flex; align-items: center; gap: 4px; }
+.collection-card-actions .is-on { font-weight: 700; }
+.collection-edit { padding: 12px; gap: 8px; }
+.collection-edit textarea, .collection-add textarea { width: 100%; box-sizing: border-box; min-height: 70px; }
+.collection-add { margin: 12px 0; padding: 14px; border: 1px solid rgba(0,0,0,.12); border-radius: 14px; }
+.collection-picks { display: grid; gap: 8px; max-height: 280px; overflow-y: auto; }
+.collection-pick { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px; border: 1px solid rgba(0,0,0,.15); border-radius: 12px; background: transparent; text-align: left; }
+.collection-pick img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+.collection-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collection-pick.picked { border-color: var(--gold, #b8892b); box-shadow: 0 0 0 2px rgba(184,137,43,.35); }
+.collection-photo-pick { display: grid; justify-items: start; gap: 8px; }
+.collection-photo-pick img, .collection-photo-empty { width: 160px; height: 160px; border-radius: 12px; object-fit: cover; background: rgba(0,0,0,.05); display: grid; place-items: center; }
+@media (max-width: 600px) { .collection-card { flex-basis: 170px; } .collector-results ul { grid-template-columns: 1fr; } }
+.hide-from-search { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; min-height: 44px; }
+.hide-from-search input { margin-top: 4px; width: 20px; height: 20px; flex: 0 0 auto; }

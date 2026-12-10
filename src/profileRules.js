@@ -32,6 +32,12 @@ export function avatarPublicUrl(supabaseUrl, path) {
   return `${String(supabaseUrl).replace(/\/+$/, '')}/storage/v1/object/public/avatars/${path}`;
 }
 
+// Where a collection photo lives (the public `collection-photos` bucket).
+export function collectionPhotoUrl(supabaseUrl, path) {
+  if (!path || !supabaseUrl) return null;
+  return `${String(supabaseUrl).replace(/\/+$/, '')}/storage/v1/object/public/collection-photos/${path}`;
+}
+
 // Every account is given a link like member-a1b2c3. A seller can choose a store name instead; the automatic link is not a chosen name.
 export const hasChosenStoreName = slug => !!slug && !/^member-[0-9a-f]{6}$/.test(slug);
 export const chosenStoreName = slug => (hasChosenStoreName(slug) ? slug : '');

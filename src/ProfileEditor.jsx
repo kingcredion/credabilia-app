@@ -12,6 +12,8 @@ export function ProfileEditor({ service, profile, onChanged }) {
   const [photoBusy, setPhotoBusy] = useState(false), [photoError, setPhotoError] = useState(''), [pendingPhoto, setPendingPhoto] = useState(null);
   const [saving, setSaving] = useState(false), [error, setError] = useState(''), [saved, flashSaved] = useSavedFlash();
   const fileInput = useRef(null);
+  const [hidden, setHidden] = useState(!!profile?.hide_from_search), [hideError, setHideError] = useState('');
+  async function toggleHidden(event) { const next = event.target.checked; setHidden(next); setHideError(''); try { await service.setHideFromSearch(next); } catch (err) { setHidden(!next); setHideError(err.message || 'Could not save that.'); } }
   // A new photo or bio is checked by the server a few seconds after it is saved; look again then, so a removal shows up here.
   const recheck = () => setTimeout(() => onChanged?.(), 7000);
   useEffect(() => { setPhotoUrl(service.avatarUrl(profile?.avatar_path) || null); }, [profile?.avatar_path]);
@@ -71,5 +73,7 @@ export function ProfileEditor({ service, profile, onChanged }) {
       <p className="field-note">Your name, photo and bio are public on your profile page{profile?.slug ? ` (credabilia.com/${profile.slug})` : ''}. Your email, address and phone are never shown.</p>
       <SaveButton saving={saving} saved={saved} disabled={!!problem || !name.trim() || (unchanged && !saved)}>Save profile</SaveButton>
     </form>
+    <label className="checkbox-row hide-from-search"><input type="checkbox" checked={hidden} onChange={toggleHidden}/> <span><strong>Don't show me in search.</strong> Other members won't find your profile by searching for your name. Anyone with your profile link can still open it.</span></label>
+    {hideError && <p role="alert" className="error">{hideError}</p>}
   </div>;
 }

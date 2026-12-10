@@ -6,7 +6,7 @@ import { listingInput, auditInput } from './domain.js';
 import { pushSupported, currentPushSubscription, enablePush, disablePush } from './push.js';
 import { createNativePush, nativePushPlatform } from './nativePush.js';
 import { handleNativeBack } from './nativeBack.js';
-import { avatarPublicUrl } from './profileRules.js';
+import { avatarPublicUrl, collectionPhotoUrl } from './profileRules.js';
 import { trackEvent } from './events.js';
 import { NATIVE_REDIRECT, isNativeApp, parseAuthRedirect, cleanEmailCode, EMAIL_CODE_MIN, EMAIL_CODE_MAX, externalLinkUrl, APP_REVIEW_EMAIL, usesNativeAppleSignIn, usesNativeWebAuthSession, randomNonce, isAppleSignInCancelled } from './nativeAuth.js';
 
@@ -199,7 +199,7 @@ export function makeService() {
     async signOut() { await leaveThisDevice(); const { error } = await client.auth.signOut({ scope: 'local' }); if (error) throw error; },
     async profile(userId) {
       const [profile, permission, progress, stripeAccount] = await Promise.all([
-        client.from('profiles').select('id,display_name,slug,bio,avatar_path,moderation_note,dm_setting,shipping_address,phone_number,sms_opt_in').eq('id', userId).single(),
+        client.from('profiles').select('id,display_name,slug,bio,avatar_path,moderation_note,dm_setting,shipping_address,phone_number,sms_opt_in,hide_from_search').eq('id', userId).single(),
         client.from('account_permissions').select('can_sell,can_audit').eq('user_id', userId).single(),
         client.from('user_progress').select('xp,learning_xp').eq('user_id', userId).single(),
         client.from('stripe_accounts').select('charges_enabled,details_submitted').eq('user_id', userId).maybeSingle(),
@@ -356,6 +356,23 @@ export function makeService() {
       const old = unwrap(await client.rpc('clear_profile_avatar'));
       if (old) await client.storage.from('avatars').remove([old]).catch(() => {});
     },
+    // Looking members up, and the private shelf on a profile (see 202612100210_collector_search_and_collection.sql).
+    async searchCollectors(query) { const list = unwrap(await client.rpc('search_collectors', { p_query: query })); return (list || []).map(person => ({ ...person, avatar_url: avatarPublicUrl(url, person.avatar_path) })); },
+    async setHideFromSearch(hide) { unwrap(await client.rpc('set_hide_from_search', { p_hide: !!hide })); },
+    async myCollection() { return (unwrap(await client.rpc('my_collection_items')) || []).map(item => ({ ...item, photo_url: collectionPhotoUrl(url, item.photo_path) })); },
+    async addCollectionItem({ title, note, blob, purchaseId }) {
+      const user = unwrap(await client.auth.getUser()).user;
+      if (!user) throw new Error('Sign in to add to your collection.');
+      const path = user.id + '/' + crypto.randomUUID() + '.jpg';
+      unwrap(await client.storage.from('collection-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
+      try { return unwrap(await client.rpc('add_collection_item', { p_title: title, p_note: note || null, p_photo_path: path, p_purchase_id: purchaseId || null })); }
+      catch (err) { await client.storage.from('collection-photos').remove([path]).catch(() => {}); throw err; }
+    },
+    async updateCollectionItem(id, { title, note, show }) { unwrap(await client.rpc('update_collection_item', { p_id: id, p_title: title, p_note: note || null, p_show: !!show })); },
+    async removeCollectionItem(id) {
+      const old = unwrap(await client.rpc('remove_collection_item', { p_id: id }));
+      if (old) await client.storage.from('collection-photos').remove([old]).catch(() => {}); // best effort: the photo file is not kept
+    },
     async adminClearProfileContent(userId) { unwrap(await client.rpc('admin_clear_profile_content', { p_user_id: userId })); },
     async toggleFavorite(listingId) { return unwrap(await client.rpc('toggle_favorite', { p_listing_id: listingId })); },
     async myFavoriteIds() { return unwrap(await client.rpc('my_favorite_ids')); },
@@ -416,7 +433,7 @@ export function makeService() {
     async getStorefront(slug) {
       const storefront = unwrap(await client.rpc('get_storefront', { p_slug: slug }));
       if (!storefront) return null;
-      return { ...storefront, avatar_url: avatarPublicUrl(url, storefront.avatar_path), listings: await withVideos(await signMedia(storefront.listings)) };
+      return { ...storefront, avatar_url: avatarPublicUrl(url, storefront.avatar_path), collection: (storefront.collection || []).map(item => ({ ...item, photo_url: collectionPhotoUrl(url, item.photo_path) })), listings: await withVideos(await signMedia(storefront.listings)) };
     },
     // Listing videos: the phone sends the file straight to Mux on a one-time link from the listing-video function (see listingVideo.js).
     videoSupported: true,

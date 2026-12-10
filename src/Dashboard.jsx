@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CollectionShelf } from './Collection.jsx';
 import { ArrowRight, Bell, ClipboardCheck, Coins, Package, Pencil, Plus, Repeat, Scale, ShoppingBag, Star, Store, Tag, TrendingUp, User } from 'lucide-react';
 import { activeListingCount, attentionItems, barHeights, compactMoney, recentSales, saleNeedsAction, salesByDay, saleStatus, sumCents } from './dashboardData.js';
 
@@ -32,6 +33,8 @@ export function Dashboard({ service, userId, sales = [], notifications = [], ite
       {attention.length ? <ul>{attention.map(entry => <li key={entry.kind}><button type="button" onClick={() => onOpenNotification?.(entry.notification)}><span>{entry.label}</span><ArrowRight size={15}/></button></li>)}</ul>
         : <p className="field-note">Nothing is waiting on you right now.</p>}
     </section>
+
+    <CollectionShelf service={service} store={{}} isOwn/>
 
     <section className="dash-hero" aria-label="Revenue">
       <div className="dash-hero-money">

@@ -10,6 +10,7 @@ import { rememberReferral } from './giveaway.js';
 import { setPageHead, markNoIndex } from './pageHead.js';
 import { FollowButton } from './FollowButton.jsx';
 import { DealerBadge } from './Dealer.jsx';
+import { CollectionShelf } from './Collection.jsx';
 
 // A member's public page: photo, name, short bio and (for sellers) what they have for sale and what buyers say. Every account has one, at credabilia.com/<link>.
 // It lives inside the app (header, menus and Back button around it), and is the same page signed-out visitors and search engines get.
@@ -85,6 +86,7 @@ export function Storefront({ slug, service, session, onBack, onEdit, onJoin, onS
             {adminNote && <p role="status" className="field-note">{adminNote}</p>}
           </div>
         </section>
+        <CollectionShelf service={service} store={store} isOwn={isOwn}/>
         <section className="listings-section"><div className="section-heading"><div><p className="eyebrow">THE COLLECTION</p><h2>{isSeller || isOwn ? 'Active listings' : 'For sale'}</h2></div><span className="item-count">{store.listings.length} {store.listings.length === 1 ? 'item' : 'items'}</span></div>
           {!store.listings.length ? (isOwn ? <div className="empty-state"><Layers size={34}/><h3>You have nothing listed yet.</h3><p>Items you list will show up here for anyone to see.</p></div> : <EmptyStoreCarousel service={service} ownerName={store.display_name}/>)
             : <div className="items-grid">{store.listings.map(item => <a className="item-card" key={item.id} href={`/item/${item.id}`} aria-label={`View ${item.title}`}><span className="store-card-photo"><ItemArt category={item.category} photo={item.media?.[0]?.url} thumbId={item.id}/><VideoBadge item={item}/></span><div className="item-card-content"><div className="card-meta"><span>{item.category}</span></div><h3>{item.title}</h3>{store.trusted_dealer && <DealerBadge/>}<div className="card-bottom"><strong>{money(item.price_cents)}</strong></div></div></a>)}</div>}
