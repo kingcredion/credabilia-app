@@ -174,16 +174,16 @@ test('payouts prompt: every dealer page shows it until Stripe is set up, the but
   assert.ok(app.includes("if (!session) { setModal(current => current || 'login'); return; }") && app.includes('    beginPayoutSetup();\n  }, [authReady, session, profile]);'));
 });
 
-test('admin: a payout link is made only by an operator, lasts 10 hours, and is returned once with only its hash stored', async () => {
+test('admin: a payout link is made only by an operator, lasts 48 hours, and is returned once with only its hash stored', async () => {
   const member = adminWorld({operator: false});
   assert.equal((await member.handler(post({action: 'payout_link', dealer_id: '11111111-1111-4111-8111-111111111111'}, auth))).status, 403);
   const w = adminWorld();
   assert.equal((await w.handler(post({action: 'payout_link', dealer_id: 'x'}, auth))).status, 400);
   const result = await (await w.handler(post({action: 'payout_link', dealer_id: '11111111-1111-4111-8111-111111111111'}, auth))).json();
   assert.equal(result.payout_url, 'https://credabilia.com/dealer/payouts/' + 'T'.repeat(43));
-  assert.equal(result.expires_hours, 10);
+  assert.equal(result.expires_hours, 48);
   const issued = w.calls.rpc.find(([, name]) => name === 'issue_dealer_payout_link');
-  assert.deepEqual(issued, ['service', 'issue_dealer_payout_link', {p_dealer: '11111111-1111-4111-8111-111111111111', p_token_hash: 'hash:' + 'T'.repeat(43), p_hours: 10}]);
+  assert.deepEqual(issued, ['service', 'issue_dealer_payout_link', {p_dealer: '11111111-1111-4111-8111-111111111111', p_token_hash: 'hash:' + 'T'.repeat(43), p_hours: 48}]);
 });
 
 function payoutWorld({link = {done: false, business_name: 'Sam Cards', email: 'sam@example.test'}, generated = {data: {properties: {hashed_token: 'one-time-hash'}}, error: null}} = {}) {
@@ -220,7 +220,7 @@ test('payout link: an expired, used-up or replaced link is refused and signs nob
 test('payout link: the page, route and function are wired, hidden from search, and the admin tool offers the link', async () => {
   const page = await read('src/Dealer.jsx');
   assert.ok(page.includes('export function DealerPayoutPage') && page.includes("window.location.replace('/?payouts=setup')") && page.includes('service.signInWithTokenHash(data.token_hash)'));
-  assert.ok(page.includes("service.adminDealerAction({ action: 'payout_link'") && page.includes('Payout link'));
+  assert.ok(page.includes("service.adminDealerAction({ action: 'payout_link'") && page.includes('Get-paid link'));
   const app = await read('src/App.jsx');
   assert.ok(app.includes(String.raw`/^\/dealer\/payouts\/[^/]+\/?$/.test(window.location.pathname) ? 'dealer-payouts'`));
   assert.ok(app.includes("<DealerPayoutPage token={window.location.pathname.split('/')[3]} service={service}/>"));
@@ -475,4 +475,41 @@ test('label link: the operator can fetch the page link again (send false by defa
 test('label tool can read the dealer contact email: the service role has SELECT on dealer_profiles', async () => {
   const sql = (await read('supabase/migrations/202612090204_dealer_profiles_service_read.sql')).toLowerCase();
   assert.ok(sql.includes('grant select on public.dealer_profiles to service_role'));
+});
+
+function opUploadWorld({operator = true} = {}) {
+  const calls = {rpc: [], signed: []};
+  const present = new Set();
+  const make = role => ({
+    auth: {getUser: async () => ({data: {user: {id: 'op'}}, error: null})},
+    rpc: async (name, args) => { calls.rpc.push([role, name, args]); if (name === 'is_operator') return {data: operator}; return {data: {id: 'u1'}, error: null}; },
+    from: () => ({select: () => ({eq: () => ({maybeSingle: async () => ({data: {user_id: DEALER_ID}})})})}),
+    storage: {from: bucket => ({
+      createSignedUploadUrl: async path => { calls.signed.push([bucket, path]); present.add(path.split('/').pop()); return {data: {token: 'tok'}, error: null}; },
+      list: async (folder, opts) => ({data: [...present].filter(n => n === opts.search).map(name => ({name, metadata: {size: 1234}}))}),
+    })},
+  });
+  return {calls, handler: adminHandler({createClient: (url, key, opts) => make(opts?.global ? 'user' : 'service'), env: n => ({SUPABASE_URL: 'u', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's'})[n]})};
+}
+const DEALER_ID = '11111111-1111-4111-8111-111111111111';
+
+test('operator add photos: only an operator, only photos/docs, files land in the dealer\'s operator folder and are recorded with no link', async () => {
+  assert.equal((await opUploadWorld({operator: false}).handler(post({action: 'op_sign', dealer_id: DEALER_ID, files: [{name: 'a.jpg', size: 10}]}, auth))).status, 403);
+  const w = opUploadWorld();
+  assert.equal((await w.handler(post({action: 'op_sign', dealer_id: 'nope', files: [{name: 'a.jpg', size: 10}]}, auth))).status, 400);
+  const signed = await (await w.handler(post({action: 'op_sign', dealer_id: DEALER_ID, files: [{name: 'Jersey Front.JPG', size: 500000}, {name: 'virus.exe', size: 10}, {name: 'huge.png', size: 30 * 1024 * 1024}]}, auth))).json();
+  assert.equal(signed.files.length, 3);
+  assert.match(signed.files[0].path, new RegExp('^' + DEALER_ID + '/operator/[0-9a-f-]{36}-Jersey-Front\\.JPG$'));
+  assert.equal(signed.files[0].type, 'image/jpeg'); assert.ok(signed.files[1].error); assert.ok(signed.files[2].error);
+  // done: a path outside the operator folder is refused, a real one is recorded with the dealer id
+  const done = await (await w.handler(post({action: 'op_done', dealer_id: DEALER_ID, files: [{path: signed.files[0].path, name: 'Jersey Front.JPG', size: 500000}, {path: 'someone-else/operator/x-a.jpg', name: 'a.jpg'}]}, auth))).json();
+  assert.equal(done.saved, 1); assert.equal(done.failed.length, 1);
+  const recorded = w.calls.rpc.filter(([, name]) => name === 'record_operator_dealer_upload');
+  assert.equal(recorded.length, 1); assert.equal(recorded[0][0], 'service'); assert.equal(recorded[0][2].p_dealer, DEALER_ID); assert.equal(recorded[0][2].p_mime, 'image/jpeg');
+});
+
+test('operator add photos: the card has the button and panel; link buttons are plainly named; texts are ready to send', async () => {
+  const page = await read('src/Dealer.jsx');
+  assert.ok(page.includes('function OperatorAddFiles') && page.includes("'Add photos'") && page.includes("action: 'op_sign'") && page.includes("action: 'op_done'"));
+  assert.ok(page.includes("'Upload link'") && page.includes("'Get-paid link'") && page.includes('Copy text message') && page.includes('export function linkMessage'));
 });

@@ -1,5 +1,5 @@
 // Behind the one-time payout link an operator sends a dealer (/dealer/payouts/<token>). The link's token is the only credential and only its SHA-256 hash is stored.
-// It is good for 10 hours, a handful of uses, and stops as soon as the dealer has finished the Stripe form. Each use signs the dealer in (a fresh Supabase sign-in
+// It is good for 48 hours, a handful of uses, and stops as soon as the dealer has finished the Stripe form. Each use signs the dealer in (a fresh Supabase sign-in
 // token for their own email) so Stripe's setup opens with no code to type. The token never signs anyone in as a different person: it is tied to one dealer.
 export async function sha256Hex(text) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

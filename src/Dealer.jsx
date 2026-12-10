@@ -312,7 +312,7 @@ export function DealerLabelPage({ token }) {
   else body = <>
     <h1>Your item sold, {info.business_name}</h1>
     <div className="dealer-answer-item">{info.photo && <img src={info.photo} alt="" decoding="async"/>}<h2>{info.title}</h2></div>
-    <ol className="dealer-steps"><li>Print the label (or save it and print at a shop).</li><li>Pack the item safely and tape the label on the outside.</li><li>Drop it off with {info.carrier || 'the carrier'}. It is already paid for.</li></ol>
+    <ol className="dealer-steps"><li>Tap "Open the label (PDF)", then use the Print or Share button in the viewer. Or save it and print at a shop.</li><li>Pack the item safely and tape the label on the outside.</li><li>Drop it off with {info.carrier || 'the carrier'}. It is already paid for.</li></ol>
     <div className="dealer-actions dealer-answer-actions">
       <a className="primary button-link" href={info.label_url} target="_blank" rel="noopener noreferrer">Open the label (PDF)</a>
     </div>
@@ -379,11 +379,65 @@ const money = bps => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
 const when = value => value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'never';
 const size = bytes => bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
+// The message the operator pastes into a text or email, one per kind of link.
+export function linkMessage(link) {
+  const hello = link.name ? `Hi ${link.name}, ` : 'Hi, ';
+  if (link.kind === 'payout') return `${hello}tap this link to set up how you get paid on Credabilia. It takes about 5 minutes and opens Stripe's secure form: ${link.url}`;
+  if (link.kind === 'price') return `${hello}your items are ready. Tap this link to set your price on each one: ${link.url}`;
+  if (link.kind === 'label') return `${hello}your item sold. Here is your shipping label to print: ${link.url}`;
+  return `${hello}this is your personal Credabilia link. Tap it to send us your photos and files: ${link.url}`;
+}
+
+// Staff: add photos and files to a dealer's account from here (for a dealer whose items you post yourself). Same pipeline as the dealer's own upload link.
+function OperatorAddFiles({ dealer, service, onDone }) {
+  const [picked, setPicked] = useState([]), [note, setNote] = useState(''), [phase, setPhase] = useState('ready'), [progress, setProgress] = useState({ done: 0, total: 0 }), [message, setMessage] = useState('');
+  const input = useRef(null), storage = useRef(null);
+  async function send() {
+    const files = [...picked];
+    if (note.trim()) files.push(new File([note.trim()], `notes-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`, { type: 'text/plain' }));
+    if (!files.length) return;
+    setPhase('uploading'); setMessage(''); setProgress({ done: 0, total: files.length });
+    if (!storage.current) storage.current = createClient((import.meta.env.VITE_SUPABASE_URL || '').trim(), PUBLISHABLE(), { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    let saved = 0; const problems = [];
+    try {
+      for (let start = 0; start < files.length; start += BATCH) {
+        const batch = files.slice(start, start + BATCH);
+        const { files: signed } = await service.adminDealerAction({ action: 'op_sign', dealer_id: dealer.user_id, files: batch.map(f => ({ name: f.name, type: f.type, size: f.size })) });
+        const sent = await runPool(signed.map((s, i) => ({ s, file: batch[i] })), PARALLEL, async ({ s, file }) => {
+          if (s.error) { problems.push(`${file.name}: ${s.error}`); setProgress(p => ({ ...p, done: p.done + 1 })); return null; }
+          const { error } = await storage.current.storage.from('dealer-uploads').uploadToSignedUrl(s.path, s.token, file, { contentType: s.type });
+          setProgress(p => ({ ...p, done: p.done + 1 }));
+          if (error) { problems.push(`${file.name}: did not upload`); return null; }
+          return { path: s.path, name: file.name, size: file.size };
+        });
+        const arrived = sent.filter(Boolean);
+        if (arrived.length) { const result = await service.adminDealerAction({ action: 'op_done', dealer_id: dealer.user_id, files: arrived }); saved += result.saved; for (const name of result.failed || []) problems.push(`${name}: could not be saved`); }
+      }
+    } catch (err) { problems.push(err.message); }
+    setPicked([]); setNote(''); setPhase('ready');
+    setMessage(`${saved} ${saved === 1 ? 'file' : 'files'} added to ${dealer.business_name}.${problems.length ? ' Problems: ' + problems.join('; ') : ''}`);
+    if (saved) onDone();
+  }
+  return <div className="dealer-add-files">
+    <strong>Add photos for {dealer.business_name}</strong>
+    <p className="field-note">Photos, PDFs or spreadsheets, up to 25 MB each. They land in this dealer's Files, ready for us to go over together in chat.</p>
+    <button type="button" className="primary" disabled={phase === 'uploading'} onClick={() => input.current?.click()}>{picked.length ? 'Add more photos or files' : 'Choose photos or files'}</button>
+    <input ref={input} type="file" multiple hidden accept="image/*,.heic,.heif,.pdf,.csv,.xls,.xlsx,.txt" aria-label="Choose photos or files" onChange={e => { const next = [...e.target.files].filter(f => f && f.size > 0); if (next.length) setPicked(cur => [...cur, ...next]); e.target.value = ''; }}/>
+    {picked.length > 0 && <ul className="dealer-list dealer-picked" aria-label="Files ready to add">{picked.map((file, i) => <li key={file.name + i}><span className="dealer-file-name"><FileKindIcon name={file.name} type={file.type}/><span>{file.name}</span></span><button type="button" className="text-button" disabled={phase === 'uploading'} onClick={() => setPicked(cur => cur.filter((_, j) => j !== i))}>Remove</button></li>)}</ul>}
+    <label className="dealer-notes">Note for this batch (optional)
+      <textarea value={note} maxLength={4000} onChange={e => setNote(e.target.value)} placeholder="What these are, who signed them, where they came from, any price in mind…" disabled={phase === 'uploading'}/>
+    </label>
+    {phase === 'uploading' && <p role="status">Adding… {progress.done} of {progress.total}</p>}
+    {message && <p role="status" className="field-note"><strong>{message}</strong></p>}
+    <button type="button" className="primary" disabled={phase === 'uploading' || (!picked.length && !note.trim())} onClick={send}>{phase === 'uploading' ? 'Adding…' : 'Add to this dealer'}</button>
+  </div>;
+}
+
 // Staff tab: add a dealer, get their personal upload link, see what they sent.
 export function DealerAdmin({ service }) {
   const [dealers, setDealers] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ business_name: '', email: '', phone: '' }), [link, setLink] = useState(null), [copied, setCopied] = useState(false);
-  const [open, setOpen] = useState(null), [uploads, setUploads] = useState([]), [edit, setEdit] = useState(null);
+  const [open, setOpen] = useState(null), [uploads, setUploads] = useState([]), [edit, setEdit] = useState(null), [addFilesFor, setAddFilesFor] = useState(null);
   async function load() { setError(''); try { setDealers(await service.adminDealers() || []); } catch (err) { setError(err.message); } }
   useEffect(() => { load(); }, []);
   async function run(action) { setBusy(true); setError(''); try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
@@ -446,7 +500,8 @@ export function DealerAdmin({ service }) {
       <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : link.kind === 'label' ? 'label page link' : 'upload link'}</strong>
       <code>{link.url}</code>
       <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
-      <div><button type="button" className="primary" onClick={() => copy(link.url)}>{copied ? 'Copied' : 'Copy link'}</button> <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
+      <p className="dealer-text-preview"><span className="field-note">Ready to send:</span> {linkMessage(link)}</p>
+      <div><button type="button" className="primary" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
     {dealers.length === 0 ? <p className="field-note">No dealers yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
       {dealers.map(d => <React.Fragment key={d.user_id}>
@@ -465,14 +520,16 @@ export function DealerAdmin({ service }) {
             </div>
             {labelNote?.id === sale.purchase_id && <p role="status" className={labelNote.error ? 'field-note error' : 'field-note'}><strong>{labelNote.text}</strong></p>}
           </div>)}<div className="founding-actions">
-            <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New link' : 'Make link'}</button>
-            {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New payout link' : 'Payout link'}</button>}
+            <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New upload link' : 'Upload link'}</button>
+            {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New get-paid link' : 'Get-paid link'}</button>}
             {d.draft_listings > 0 && <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => priceLink(d)}>{d.has_price_link ? `New price link (${d.draft_listings})` : `Price link (${d.draft_listings})`}</button>}
             <button type="button" className="text-button" disabled={busy} onClick={() => setAddressFor(addressFor === d.user_id ? null : d.user_id)}>{d.ship_from ? 'Ship-from' : 'Add ship-from'}</button>
             <button type="button" className="text-button" disabled={busy} onClick={() => showUploads(d)}>{open === d.user_id ? 'Hide files' : 'Files'}</button>
+            <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => setAddFilesFor(addFilesFor === d.user_id ? null : d.user_id)}>{addFilesFor === d.user_id ? 'Close add photos' : 'Add photos'}</button>
             <button type="button" className="text-button" disabled={busy} onClick={() => setEdit({ ...d, fee_percent: d.fee_bps / 100, agreement_accepted: !!d.agreement_accepted_at })}>Edit</button>
           </div></td>
         </tr>
+        {addFilesFor === d.user_id && <tr><td colSpan={7}><OperatorAddFiles dealer={d} service={service} onDone={async () => { await load(); if (open === d.user_id) setUploads(await service.adminDealerUploads(d.user_id) || []); }}/></td></tr>}
         {addressFor === d.user_id && <tr><td colSpan={7}><ShipFromForm initial={d.ship_from} phone={d.contact_phone} title={`${d.business_name}: where they ship from`} saveLabel="Save address" onSave={async address => { await service.adminSetDealerShipFrom(d.user_id, address); setAddressFor(null); await load(); }}/></td></tr>}
         {open === d.user_id && <tr><td colSpan={7}>{uploads.length === 0 ? <p className="field-note">Nothing uploaded yet.</p> : <>
           <ul className="dealer-list dealer-files">{uploads.map(u => <li key={u.id}>

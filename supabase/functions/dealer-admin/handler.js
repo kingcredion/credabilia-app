@@ -1,6 +1,10 @@
 import { keptShare, cutoutIsTooSmall } from './cutoutQuality.js';
 import { shippoAddress, quoteRates, findChoice, maxLabelCents, needsSignature } from './shippingRates.js';
 
+const FILE_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf', csv: 'text/csv', txt: 'text/plain', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+const fileKind = name => FILE_TYPES[String(name || '').toLowerCase().split('.').pop()] || null;
+const safeName = name => String(name || 'file').normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+/, '').slice(-80) || 'file';
+const MAX_FILE_BYTES = 25 * 1024 * 1024, MAX_FILES = 25;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Operator-only. Creates a trusted dealer's account, issues (or re-issues) their personal upload link, and opens a file they sent.
@@ -23,7 +27,7 @@ export function createHandler({ createClient, env, randomToken = defaultToken, s
         image = form.get('image');
       } else {
         const text = await request.text();
-        if (text.length > 4000) return reply({ error: 'Invalid request.' }, 400);
+        if (text.length > 20000) return reply({ error: 'Invalid request.' }, 400);
         try { body = JSON.parse(text); } catch { return reply({ error: 'Invalid request.' }, 400); }
       }
 
@@ -70,9 +74,9 @@ export function createHandler({ createClient, env, randomToken = defaultToken, s
         const dealerId = String(body.dealer_id || '');
         if (!/^[0-9a-f-]{36}$/i.test(dealerId)) return reply({ error: 'Invalid request.' }, 400);
         const token = randomToken();
-        const { error } = await client.rpc('issue_dealer_payout_link', { p_dealer: dealerId, p_token_hash: await sha256(token), p_hours: 10 });
+        const { error } = await client.rpc('issue_dealer_payout_link', { p_dealer: dealerId, p_token_hash: await sha256(token), p_hours: 48 });
         if (error) return reply({ error: error.message }, 400);
-        return reply({ payout_url: `${origin}/dealer/payouts/${token}`, expires_hours: 10 });
+        return reply({ payout_url: `${origin}/dealer/payouts/${token}`, expires_hours: 48 });
       }
 
       if (body.action === 'price_link') {
@@ -142,6 +146,44 @@ export function createHandler({ createClient, env, randomToken = defaultToken, s
         const { data, error } = await client.rpc('issue_dealer_label_link', { p_purchase: purchaseId, p_notify: body.send === true });
         if (error) return reply({ error: error.message }, 400);
         return reply({ label_page_url: data.label_page_url });
+      }
+
+      // The operator adds photos and files to a dealer's account (the dealer's own upload link does the same for the dealer). Two steps like the dealer page:
+      // op_sign hands back upload slots in the dealer's own operator folder, op_done records the files that really arrived.
+      if (body.action === 'op_sign' || body.action === 'op_done') {
+        const dealerId = String(body.dealer_id || '');
+        if (!UUID_RE.test(dealerId)) return reply({ error: 'Invalid request.' }, 400);
+        const { data: dealerRow } = await client.from('dealer_profiles').select('user_id').eq('user_id', dealerId).maybeSingle();
+        if (!dealerRow) return reply({ error: 'Dealer not found.' }, 404);
+        const files = Array.isArray(body.files) ? body.files : [];
+        if (!files.length || files.length > MAX_FILES) return reply({ error: 'Send between 1 and ' + MAX_FILES + ' files at a time.' }, 400);
+        const bucket = client.storage.from('dealer-uploads'), folder = dealerId + '/operator';
+        if (body.action === 'op_sign') {
+          const out = [];
+          for (const file of files) {
+            const type = fileKind(file?.name), size = Number(file?.size);
+            if (!type) { out.push({ name: file?.name || '', error: 'Photos, PDFs and spreadsheets only.' }); continue; }
+            if (!Number.isFinite(size) || size <= 0 || size > MAX_FILE_BYTES) { out.push({ name: file.name, error: 'Each file must be under 25 MB.' }); continue; }
+            const path = folder + '/' + crypto.randomUUID() + '-' + safeName(file.name);
+            const { data, error } = await bucket.createSignedUploadUrl(path);
+            if (error || !data) { out.push({ name: file.name, error: 'Could not start this upload. Try again.' }); continue; }
+            out.push({ name: file.name, path, token: data.token, type });
+          }
+          return reply({ files: out });
+        }
+        let saved = 0; const failed = [];
+        for (const item of files) {
+          const path = String(item?.path || ''), type = fileKind(item?.name);
+          if (!path.startsWith(folder + '/') || path.includes('..') || !type) { failed.push(item?.name || ''); continue; }
+          const name = path.slice(folder.length + 1);
+          const { data: found } = await bucket.list(folder, { search: name, limit: 1 });
+          const object = (found || []).find(entry => entry.name === name);
+          if (!object) { failed.push(item?.name || ''); continue; }
+          const { error } = await client.rpc('record_operator_dealer_upload', { p_dealer: dealerId, p_path: path, p_name: String(item.name || name).slice(0, 200), p_mime: type, p_size: Number(object.metadata?.size) || Number(item.size) || 0 });
+          if (error) { failed.push(item?.name || ''); continue; }
+          saved++;
+        }
+        return reply({ saved, failed });
       }
 
       // Removes the background from one of a dealer's photos (Photoroom, same service the app uses for sellers) and keeps the cutout in the dealer's own folder of

@@ -148,3 +148,7 @@
   .admin-founding.admin-dealers .dealer-order .dealer-actions { flex-direction: column; align-items: stretch; }
 }
 .admin-dealers td a[href^="mailto:"], .admin-dealers td a[href^="tel:"], .admin-dealers .dealer-requests a[href^="tel:"] { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.dealer-add-files { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line, #d8d2c2); border-radius: 12px; background: var(--surface, #fffdf7); }
+.dealer-add-files .primary { min-height: 48px; }
+.dealer-add-files textarea { width: 100%; min-height: 80px; box-sizing: border-box; }
+.dealer-text-preview { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.04); overflow-wrap: anywhere; }
