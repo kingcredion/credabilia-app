@@ -69,6 +69,7 @@
 .dealer-answer-item h2 { margin: 4px 0 0; font-size: 18px; }
 .dealer-answer-actions { flex-direction: column; align-items: stretch; }
 .dealer-answer-actions button { min-height: 52px; font-size: 17px; }
+.dealer-answer-actions .text-button { border: 2px solid #b9a777; border-radius: 12px; background: #fff; color: #243c48; font-weight: 700; text-decoration: none; }
 .dealer-requests { margin: 12px 0; padding: 12px 16px; border: 1px solid #d7a84a; border-radius: 14px; background: #fff8e4; }
 .dealer-requests h3 { margin: 0 0 4px; font-size: 16px; }
 .dealer-requests ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
@@ -77,10 +78,64 @@
 .dealer-ship-from { display: grid; gap: 10px; text-align: left; margin: 14px 0; padding: 16px; border: 1px solid #d7c9a8; border-radius: 16px; background: #fff; }
 .dealer-ship-from h3 { margin: 0; font-size: 17px; }
 .dealer-ship-from label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
-.dealer-ship-from input { min-height: 44px; padding: 0 12px; font-size: 16px; border: 1px solid #b9a777; border-radius: 10px; }
+.dealer-ship-from input { min-height: 48px; padding: 0 12px; font-size: 16px; border: 1px solid #b9a777; border-radius: 10px; width: 100%; min-width: 0; box-sizing: border-box; }
+.dealer-ship-from, .dealer-ship-from label, .dealer-ship-row { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.dealer-ship-from .primary { min-height: 52px; font-size: 17px; width: 100%; }
 .dealer-ship-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+@media (max-width: 560px) {
+  .dealer-ship-row { grid-template-columns: 1fr 1fr; }
+  .dealer-ship-row > label:first-child { grid-column: 1 / -1; }
+  .dealer-ship-from { padding: 14px; }
+  .dealer-card { gap: 14px; }
+  .dealer-answer-item img { max-height: 240px; }
+  .dealer-price-card { padding: 14px; }
+  .dealer-price-card img { max-height: 260px; }
+  .dealer-price-card input { width: 100%; min-width: 0; box-sizing: border-box; }
+  .dealer-price-card .dealer-actions { flex-direction: column; align-items: stretch; }
+  .dealer-price-card .dealer-actions .primary { min-height: 52px; font-size: 17px; }
+  .dealer-price-card .dealer-actions .text-button { min-height: 48px; }
+  .dealer-requests li { flex-direction: column; align-items: stretch; }
+  .dealer-sales .dealer-actions, .dealer-requests .dealer-actions { flex-direction: column; align-items: stretch; }
+  .dealer-actions .primary, .button-link { min-height: 52px; }
+  .dealer-payouts { padding: 18px 14px 20px; }
+  .dealer-cta { width: 100%; box-sizing: border-box; }
+  .dealer-drop { padding: 22px 12px; }
+  .dealer-drop .primary { width: 100%; }
+  .dealer-list li { flex-direction: column; gap: 4px; }
+  .dealer-picked li { flex-direction: row; }
+}
+
+/* Staff Dealers tab on a phone: each dealer becomes a card instead of a sideways-scrolling table. */
+@media (max-width: 720px) {
+  .admin-founding.admin-dealers .table-scroll { overflow: visible; }
+  .admin-founding.admin-dealers table, .admin-dealers tbody, .admin-dealers tr, .admin-dealers td { display: block; width: 100%; box-sizing: border-box; }
+  .admin-founding.admin-dealers thead { display: none; }
+  .admin-founding.admin-dealers tr { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface, #fff); }
+  .admin-founding.admin-dealers td { padding: 4px 0; border: 0; text-align: left; overflow-wrap: anywhere; }
+  .admin-founding.admin-dealers td[data-label]::before { content: attr(data-label); display: inline-block; min-width: 92px; margin-right: 8px; color: var(--text-muted, #5b6c75); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .admin-founding.admin-dealers td:first-child { font-size: 17px; font-weight: 700; padding-bottom: 6px; }
+  .admin-founding.admin-dealers .founding-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .admin-founding.admin-dealers .founding-actions .text-button { min-height: 44px; border: 1px solid var(--border); border-radius: 10px; justify-content: center; text-align: center; }
+  .admin-founding.admin-dealers .founding-actions .field-note { grid-column: 1 / -1; }
+  .admin-founding.admin-dealers .dealer-requests li { flex-direction: column; align-items: stretch; }
+  .admin-founding.admin-dealers .dealer-requests .dealer-actions { flex-direction: column; align-items: stretch; }
+  .admin-founding.admin-dealers .dealer-requests .dealer-actions button { min-height: 48px; }
+  .admin-founding.admin-dealers .dealer-requests .dealer-actions .text-button { border: 2px solid #d7a84a; border-radius: 12px; background: #fff; justify-content: center; font-weight: 700; }
+  .admin-founding.admin-dealers .dealer-requests li + li { margin-top: 4px; padding-top: 14px; border-top: 1px solid #e7cf93; }
+  .admin-founding.admin-dealers .dealer-requests ul { gap: 14px; }
+  .admin-founding.admin-dealers .dealer-link-box code { font-size: 12px; }
+  .admin-founding.admin-dealers .dealer-files li { flex-direction: column; align-items: flex-start; }
+  .admin-founding.admin-dealers .dealer-ship-from { margin: 4px 0; }
+}
 .dealer-ship-saved { font-size: 14px; text-align: left; }
 .dealer-steps { text-align: left; margin: 12px auto; padding-left: 22px; max-width: 420px; display: grid; gap: 6px; }
 .button-link { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; text-decoration: none; }
 .dealer-sales ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
 .dealer-sales li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.admin-dealers .dealer-new label, .admin-dealers .dealer-edit label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; min-width: 0; }
+.admin-dealers .dealer-new input, .admin-dealers .dealer-edit input:not([type="checkbox"]), .admin-dealers .dealer-edit textarea { width: 100%; min-width: 0; box-sizing: border-box; min-height: 44px; font-size: 16px; }
+@media (max-width: 720px) {
+  .admin-founding.admin-dealers .dealer-new .primary, .admin-founding.admin-dealers .dealer-edit .primary { min-height: 48px; }
+  .admin-founding.admin-dealers td:last-child { border-bottom: 0; }
+  .admin-founding.admin-dealers td[colspan] { padding: 0; }
+}

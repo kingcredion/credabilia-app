@@ -450,8 +450,8 @@ export function DealerAdmin({ service }) {
       {dealers.map(d => <React.Fragment key={d.user_id}>
         <tr>
           <td>{d.slug ? <a href={`/${d.slug}`} target="_blank" rel="noopener noreferrer">{d.business_name}</a> : d.business_name}{!d.active && <> <em>(off)</em></>}{!d.agreement_accepted_at && <div className="field-note">Agreement not yet accepted</div>}</td>
-          <td>{d.contact_email}{d.contact_phone ? <><br/>{d.contact_phone}</> : null}</td>
-          <td>{money(d.fee_bps)}</td><td>{d.new_uploads}</td><td>{d.live_listings}</td><td>{when(d.last_upload_at)}</td>
+          <td data-label="Contact">{d.contact_email}{d.contact_phone ? <><br/>{d.contact_phone}</> : null}</td>
+          <td data-label="Fee">{money(d.fee_bps)}</td><td data-label="New files">{d.new_uploads}</td><td data-label="Live items">{d.live_listings}</td><td data-label="Last upload">{when(d.last_upload_at)}</td>
           <td><div className="founding-actions">
             <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New link' : 'Make link'}</button>
             {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New payout link' : 'Payout link'}</button>}
