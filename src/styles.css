@@ -181,7 +181,8 @@
 .legal-nav-footer{position:static;margin:32px -8px -8px;border-bottom:0;border-top:1px solid var(--border);border-radius:0 0 16px 16px}
 .legal-back-button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);font-weight:700;text-decoration:none}
 .legal-back-button:hover{border-color:var(--brand-teal)}
-.legal-nav-links{display:flex;align-items:center;gap:16px;font-size:.95rem}
+.legal-nav-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;min-width:0;max-width:100%;font-size:.95rem}
+.legal-nav-links a{display:inline-flex;align-items:center;min-height:40px}
 .legal-nav-links [aria-current=page]{font-weight:700;opacity:.7}
 /* The page body is normally its own scroll container, which stops a sticky bar from sticking; these three pages scroll with the window. */
 body:has(.legal-page){overflow:visible}
