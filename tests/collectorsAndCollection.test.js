@@ -179,11 +179,11 @@ test('SELL FROM COLLECTION: each item has a Sell this button that opens the reli
   assert.ok(/relist-collection[\s\S]{0,700}switchWorkspace\('seller'\)/.test(app), 'the new listing opens in the seller workspace');
 });
 
-test('ORDERS IN ACCOUNT: Orders is an Account page, the bottom tab is Account, and Owned/Sold are gone from Discover and Sell', async () => {
+test('ORDERS IN ACCOUNT: Orders is an Account page, the bottom tab is Hub, and Owned/Sold are gone from Discover and Sell', async () => {
   const read = async f => readFile(new URL('../src/' + f, import.meta.url), 'utf8');
   const [app, rules, orders] = await Promise.all(['App.jsx', 'profileRules.js', 'Orders.jsx'].map(read));
   assert.ok(rules.includes("{ key: 'orders', path: '/account/orders', label: 'Orders' }") && rules.includes("label: 'Overview'"));
-  assert.ok(app.includes('<span>Account</span>') && !app.includes('<span>Profile</span>'));
+  assert.ok(app.includes('<span>Hub</span>') && !app.includes('<span>Profile</span>') && !app.includes('<span>Account</span>'));
   assert.ok(!app.includes('>Owned</button>') && !/setSellerTab\('sold'\)/.test(app) && !app.includes("sellerTab === 'sold'"), 'no Owned or Sold tab any more');
   assert.ok(app.includes("navigate(accountPath('orders'))") && app.includes('<OrdersPage {...orders}/>') && app.includes('renderSale: sale => <SoldItemCard'));
   assert.ok(orders.includes('Selling') && orders.includes('Buying') && orders.includes(' a shipping label.'));

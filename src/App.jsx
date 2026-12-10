@@ -153,7 +153,7 @@ function BottomNav({ session, workspace, onSwitchWorkspace, profile, onProfile, 
     ); })}
     {session ? <>
       <button type="button" className={`bottom-nav-item${accountGlow}`} onClick={onProfile}>
-        <span className="bottom-nav-indicator"><span className={`avatar bottom-nav-avatar${profile?.avatar_path ? ' has-photo' : ''}`}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={28}/> : profile?.display_name?.slice(0,1) || 'C'}</span></span><span>Account</span>
+        <span className="bottom-nav-indicator"><span className={`avatar bottom-nav-avatar${profile?.avatar_path ? ' has-photo' : ''}`}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={28}/> : profile?.display_name?.slice(0,1) || 'C'}</span></span><span>Hub</span>
       </button>
     </> : <button type="button" className="bottom-nav-item" disabled={!authReady} onClick={onSignIn}>
       <span className="bottom-nav-indicator"><User size={22}/></span><span>Sign in</span>
@@ -2192,15 +2192,15 @@ function PayoutsSection({ profile, onConnectPayouts }) {
 // The Account section: its own pages (not a pop-up), each with its own address under /account. Room for the analytics and tools that will come later.
 function AccountSection({ page, profile, session, onNavigate, onSignOut, onConnectPayouts, onChanged, sales, notifications, items, onOpenNotification, onCreate, orders }) {
   const isAdmin = session?.user?.email === 'kingcredion@credabilia.com'; // the database also requires an operator for every admin action
-  useEffect(() => { setPageHead({ title: 'Your account | Credabilia', description: 'Your Credabilia account.' }); const undo = markNoIndex(); return () => { undo(); document.title = 'Credabilia | The Memorabilia Kingdom'; }; }, []);
-  if (!session) return <div className="empty-state"><User size={34}/><h3>Sign in to see your account.</h3><p>Your profile, dashboard and settings live here.</p></div>;
+  useEffect(() => { setPageHead({ title: 'Your hub | Credabilia', description: 'Your Credabilia hub: orders, profile, rewards summary and settings.' }); const undo = markNoIndex(); return () => { undo(); document.title = 'Credabilia | The Memorabilia Kingdom'; }; }, []);
+  if (!session) return <div className="empty-state"><User size={34}/><h3>Sign in to see your hub.</h3><p>Your orders, profile, collection and settings live here.</p></div>;
   const pages = ACCOUNT_PAGES.filter(entry => !entry.operatorOnly || isAdmin);
   const current = pages.find(entry => entry.key === page) || pages[0];
   const go = to => event => { if (isPlainClick(event)) { event.preventDefault(); onNavigate(to); } };
   return <div className="account-section">
     <header className="account-header">
       <Avatar name={profile?.display_name} url={service.avatarUrl(profile?.avatar_path)} size={64}/>
-      <div className="account-header-copy"><p className="eyebrow">YOUR ACCOUNT</p><h1>{profile?.display_name || 'Your account'}</h1><p className="field-note">{session.user.email}</p></div>
+      <div className="account-header-copy"><p className="eyebrow">YOUR HUB</p><h1>{profile?.display_name || 'Your hub'}</h1><p className="field-note">{session.user.email}</p></div>
       {profile?.slug && <a className="text-button" href={profilePath(profile.slug)} onClick={go(profilePath(profile.slug))}>View my public profile <ArrowUpRight size={14}/></a>}
     </header>
     <nav className="categories account-tabs" aria-label="Account sections">{pages.map(entry => <a key={entry.key} href={entry.path} aria-current={entry.key === current.key ? 'page' : undefined} className={entry.key === current.key ? 'active' : ''} onClick={go(entry.path)}>{entry.label}</a>)}</nav>
@@ -3000,7 +3000,7 @@ export default function App() {
       <button className="brand" onClick={() => switchWorkspace('collector')} aria-label="Credabilia home"><Brand plain/></button>
       <nav aria-label="Main navigation"><button className={workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Rewards</button></nav>
       {showTopBadges && <TopStoreBadges/>}
-      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v4-192.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen} freshKeys={loud.map(notificationKey)}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your account" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
+      <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v4-192.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen} freshKeys={loud.map(notificationKey)}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your hub" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
     </header>
     <div className="page-layout">
       <aside className="sidebar">

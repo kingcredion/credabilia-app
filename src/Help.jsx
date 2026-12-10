@@ -34,7 +34,7 @@ export function HelpPage() {
     <h2 id="delete-account">Delete your Credabilia account and data</h2>
     <p>You can delete your account yourself at any time, in the website or the Credabilia app:</p>
     <ol>
-      <li>Sign in, then tap your profile picture at the top (or <strong>Profile</strong> at the bottom of the phone app) to open <strong>Your account</strong>.</li>
+      <li>Sign in, then tap your profile picture at the top (or <strong>Hub</strong> at the bottom of the phone app, called <strong>Profile</strong> in older app versions) to open <strong>Your hub</strong>.</li>
       <li>Choose <strong>Privacy and account</strong>, find <strong>Delete account</strong> and tap <strong>Delete my account</strong>, then confirm with <strong>Yes, delete my account</strong>.</li>
     </ol>
     <p>Before you delete, remove or sell any active listings and finish any open refund requests; we can't close an account while those are open.</p>
