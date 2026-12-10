@@ -67,6 +67,32 @@ export function PhotoTips() {
   </section>;
 }
 
+// "My page": what the dealer needs to do and how things stand, shown at the top of their personal page. Read-only, and never shows a buyer's details.
+export function DealerHome({ token }) {
+  const [home, setHome] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  useEffect(() => { callUpload({ action: 'home', token }).then(setHome).catch(() => setHome(null)); }, [token]);
+  if (!home) return null;
+  const when = value => value ? new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const usdc = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 });
+  const toShip = (home.sold || []).filter(x => !x.shipped_at || x.label_token && !x.delivered_at);
+  const todo = (home.requests?.length || 0) + (home.waiting_prices > 0 ? 1 : 0) + (home.sold || []).filter(x => !x.shipped_at).length;
+  async function setPrices() { setBusy(true); setError(''); try { const result = await callUpload({ action: 'price_link', token }); window.location.href = result.price_url; } catch (err) { setError(err.message); setBusy(false); } }
+  return <section className="dealer-home" aria-label="My page">
+    <h2>My page</h2>
+    {todo === 0 ? <p className="dealer-muted">Nothing to do right now. We will text or email you when something needs you.</p>
+      : <div className="dealer-todo" role="list" aria-label="To do">
+        {(home.requests || []).map(r => <div role="listitem" key={r.token} className="dealer-todo-item"><strong>A buyer wants "{r.title}"</strong><span>Is it still available?</span><a className="primary button-link" href={`/dealer/answer/${r.token}`}>Answer now</a></div>)}
+        {home.waiting_prices > 0 && <div role="listitem" className="dealer-todo-item"><strong>{home.waiting_prices} {home.waiting_prices === 1 ? 'item is' : 'items are'} ready for your price</strong><span>Set a price and each one goes live.</span><button type="button" className="primary" disabled={busy} onClick={setPrices}>Set prices</button></div>}
+        {(home.sold || []).filter(x => !x.shipped_at).map(x => <div role="listitem" key={x.sold_at + x.title} className="dealer-todo-item"><strong>Sold: {x.title}</strong><span>{usdc(x.price_cents)} · we are getting your shipping label ready and will email it.</span></div>)}
+      </div>}
+    {error && <p role="alert" className="error">{error}</p>}
+    {toShip.some(x => x.label_token && !x.delivered_at) && <div className="dealer-todo"><h3>Ship these</h3>{toShip.filter(x => x.label_token && !x.delivered_at).map(x => <div key={x.sold_at + x.title} className="dealer-todo-item"><strong>{x.title}</strong><span>{x.delivered_at ? 'Delivered' : 'Print the label and drop it off.'}{x.tracking_number ? ` · tracking ${x.tracking_number}` : ''}</span><a className="primary button-link" href={`/dealer/label/${x.label_token}`}>Open label</a></div>)}</div>}
+    {(home.live || []).length > 0 && <details className="dealer-section"><summary>My items for sale ({home.live.length})</summary><ul className="dealer-list">{home.live.map(x => <li key={x.id}><a href={`/item/${x.id}`} target="_blank" rel="noopener noreferrer">{x.title}</a><span>{usdc(x.price_cents)}{x.status === 'pending' ? ' · a buyer is waiting' : ''}</span></li>)}</ul></details>}
+    {(home.sold || []).length > 0 && <details className="dealer-section"><summary>Sold and paid ({home.sold.length})</summary><ul className="dealer-list">{home.sold.map(x => <li key={x.sold_at + x.title}><span>{x.title}</span><span>{usdc(x.price_cents)} · you receive {usdc(x.you_receive_cents)} · {x.paid_out ? 'paid out' : x.delivered_at ? 'delivered, payout coming' : x.shipped_at ? 'shipped' : 'sold ' + when(x.sold_at)}</span></li>)}</ul></details>}
+    <p className="dealer-muted">Want the full seller tools later? <a href="/">Sign in</a> with your email and everything here comes with you.</p>
+  </section>;
+}
+
 // The page behind a dealer's personal link. The link in the address is the only credential: it can send files to this dealer's account and nothing more.
 // It signs nobody in, so the "see my items" button is an ordinary sign-in.
 export function DealerUploadPage({ token }) {
@@ -147,6 +173,7 @@ export function DealerUploadPage({ token }) {
         <p>Send us your photos and any spreadsheet you have. We turn them into listings, answer buyers, and call you when someone wants to buy. There is nothing to pay until something sells.</p>
         <PayoutCard ready={!!info?.payouts_ready} first/></>
       : <><img className="dealer-art" src="/brand/dealer/dealer-upload-header-v1.webp" width="1600" height="600" alt="King Credion with boxed memorabilia and a camera"/>
+        <DealerHome token={token}/>
         <h1>Add more items{name ? `, ${name}` : ''}</h1>
         <p>Photos, spreadsheets, PDFs. Send as many as you like.</p></>}
     <PhotoTips/>

@@ -583,3 +583,27 @@ test('DEALER ORDER ALERTS: a paid dealer order pushes and texts the operator and
   await w.raw("update public.purchases set shipped_at=null, test_order=true where id=$1", [purchaseId]);
   assert.deepEqual(await bell(OP), [], 'a test order never shows');
 });
+
+test('DEALER HOME: the dealer summary lists what they must do and what sold, and never includes a buyer\'s details or test orders', async () => {
+  const w = await world();
+  await makeDealer(w);
+  const draft = (await w.raw("insert into public.listings(seller_id,title,description,category,price_cents,status) values($1,'Draft jersey','A fictional signed jersey used only for testing.','Sports',100,'draft') returning id", [S])).rows[0].id;
+  const live = await liveItem(w, S, 'Live helmet', 90000);
+  const req = await askToBuy(w, live, B1);
+  const home = async () => (await w.raw('select public.dealer_home($1) as r', [S])).rows[0].r;
+  let h = await home();
+  assert.equal(h.waiting_prices, 1); assert.equal(h.requests.length, 1); assert.equal(h.requests[0].token, await answerToken(w, req.id)); assert.equal(h.requests[0].title, 'Live helmet');
+  assert.equal(h.live.length, 1); assert.equal(h.live[0].status, 'pending');
+  assert.equal(h.sold.length, 0);
+  await w.sale(B2);
+  h = await home();
+  assert.equal(h.sold.length, 1); assert.equal(h.sold[0].paid_out, false); assert.equal(h.sold[0].label_token, null);
+  assert.equal(h.sold[0].you_receive_cents, h.sold[0].price_cents - (await w.raw('select platform_fee_cents f from public.purchases where seller_id=$1', [S])).rows[0].f);
+  const json = JSON.stringify(h);
+  assert.ok(!json.includes('Springfield') && !json.includes('Jamie Buyer') && !json.includes('buyer1@'), 'no buyer details');
+  await w.raw('update public.purchases set test_order=true');
+  assert.equal((await home()).sold.length, 0, 'test orders are left out');
+  // only the service role can call it
+  await w.as(S); await assert.rejects(w.db.query('select public.dealer_home($1)', [S]), /permission denied/);
+  void draft;
+});

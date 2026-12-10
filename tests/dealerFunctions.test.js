@@ -513,3 +513,20 @@ test('operator add photos: the card has the button and panel; link buttons are p
   assert.ok(page.includes('function OperatorAddFiles') && page.includes("'Add photos'") && page.includes("action: 'op_sign'") && page.includes("action: 'op_done'"));
   assert.ok(page.includes("'Upload link'") && page.includes("'Get-paid link'") && page.includes('Copy text message') && page.includes('export function linkMessage'));
 });
+
+test('dealer page: home returns the database summary for this link\'s dealer only, price_link issues a 7-day link with only its hash stored, and a bad link gets neither', async () => {
+  const w = uploadWorld();
+  const home = await (await w.handler(post({action: 'home', token: TOKEN}))).json();
+  assert.ok(home);
+  assert.deepEqual(w.calls.rpc.find(([name]) => name === 'dealer_home')[1], {p_dealer: DEALER});
+  const result = await (await w.handler(post({action: 'price_link', token: TOKEN}))).json();
+  assert.match(result.price_url, /^https:\/\/credabilia\.com\/dealer\/prices\/[A-Za-z0-9_-]{43}$/);
+  const issued = w.calls.rpc.find(([name]) => name === 'issue_dealer_price_link')[1];
+  assert.equal(issued.p_dealer, DEALER); assert.equal(issued.p_days, 7);
+  assert.ok(!JSON.stringify(w.calls.rpc).includes(result.price_url.split('/').pop()), 'the raw price token is never stored');
+  const bad = uploadWorld({linkRow: null});
+  assert.equal((await bad.handler(post({action: 'home', token: TOKEN}))).status, 404);
+  assert.equal((await bad.handler(post({action: 'price_link', token: TOKEN}))).status, 404);
+  assert.equal(bad.calls.rpc.filter(([name]) => name === 'dealer_home' || name === 'issue_dealer_price_link').length, 0);
+  assert.ok((await read('src/Dealer.jsx')).includes('<DealerHome token={token}/>'));
+});

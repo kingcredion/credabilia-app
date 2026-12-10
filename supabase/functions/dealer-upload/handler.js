@@ -1,6 +1,6 @@
 // The dealer upload page's backend. A dealer reaches it from the personal link in their email, with no sign-in. The link's token is the only credential, it is
 // stored only as a SHA-256 hash, and it can do exactly two things: open the upload page for its own dealer, and attach files to that dealer's account.
-// It cannot read anything back (no file list, no listings, no payouts), so a forwarded email gives nobody access to the account.
+// It cannot read anything back about files, payouts or buyers; the one read it allows is the dealer's own summary (home), which never contains a buyer's details.
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 export const MAX_FILES_PER_REQUEST = 25;
 export const TYPES = {
@@ -45,6 +45,21 @@ export function createHandler({ createClient, env }) {
 
       const action = body?.action;
       if (action === 'open') return reply({ business_name: link.business_name, welcome: !!link.welcome, payouts_ready: !!link.payouts_ready });
+
+      // The dealer's own page: a read-only summary (no buyer details), and a fresh price link so they can set prices straight from it.
+      if (action === 'home') {
+        const { data, error } = await client.rpc('dealer_home', { p_dealer: link.dealer_id });
+        if (error) return reply({ error: 'Something went wrong. Please try again.' }, 503);
+        return reply(data || {});
+      }
+      if (action === 'price_link') {
+        const raw = crypto.getRandomValues(new Uint8Array(32));
+        const priceToken = btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const { error } = await client.rpc('issue_dealer_price_link', { p_dealer: link.dealer_id, p_token_hash: await sha256Hex(priceToken), p_days: 7 });
+        if (error) return reply({ error: 'Something went wrong. Please try again.' }, 503);
+        const origin = (env('SITE_URL') || 'https://credabilia.com').replace(/\/$/, '');
+        return reply({ price_url: origin + '/dealer/prices/' + priceToken });
+      }
 
       const bucket = client.storage.from('dealer-uploads');
       const folder = `${link.dealer_id}/${link.link_id}`;
