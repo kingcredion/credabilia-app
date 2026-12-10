@@ -188,3 +188,11 @@ test('ORDERS IN ACCOUNT: Orders is an Account page, the bottom tab is Hub, and O
   assert.ok(app.includes("navigate(accountPath('orders'))") && app.includes('<OrdersPage {...orders}/>') && app.includes('renderSale: sale => <SoldItemCard'));
   assert.ok(orders.includes('Selling') && orders.includes('Buying') && orders.includes(' a shipping label.'));
 });
+
+test('HUB: sale cards use a Message buyer button (no inline thread) and the overview has a Rewards summary that links to Rewards', async () => {
+  const [app, dash] = await Promise.all(['App.jsx', 'Dashboard.jsx'].map(f => readFile(new URL('../src/' + f, import.meta.url), 'utf8')));
+  assert.ok(app.includes('onClick={() => onOpenMessages(sale.conversation_id)}><MessageCircle size={16}/>Message buyer'));
+  assert.ok(!app.includes('counterpartyLabel="buyer" messageCount={sale.message_count}'), 'no inline buyer thread on the sale card');
+  assert.ok(dash.includes('aria-label="Rewards"') && dash.includes('Open Rewards') && dash.includes('ticketSummary'));
+  assert.ok(app.includes("onOpenRewards={() => switchWorkspace('auditor')}"));
+});

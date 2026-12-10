@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CollectionShelf } from './Collection.jsx';
-import { ArrowRight, Bell, ClipboardCheck, Coins, Package, Pencil, Plus, Repeat, Scale, ShoppingBag, Star, Store, Tag, TrendingUp, User } from 'lucide-react';
+import { ArrowRight, Bell, ClipboardCheck, Coins, Gift, Package, Pencil, Plus, Repeat, Scale, ShoppingBag, Sparkles, Star, Store, Tag, Ticket, TrendingUp, User } from 'lucide-react';
+import { ticketSummary } from './rewards.js';
 import { activeListingCount, attentionItems, barHeights, compactMoney, recentSales, saleNeedsAction, salesByDay, saleStatus, sumCents } from './dashboardData.js';
 
 const when = value => { try { return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
@@ -11,13 +12,14 @@ function Tile({ icon: Icon, label, value, hint }) {
 
 // The Account dashboard: what needs attention first, the money as the headline with a 30-day chart, then the numbers grouped by what you are doing (selling, buying, the
 // community), your latest sales, and quick actions. Everything comes from data the app already has, so it opens instantly.
-export function Dashboard({ service, userId, sales = [], notifications = [], items = [], onOpenNotification, onCreate, onNavigate, profilePath }) {
+export function Dashboard({ service, userId, sales = [], notifications = [], items = [], onOpenNotification, onCreate, onNavigate, profilePath, xp, onOpenRewards }) {
   const [stats, setStats] = useState(undefined), [error, setError] = useState('');
-  const [credit, setCredit] = useState(null), [openDisputes, setOpenDisputes] = useState(null);
+  const [credit, setCredit] = useState(null), [openDisputes, setOpenDisputes] = useState(null), [giveaway, setGiveaway] = useState(null);
   useEffect(() => {
     let alive = true;
     service.myDashboardStats().then(next => { if (alive) setStats(next); }).catch(err => { if (alive) setError(err.message); });
     service.myCreditBalance().then(next => { if (alive) setCredit(next); }).catch(() => {});
+    service.currentGiveaway?.().then(next => { if (alive) setGiveaway(next); }).catch(() => {});
     service.operatorOpenDisputeCount?.().then(next => { if (alive) setOpenDisputes(next); }).catch(() => {}); // only ever answers for the operator (the database checks)
     return () => { alive = false; };
   }, []);
@@ -63,10 +65,18 @@ export function Dashboard({ service, userId, sales = [], notifications = [], ite
       <section className="dash-group" aria-label="Community"><h3>Community</h3><div className="dash-tiles">
         <Tile icon={ClipboardCheck} label="Audits given" value={stats.audits_given}/>
         <Tile icon={Star} label="Audits received" value={stats.audits_received}/>
-        <Tile icon={Coins} label="Credion Coins" value={compactMoney(credit || 0)}/>
         {openDisputes !== null && <Tile icon={Scale} label="Open disputes" value={openDisputes}/>}
       </div></section>
     </div>
+
+    <section className="dash-group dash-rewards" aria-label="Rewards"><h3><Gift size={15}/> Rewards</h3><div className="dash-tiles">
+      <Tile icon={Coins} label="Credion Coins" value={compactMoney(credit || 0)}/>
+      <Tile icon={Sparkles} label="Participation XP" value={xp ?? '—'}/>
+      {ticketSummary(giveaway?.me) && <Tile icon={Ticket} label="Giveaway tickets" value={ticketSummary(giveaway.me).value}/>}
+    </div>
+      <p className="field-note">Coins are checkout credit (1 coin = $1 off), not cash. How to earn more, tickets and the monthly top-10% pool are all in Rewards.</p>
+      {onOpenRewards && <button type="button" className="text-button" onClick={onOpenRewards}>Open Rewards <ArrowRight size={14}/></button>}
+    </section>
 
     <section className="dash-recent" aria-label="Recent sales"><h3>Recent sales</h3>
       {recent.length ? <ul>{recent.map(sale => <li key={sale.id}><span className="dash-recent-main"><strong>{sale.title || 'Item'}</strong><small>{when(sale.created_at)}</small></span><span className={`dash-pill${saleNeedsAction(sale) ? ' is-action' : ''}`}>{saleStatus(sale)}</span><span className="dash-recent-price">{compactMoney(Number(sale.price_cents) || 0)}</span></li>)}</ul>
