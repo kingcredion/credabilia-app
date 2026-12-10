@@ -471,3 +471,8 @@ test('label link: the operator can fetch the page link again (send false by defa
   assert.ok(app.includes("<DealerLabelPage token={window.location.pathname.split('/')[3]}/>"));
   assert.ok((await read('supabase/config.toml')).includes('[functions.dealer-label]'));
 });
+
+test('label tool can read the dealer contact email: the service role has SELECT on dealer_profiles', async () => {
+  const sql = (await read('supabase/migrations/202612090204_dealer_profiles_service_read.sql')).toLowerCase();
+  assert.ok(sql.includes('grant select on public.dealer_profiles to service_role'));
+});
