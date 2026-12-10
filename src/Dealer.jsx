@@ -397,7 +397,17 @@ export function DealerAdmin({ service }) {
   const [sales, setSales] = useState([]), [addressFor, setAddressFor] = useState(null);
   const loadSales = () => service.adminDealerSales().then(setSales).catch(() => setSales([]));
   useEffect(() => { loadSales(); }, []);
-  const buyLabel = sale => { if (!window.confirm(`Buy the shipping label for "${sale.title}" and email it to ${sale.business_name}?`)) return; run(async () => { const result = await service.adminDealerAction({ action: 'buy_label', purchase_id: sale.purchase_id }); setLink({ name: sale.business_name, url: result.label_page_url, kind: 'label' }); await loadSales(); }); };
+  const [confirmSale, setConfirmSale] = useState(null), [labelNote, setLabelNote] = useState(null);
+  const buyLabel = sale => {
+    setConfirmSale(null); setLabelNote({ id: sale.purchase_id, text: 'Buying the label… this takes a few seconds.' });
+    run(async () => {
+      try {
+        const result = await service.adminDealerAction({ action: 'buy_label', purchase_id: sale.purchase_id });
+        setLabelNote({ id: sale.purchase_id, text: `Label bought and emailed to the dealer.${result.tracking_number ? ' Tracking ' + result.tracking_number : ''}` });
+        setLink({ name: sale.business_name, url: result.label_page_url, kind: 'label' }); await loadSales();
+      } catch (err) { setLabelNote({ id: sale.purchase_id, error: true, text: 'Not bought: ' + err.message }); throw err; }
+    });
+  };
   const labelLink = (sale, send) => run(async () => { const result = await service.adminDealerAction({ action: 'label_link', purchase_id: sale.purchase_id, send }); setLink({ name: sale.business_name, url: result.label_page_url, kind: 'label' }); await loadSales(); });
   const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
   const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
@@ -448,8 +458,12 @@ export function DealerAdmin({ service }) {
             <div><strong>{sale.shipped_at ? 'Sold, label bought' : 'Sold: buy the label'}</strong><br/><span>{sale.title} · {usd(sale.price_cents)}</span><br/><span className="field-note">sold {when(sale.created_at)}{sale.service ? ` · ${sale.service}` : ''}{sale.shipped_at ? ` · label bought ${when(sale.shipped_at)}${sale.tracking_number ? ' · ' + sale.tracking_number : ''}` : ''}{sale.refund_open ? ' · REFUND OPEN, wait' : ''}{!sale.has_ship_from && !sale.shipped_at ? ' · No ship-from address yet. The dealer adds it from their Yes link, or add it with the Add ship-from button.' : ''}</span></div>
             <div className="dealer-actions">
               {sale.shipped_at ? <><button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, false)}>Copy label link</button> <button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, true)}>Email again</button></>
-                : <button type="button" className="primary" disabled={busy || !sale.has_ship_from || sale.refund_open} onClick={() => buyLabel(sale)}>Buy label and email</button>}
+                : confirmSale === sale.purchase_id
+                  ? <><p className="field-note">This buys the real shipping label and emails it to {d.contact_email}. Their email is already saved, nothing to type.</p>
+                    <button type="button" className="primary" disabled={busy} onClick={() => buyLabel(sale)}>Yes, buy it and email</button> <button type="button" className="text-button" disabled={busy} onClick={() => setConfirmSale(null)}>Cancel</button></>
+                  : <button type="button" className="primary" disabled={busy || !sale.has_ship_from || sale.refund_open} onClick={() => setConfirmSale(sale.purchase_id)}>Buy label and email</button>}
             </div>
+            {labelNote?.id === sale.purchase_id && <p role="status" className={labelNote.error ? 'field-note error' : 'field-note'}><strong>{labelNote.text}</strong></p>}
           </div>)}<div className="founding-actions">
             <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New link' : 'Make link'}</button>
             {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New payout link' : 'Payout link'}</button>}
