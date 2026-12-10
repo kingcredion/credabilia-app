@@ -186,5 +186,5 @@ test('ORDERS IN ACCOUNT: Orders is an Account page, the bottom tab is Account, a
   assert.ok(app.includes('<span>Account</span>') && !app.includes('<span>Profile</span>'));
   assert.ok(!app.includes('>Owned</button>') && !/setSellerTab\('sold'\)/.test(app) && !app.includes("sellerTab === 'sold'"), 'no Owned or Sold tab any more');
   assert.ok(app.includes("navigate(accountPath('orders'))") && app.includes('<OrdersPage {...orders}/>') && app.includes('renderSale: sale => <SoldItemCard'));
-  assert.ok(orders.includes('Selling') && orders.includes('Buying') && orders.includes('needs a shipping label'));
+  assert.ok(orders.includes('Selling') && orders.includes('Buying') && orders.includes(' a shipping label.'));
 });
