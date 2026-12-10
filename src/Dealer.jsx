@@ -9,7 +9,7 @@ import './founding.css';
 // The Trusted dealer badge image on its own (it already says "Trusted dealer"), for an item sold by a dealer (the database decides who is one: dealer_profiles).
 // Large on the item page (dealer-badge-row), smaller on listing cards.
 export function DealerBadge({ className = '' }) {
-  return <span className={`dealer-badge ${className}`.trim()} title="Sold by a Trusted dealer. Credabilia handles the sale and confirms the item is available."><img src="/brand/badges/trusted-dealer-v1-160.webp" width="160" height="160" alt="Trusted dealer" loading="lazy" decoding="async"/></span>;
+  return <span className={`dealer-badge ${className}`.trim()} title="Sold by a Trusted dealer. Credabilia handles the sale and confirms the item is available."><img src="/brand/badges/trusted-dealer-v2-160.webp" srcSet="/brand/badges/trusted-dealer-v2-160.webp 160w, /brand/badges/trusted-dealer-v2-360.webp 360w, /brand/badges/trusted-dealer-v2-560.webp 560w" sizes={className.includes("dealer-badge-row") ? "140px" : "72px"} width="160" height="160" alt="Trusted dealer" loading="lazy" decoding="async"/></span>;
 }
 
 const FUNCTION_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-upload`;
@@ -142,7 +142,7 @@ export function DealerUploadPage({ token }) {
   else body = <>
     {first
       ? <><img className="dealer-art" src="/brand/dealer/dealer-welcome-hero-v1.webp" width="1600" height="900" alt="King Credion presenting the Trusted dealer badge"/>
-        <img className="dealer-badge-big" src="/brand/badges/trusted-dealer-v1-360.webp" width="180" height="180" alt="Trusted dealer badge"/>
+        <img className="dealer-badge-big" src="/brand/badges/trusted-dealer-v2-560.webp" width="180" height="180" alt="Trusted dealer badge"/>
         <h1>Congratulations{name ? `, ${name}` : ''}. You are a Trusted dealer.</h1>
         <p>Send us your photos and any spreadsheet you have. We turn them into listings, answer buyers, and call you when someone wants to buy. There is nothing to pay until something sells.</p>
         <PayoutCard ready={!!info?.payouts_ready} first/></>
