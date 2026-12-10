@@ -6,9 +6,10 @@ import { storeBadgesFor } from './shareItem.js';
 import './dealer.css';
 import './founding.css';
 
-// A small gold-ringed chip for an item sold by a Trusted dealer (the database decides who is one: dealer_profiles).
+// The Trusted dealer badge image on its own (it already says "Trusted dealer"), for an item sold by a dealer (the database decides who is one: dealer_profiles).
+// Large on the item page (dealer-badge-row), smaller on listing cards.
 export function DealerBadge({ className = '' }) {
-  return <span className={`dealer-badge ${className}`.trim()} title="Sold by a Trusted dealer. Credabilia handles the sale and confirms the item is available."><img src="/brand/badges/trusted-dealer-v1-64.webp" width="22" height="22" alt="" loading="lazy" decoding="async"/>Trusted dealer</span>;
+  return <span className={`dealer-badge ${className}`.trim()} title="Sold by a Trusted dealer. Credabilia handles the sale and confirms the item is available."><img src="/brand/badges/trusted-dealer-v1-160.webp" width="160" height="160" alt="Trusted dealer" loading="lazy" decoding="async"/></span>;
 }
 
 const FUNCTION_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-upload`;
