@@ -196,3 +196,8 @@ test('HUB: sale cards use a Message buyer button (no inline thread) and the over
   assert.ok(dash.includes('aria-label="Rewards"') && dash.includes('Open Rewards') && dash.includes('ticketSummary'));
   assert.ok(app.includes("onOpenRewards={() => switchWorkspace('auditor')}"));
 });
+
+test('ORDERS: refunded sales sit in a collapsed Refunded section, not among live orders', async () => {
+  const orders = await readFile(new URL('../src/Orders.jsx', import.meta.url), 'utf8');
+  assert.ok(orders.includes("refundedSales = sales.filter(sale => sale.escrow_status === 'refunded')") && orders.includes('<details className="orders-refunded">') && orders.includes('liveSales.map(renderSale)'));
+});
