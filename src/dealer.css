@@ -164,3 +164,8 @@
 .dealer-messages .primary { min-height: 48px; }
 .dealer-msg-buyer { margin: 4px 0; overflow-wrap: anywhere; }
 .dealer-msg-dealer { margin: 4px 0; overflow-wrap: anywhere; }
+/* The "switch to a regular seller account" link: blue and underlined so it reads as something to tap. */
+.dealer-switch-link { display: inline; padding: 0; min-height: 44px; font-size: inherit; font-weight: 600; color: #1a62c9; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dealer-switch-link:hover { color: #124a9c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dealer-switch-link { color: #8ab8ff; } :root:not([data-theme="light"]) .dealer-switch-link:hover { color: #b5d2ff; } }
+:root[data-theme="dark"] .dealer-switch-link { color: #8ab8ff; }

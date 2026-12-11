@@ -120,7 +120,7 @@ export function DealerHome({ token, service }) {
     {service
       ? (leaving
         ? <div className="dealer-todo-item"><strong>Switch to a regular seller account?</strong><span>You keep your account and your listings. You will list and answer buyers yourself, and the normal seller fee applies instead of the dealer arrangement. Credabilia will no longer answer buyers or ship for you.</span><button type="button" className="primary" disabled={busy} onClick={leave}>Yes, switch my account</button> <button type="button" className="text-button" disabled={busy} onClick={() => setLeaving(false)}>Cancel</button></div>
-        : <p className="dealer-muted">Want to run everything yourself? <button type="button" className="text-button" onClick={() => setLeaving(true)}>Switch to a regular seller account</button></p>)
+        : <p className="dealer-muted">Want to run everything yourself? <button type="button" className="dealer-switch-link" onClick={() => setLeaving(true)}>Switch to a regular seller account</button></p>)
       : <p className="dealer-muted">Want the full seller tools later? <a href="/">Sign in</a> with your email and everything here comes with you.</p>}
   </section>;
 }
@@ -138,7 +138,7 @@ export function DealerDmCard({ service }) {
         <span>Switch to a regular seller account? You keep your account and your listings. You will answer buyers yourself and the normal seller fee applies instead of the dealer arrangement. Credabilia will no longer answer buyers or ship for you. This cannot be undone, and it waits until your open orders are complete.</span>
         <div><button type="button" className="primary" disabled={busy} onClick={leave}>{busy ? 'Switching…' : 'Yes, switch my account'}</button> <button type="button" className="text-button" disabled={busy} onClick={() => { setConfirming(false); setError(''); }}>Cancel</button></div>
       </>
-      : <span>Want to answer buyers yourself? <button type="button" className="text-button" onClick={() => setConfirming(true)}>Switch to a regular seller account</button></span>}
+      : <span>Want to answer buyers yourself? <button type="button" className="dealer-switch-link" onClick={() => setConfirming(true)}>Switch to a regular seller account</button></span>}
     {error && <p role="alert" className="error">{error}</p>}
   </div>;
 }
