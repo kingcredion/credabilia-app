@@ -125,6 +125,24 @@ export function DealerHome({ token, service }) {
   </section>;
 }
 
+// Shown in place of the reply box when a Trusted dealer opens a buyer's conversation. Credabilia answers for them; the switch is one tap and one-way,
+// and the server refuses it while any order is open. After switching the same conversation opens up and they carry on themselves.
+export function DealerDmCard({ service }) {
+  const [confirming, setConfirming] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  async function leave() { setBusy(true); setError(''); try { await service.dealerLeave(); window.location.reload(); } catch (err) { setError(err.message); setBusy(false); } }
+  return <div className="dealer-todo-item dealer-dm-card" role="status">
+    <strong>Credabilia is handling this buyer for you.</strong>
+    <span>We answer buyers for Trusted dealers, so you do not need to reply here. We will ask you, with one tap, whenever a buyer needs to know if an item is still available.</span>
+    {confirming
+      ? <>
+        <span>Switch to a regular seller account? You keep your account and your listings. You will answer buyers yourself and the normal seller fee applies instead of the dealer arrangement. Credabilia will no longer answer buyers or ship for you. This cannot be undone, and it waits until your open orders are complete.</span>
+        <div><button type="button" className="primary" disabled={busy} onClick={leave}>{busy ? 'Switching…' : 'Yes, switch my account'}</button> <button type="button" className="text-button" disabled={busy} onClick={() => { setConfirming(false); setError(''); }}>Cancel</button></div>
+      </>
+      : <span>Want to answer buyers yourself? <button type="button" className="text-button" onClick={() => setConfirming(true)}>Switch to a regular seller account</button></span>}
+    {error && <p role="alert" className="error">{error}</p>}
+  </div>;
+}
+
 // The page behind a dealer's personal link. The link in the address is the only credential: it can send files to this dealer's account and nothing more.
 // It signs nobody in, so the "see my items" button is an ordinary sign-in.
 export function DealerUploadPage({ token }) {

@@ -49,7 +49,7 @@ import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 import { BuyAssurance } from './BuyAssurance.jsx';
 import { CollectorResults } from './Collection.jsx';
 import { OrdersPage } from './Orders.jsx';
-import { DealerAdmin, DealerAgreementPage, DealerAnswerPage, DealerBadge, DealerHome, DealerLabelPage, DealerPayoutPage, DealerPricePage, DealerUploadPage } from './Dealer.jsx';
+import { DealerAdmin, DealerAgreementPage, DealerAnswerPage, DealerBadge, DealerDmCard, DealerHome, DealerLabelPage, DealerPayoutPage, DealerPricePage, DealerUploadPage } from './Dealer.jsx';
 import { pushLinkTarget } from './nativePush.js';
 import { AdminReviewQueue } from './AdminReviewQueue.jsx';
 import { DiscoverHero, DiscoverChecks, TopStoreBadges, LandingTrust, LandingWays, pickFeatured } from './DiscoverHero.jsx';
@@ -1494,6 +1494,9 @@ const isPlainClick = event => event.button === 0 && !event.metaKey && !event.ctr
 
 function MessagesInbox({ onOpenProfile, conversations, session, service, focusConversationId, onFocused, selectedConversationId, onSelect, onOpenListing, onRead, onClear, purchases = [], sales = [], payoutByPurchase = {}, actionConversationIds = new Set(), onOrderChanged }) {
   useEffect(() => { if (focusConversationId) { onSelect(focusConversationId); onFocused?.(); } }, [focusConversationId]);
+  // A signed-in Trusted dealer: Credabilia answers their buyers, so their reply box is replaced by a card that offers the switch to a regular account.
+  const [isDealer, setIsDealer] = useState(false);
+  useEffect(() => { if (session && service.mode === 'live') service.myDealerHome().then(home => setIsDealer(!!home)).catch(() => setIsDealer(false)); else setIsDealer(false); }, [session?.user?.id]);
   if (!session) return <div className="empty-state"><MessageCircle size={34}/><h3>Sign in to see your messages.</h3><p>Conversations with buyers and sellers live here.</p></div>;
   const selected = conversations.find(c => c.id === selectedConversationId);
   if (selected) return <div className="conversation-view">
@@ -1505,7 +1508,7 @@ function MessagesInbox({ onOpenProfile, conversations, session, service, focusCo
       const order = bought || sold;
       return order ? <OrderActionCard role={bought ? 'buyer' : 'seller'} order={order} payout={payoutByPurchase[bought ? bought.purchase_id : sold.id]} service={service} onChanged={onOrderChanged}/> : null;
     })()}
-    <MessageThread key={selected.id} conversationId={selected.id} service={service} session={session} counterpartyLabel={selected.kind === 'direct' ? selected.counterparty_name : selected.role === 'buyer' ? 'seller' : 'buyer'} forceOpen pinnedListing={selected.kind === 'direct' ? null : selected} onOpenListing={onOpenListing} onRead={onRead} pickupStation={selected.pickup_enabled ? selected.pickup_station : null} locked={selected.kind === 'direct' ? directLockedNote(selected) : null} placeholder={selected.kind === 'direct' ? (selected.status === 'pending' && selected.incoming ? 'Reply to accept and start chatting…' : 'Write a message…') : undefined}/>
+    <MessageThread key={selected.id} conversationId={selected.id} service={service} session={session} counterpartyLabel={selected.kind === 'direct' ? selected.counterparty_name : selected.role === 'buyer' ? 'seller' : 'buyer'} forceOpen pinnedListing={selected.kind === 'direct' ? null : selected} onOpenListing={onOpenListing} onRead={onRead} pickupStation={selected.pickup_enabled ? selected.pickup_station : null} locked={selected.kind === 'direct' ? directLockedNote(selected) : null} lockedCard={isDealer && selected.kind !== 'direct' && selected.role === 'seller' ? <DealerDmCard service={service}/> : null} placeholder={selected.kind === 'direct' ? (selected.status === 'pending' && selected.incoming ? 'Reply to accept and start chatting…' : 'Write a message…') : undefined}/>
     {selected.kind === 'direct' && selected.counterparty_id && <div className="dm-tools"><ReportButton targetType="user" targetId={selected.counterparty_id} label="Report"/><BlockSellerButton sellerId={selected.counterparty_id} noun="user"/></div>}
   </div>;
   if (!conversations.length) return <div className="empty-state"><MessageCircle size={34}/><h3>No conversations yet.</h3><p>Message a seller from any listing to start one.</p></div>;
