@@ -4,7 +4,7 @@ Plain words, short. Use your own voice. Everything below matches how the program
 
 ## Before you call
 - Have the dealer's name, business name and mobile number ready.
-- Have Admin > Dealers open so you can make their account while you talk (Add dealer), then tap **Upload link** > **Copy text message**.
+- Have Admin > Dealers open so you can make their account while you talk (Add seller), then tap **Upload link** > **Copy text message**.
 
 ## The call (about 3 minutes)
 
@@ -17,7 +17,7 @@ Plain words, short. Use your own voice. Everything below matches how the program
 - "When something sells, we keep 15% and that's it. Processing is included."
 - "We email you a prepaid shipping label. You don't pay for shipping. You just pack it and drop it off."
 - "You get paid to your bank through Stripe after the buyer receives the item and accepts it."
-- "Your items show with a Trusted dealer badge."
+- "Your items show a Managed by Credabilia badge."
 
 **What they do**
 1. "I'll text you a link. Tap it and send us your photos. No app, no password."
@@ -30,7 +30,8 @@ Plain words, short. Use your own voice. Everything below matches how the program
 - *"Do I talk to buyers?"* "No. We handle them for you. You only answer yes or no on availability."
 - *"What if it doesn't sell?"* "Then you pay nothing."
 - *"When do I get paid?"* "After the buyer receives it and accepts it, or when the short review period ends. A larger sale can be held a little longer."
-- *"Can I stop?"* "Check the agreement for the exact terms. [Decide your answer before calling: can they leave any time?]"
+- *"Can I stop?"* "Yes. You can switch to selling on your own as soon as you have no open orders."
+- *"Does this cover items I list myself?"* "Yes. While you are in, it covers everything you sell with us."
 
 **Close**
 "I'll text you the link right now. If you send me a few photos tonight, I can have your first item up tomorrow. Sound good?"
@@ -56,6 +57,40 @@ Hi [name], just checking in. Your link is still good if you want to send photos:
 Send them the agreement to read: credabilia.com/dealer/agreement (the wording is still a draft until you or a lawyer approve it).
 
 ## After the call
-1. Admin > Dealers > **Add dealer** with their name, business and email.
+1. Admin > Dealers > **Add seller** with their name, business and email.
 2. Copy the ready-made text for each link and send it.
 3. When photos arrive, tell me. I'll draft the listings, then you send the price link.
+
+## How it works, start to finish (one page for you)
+
+The program is called **Managed by Credabilia**. Anyone can also ask for it at credabilia.com/sell-for-me (once that page is published).
+
+**1. Set up (you)**
+- Call the dealer. Admin > Dealers > **Add seller** creates their account. Send the **upload link** text.
+
+**2. Dealer sends stock**
+- They tap the link and upload photos from their phone. No app, no password.
+- They set up payouts once with the **payout link** (Stripe's own form, link works 48 hours). Their items stay locked until payouts are connected.
+- They accept the agreement from their page.
+
+**3. You list it**
+- Tell Claude when photos arrive. Claude drafts the listings.
+- Send the **price link**. The dealer sets a price on each item (or taps "Not for sale") and each one goes live with the Managed by Credabilia badge.
+
+**4. A buyer wants an item**
+- The buyer sends a request. They aren't charged yet and never see the dealer's details.
+- The dealer gets a text or email with one tap: **Yes, still available** or **No**. They get reminders if they don't answer, and you get an alert.
+- Yes: the buyer pays. No: the request is declined.
+
+**5. It sells**
+- Credabilia buys the shipping label (billed to us, not the dealer). The dealer gets it by email or text, prints it and ships.
+- You get alerts by text, bell and push. You answer buyer messages. A signed-in seller can read them but can't reply.
+
+**6. Getting paid**
+- Money is held until the buyer receives the item and accepts it. Then the dealer is paid through Stripe, minus our 15%.
+
+**7. If something goes wrong**
+- Refund: the item returns to the dealer and that sale isn't paid out.
+- Seller wants out: after signing in, they switch from their page or their messages. It waits until they have no open orders.
+
+**Not yet tested with a real dealer:** a full run from photos to payout, the $1 test order (ship the label, then accept it from the third account), and a dealer signing in on a phone.

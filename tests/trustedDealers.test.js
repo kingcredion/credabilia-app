@@ -94,6 +94,7 @@ test('DEALER FEE: an ordinary seller is charged exactly as before; a trusted dea
   const w = await world();
   const ordinary = await w.sale(B1);
   assert.equal(ordinary.purchase.platform_fee_cents, 10920, 'unchanged: 13.6% + 40c');
+  await w.raw("update public.purchases set escrow_status='released'"); // an account is only switched once its orders are complete
   await makeDealer(w);
   const dealer = await w.sale(B2);
   assert.equal(dealer.purchase.platform_fee_cents, 12000, '15% of $800 and no fixed amount on top');
@@ -369,6 +370,7 @@ test('DEALER BUY REQUEST: the dealer gets one Yes/No email, an ordinary seller s
   const ordinary = await liveItem(w, S, 'Before they were a dealer');
   await askToBuy(w, ordinary, B2);
   assert.equal(await countEvent(w, 'Buy Request Received'), 1, 'an ordinary seller gets the usual email');
+  await w.raw("update public.availability_requests set status='expired'"); // nothing left open when the account is switched
   await makeDealer(w);
   const mine = await liveItem(w);
   const req = await askToBuy(w, mine);
@@ -534,7 +536,7 @@ test('LABEL LINK: needs a bought label, is the same link every time, opens one o
   // a sale from an ordinary seller can never get a dealer label link
   await w.raw('delete from public.dealer_profiles where user_id=$1', [S]);
   await w.as(S, 'service_role');
-  await assert.rejects(w.db.query('select public.issue_dealer_label_link($1)', [purchaseId]), /not from a Trusted dealer/);
+  await assert.rejects(w.db.query('select public.issue_dealer_label_link($1)', [purchaseId]), /not from a managed account/);
 });
 
 test('DEALER SALES: the operator list shows paid dealer orders, ship-from state and label link, and nobody else can read it', async () => {
@@ -565,7 +567,7 @@ test('DEALER ORDER ALERTS: a paid dealer order pushes and texts the operator and
   assert.equal((await calls('send-sms')).filter(c => c.body.user_id === OP).length, 0);
   assert.deepEqual(await bell(OP), []);
 
-  await w.raw('update public.purchases set shipped_at=now()'); // the earlier ordinary order is already shipped
+  await w.raw("update public.purchases set shipped_at=now(), escrow_status='released'"); // the earlier ordinary order is complete
   await makeDealer(w);
   await w.sale(B2);
   const pushes = (await calls('send-push')).filter(c => c.body.user_id === OP), texts = (await calls('send-sms')).filter(c => c.body.user_id === OP);
@@ -667,8 +669,8 @@ test('DEALER SELF-SERVICE: signed-in dealer summary, agreement, own price link, 
   await w.raw("update public.dealer_profiles set contact_email='sam@example.test' where user_id=$1", [S]);
   // everyone else gets nothing
   await w.as(B1); assert.equal((await w.db.query('select public.my_dealer_home() as r')).rows[0].r, null);
-  await assert.rejects(w.db.query('select public.my_dealer_price_link($1)', ['a'.repeat(64)]), /Only a Trusted dealer/);
-  await assert.rejects(w.db.query('select public.my_dealer_leave()'), /Only a Trusted dealer/);
+  await assert.rejects(w.db.query('select public.my_dealer_price_link($1)', ['a'.repeat(64)]), /Only a managed account/);
+  await assert.rejects(w.db.query('select public.my_dealer_leave()'), /Only a managed account/);
   // the dealer
   await w.as(S);
   let home = (await w.db.query('select public.my_dealer_home() as r')).rows[0].r;
@@ -693,3 +695,41 @@ test('DEALER SELF-SERVICE: signed-in dealer summary, agreement, own price link, 
   assert.equal((await w.db.query('select public.my_dealer_home() as r')).rows[0].r, null);
   assert.equal((await w.raw('select active from public.dealer_profiles where user_id=$1', [S])).rows[0].active, false);
 });
+
+test('OPEN ORDERS: an account is not switched either way, or deleted, while an order is open', async () => {
+  const w = await world();
+  await w.sale(B1);
+  await assert.rejects(makeDealer(w), /has open orders/);
+  await w.as(S);
+  await assert.rejects(w.db.query('select public.delete_my_account()'), /open orders|active listings/);
+  await w.raw("update public.purchases set escrow_status='released'");
+  await makeDealer(w);
+  await w.sale(B2);
+  await w.as(S);
+  await assert.rejects(w.db.query('select public.my_dealer_leave()'), /open orders are complete/);
+  await w.raw("update public.purchases set escrow_status='released'");
+  await w.as(S);
+  await w.db.query('select public.my_dealer_leave()');
+  assert.equal((await w.raw('select active from public.dealer_profiles where user_id=$1', [S])).rows[0].active, false);
+});
+
+test('HANDLED REQUEST: needs an account, uses the account email, keeps one open request, and only an operator can read or close it', async () => {
+  const w = await world();
+  const send = (name, items = 'Signed baseballs') => w.db.query('select public.submit_handled_request($1,$2,$3,$4,$5)', [name, '555-0100', '', items, '11-50']);
+  await w.as('', 'anon');
+  await assert.rejects(send('Stranger'), /permission denied/);
+  await w.as(B1);
+  await assert.rejects(send('Jamie', ' '), /what you want to sell/);
+  await send('Jamie');
+  await send('Jamie', 'Signed jerseys'); // sending again updates the waiting request
+  await assert.rejects(w.db.query('select * from public.handled_requests'), /permission denied/);
+  await assert.rejects(w.db.query('select public.admin_handled_requests()'), /Only an operator/);
+  await w.as(OP);
+  const list = (await w.db.query('select public.admin_handled_requests() as r')).rows[0].r;
+  assert.equal(list.length, 1);
+  assert.equal(list[0].email, 'buyer1@example.test');
+  assert.equal(list[0].items, 'Signed jerseys');
+  await w.db.query('select public.admin_close_handled_request($1,$2)', [list[0].id, 'declined']);
+  assert.deepEqual((await w.db.query('select public.admin_handled_requests() as r')).rows[0].r, []);
+});
+

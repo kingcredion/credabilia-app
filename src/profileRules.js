@@ -56,7 +56,7 @@ export const ACCOUNT_PAGES = [
   { key: 'admin', path: '/account/admin', label: 'Admin', operatorOnly: true },
 ];
 // Single-word addresses that belong to the site itself, never to a member (the database reserves the same names).
-export const NON_PROFILE_PATHS = new Set(['auth', 'terms', 'privacy', 'help', 'certificate', 'giveaway-rules', 'podcast', 'sell', 'founding', 'kingdom', 'account', 'category', 'item']);
+export const NON_PROFILE_PATHS = new Set(['auth', 'terms', 'privacy', 'help', 'certificate', 'giveaway-rules', 'podcast', 'sell', 'sell-for-me', 'founding', 'kingdom', 'account', 'category', 'item']);
 
 export function routeFromPath(pathname) {
   const segments = String(pathname || '/').split('/').filter(Boolean);

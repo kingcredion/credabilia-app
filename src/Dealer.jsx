@@ -3,13 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 import { Check, FileSpreadsheet, FileText, Image as ImageIcon } from 'lucide-react';
 import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 import { storeBadgesFor } from './shareItem.js';
+import { HandledRequests } from './Handled.jsx';
 import './dealer.css';
 import './founding.css';
 
-// The Trusted dealer badge image on its own (it already says "Trusted dealer"), for an item sold by a dealer (the database decides who is one: dealer_profiles).
-// Large on the item page (dealer-badge-row), smaller on listing cards.
+// The "Managed by Credabilia" badge (the database decides which items get it: dealer_profiles). Large on the item page (dealer-badge-row),
+// smaller on listing cards. It says who does the selling; it is not a statement that the item was authenticated.
 export function DealerBadge({ className = '' }) {
-  return <span className={`dealer-badge ${className}`.trim()} title="Sold by a Trusted dealer. Credabilia handles the sale and confirms the item is available."><img src="/brand/badges/trusted-dealer-v2-160.webp" srcSet="/brand/badges/trusted-dealer-v2-160.webp 160w, /brand/badges/trusted-dealer-v2-360.webp 360w, /brand/badges/trusted-dealer-v2-560.webp 560w" sizes={className.includes("dealer-badge-row") ? "140px" : "72px"} width="160" height="160" alt="Trusted dealer" loading="lazy" decoding="async"/></span>;
+  return <span className={`dealer-badge ${className}`.trim()} title="Managed by Credabilia. We answer buyers, take payment and confirm the item is available."><img src="/brand/badges/managed-by-credabilia-v1-320.webp" srcSet="/brand/badges/managed-by-credabilia-v1-640.webp 2x" width="320" height="99" alt="Managed by Credabilia" loading="lazy"/></span>;
 }
 
 const FUNCTION_URL = () => `${(import.meta.env.VITE_SUPABASE_URL || '').trim()}/functions/v1/dealer-upload`;
@@ -69,12 +70,12 @@ export function PhotoTips() {
 
 // The dealer agreement: plain words, one page. A dealer accepts it from their own page (the operator can also tick it in Edit). Draft wording: have it reviewed before relying on it.
 export function DealerAgreementPage() {
-  useEffect(() => { document.title = 'Trusted dealer agreement | Credabilia'; }, []);
+  useEffect(() => { document.title = 'Managed by Credabilia agreement | Credabilia'; }, []);
   return <main className="dealer-page"><div className="dealer-card dealer-agreement">
-    <h1>Trusted dealer agreement</h1>
+    <h1>Managed by Credabilia agreement</h1>
     <p className="dealer-muted">Credabilia LLC · version December 2026. Written in plain words on purpose.</p>
     <h2>What we do</h2>
-    <ul><li>We turn your photos into listings and put them on Credabilia.</li><li>We answer buyers for you and ask you, with one tap, whether an item is still available.</li><li>We take the buyer's payment and give you a prepaid shipping label.</li></ul>
+    <ul><li>We turn your photos into listings and put them on Credabilia.</li><li>We answer buyers for you and ask you, with one tap, whether an item is still available.</li><li>We take the buyer's payment and give you a prepaid shipping label.</li><li>This covers everything you sell on Credabilia while you are in the program, including items you listed yourself.</li></ul>
     <h2>What you do</h2>
     <ul><li>You own what you list and you have the right to sell it.</li><li>You tell us honestly what you know about each item: who signed it, where it came from, and anything that is damaged, restored or uncertain.</li><li>You answer "is it still available?" quickly. If you do not answer within 24 hours, the buyer is told it is unavailable.</li><li>When we send your label, you pack the item safely and drop it off promptly (we ask within 3 business days).</li></ul>
     <h2>Fees</h2>
@@ -84,8 +85,8 @@ export function DealerAgreementPage() {
     <h2>If something goes wrong</h2>
     <ul><li>If a buyer says the item never arrived or is not as described, we look at it fairly. A refund can be given, the item comes back to you, and that sale is not paid out.</li><li>We may remove an item or pause an account if there is a real problem with authenticity or honesty.</li></ul>
     <h2>Leaving</h2>
-    <ul><li>You can leave at any time and switch to a regular seller account from your dealer page. Sales already made are completed first.</li></ul>
-    <p className="dealer-muted">Questions? Call or text us. This page is a plain-language summary of how the program works, and it is accepted from your dealer page.</p>
+    <ul><li>You can switch to selling on your own from your page or your messages, as soon as you have no open orders.</li></ul>
+    <p className="dealer-muted">Questions? Call or text us. This page is a plain-language summary of how the program works, and it is accepted from your page.</p>
     <p><a href="/terms">Credabilia Terms of Service</a> also apply.</p>
   </div></main>;
 }
@@ -106,7 +107,7 @@ export function DealerHome({ token, service }) {
   async function setPrices() { setBusy(true); setError(''); try { const url = token ? (await callUpload({ action: 'price_link', token })).price_url : await service.myDealerPriceLink(); window.location.href = url; } catch (err) { setError(err.message); setBusy(false); } }
   return <section className="dealer-home" aria-label="My page">
     <h2>{home.business_name && service ? `${home.business_name}: My dealer page` : 'My page'}</h2>
-    {home.agreement_accepted === false && <div className="dealer-todo-item"><strong>Please read and accept our dealer agreement</strong><span>It is short and in plain words: our 15% fee, how you get paid, and how sales work.</span><a className="text-button" href="/dealer/agreement" target="_blank" rel="noopener noreferrer">Read the agreement</a><button type="button" className="primary" disabled={busy} onClick={agree}>I have read it and I agree</button></div>}
+    {home.agreement_accepted === false && <div className="dealer-todo-item"><strong>Please read and accept our agreement</strong><span>It is short and in plain words: our 15% fee, how you get paid, and how sales work.</span><a className="text-button" href="/dealer/agreement" target="_blank" rel="noopener noreferrer">Read the agreement</a><button type="button" className="primary" disabled={busy} onClick={agree}>I have read it and I agree</button></div>}
     {todo === 0 ? <p className="dealer-muted">Nothing to do right now. We will text or email you when something needs you.</p>
       : <div className="dealer-todo" role="list" aria-label="To do">
         {(home.requests || []).map(r => <div role="listitem" key={r.token} className="dealer-todo-item"><strong>A buyer wants "{r.title}"</strong><span>Is it still available?</span><a className="primary button-link" href={`/dealer/answer/${r.token}`}>Answer now</a></div>)}
@@ -119,7 +120,7 @@ export function DealerHome({ token, service }) {
     {(home.sold || []).length > 0 && <details className="dealer-section"><summary>Sold and paid ({home.sold.length})</summary><ul className="dealer-list">{home.sold.map(x => <li key={x.sold_at + x.title}><span>{x.title}</span><span>{usdc(x.price_cents)} · you receive {usdc(x.you_receive_cents)} · {x.paid_out ? 'paid out' : x.delivered_at ? 'delivered, payout coming' : x.shipped_at ? 'shipped' : 'sold ' + when(x.sold_at)}</span></li>)}</ul></details>}
     {service
       ? (leaving
-        ? <div className="dealer-todo-item"><strong>Switch to a regular seller account?</strong><span>You keep your account and your listings. You will list and answer buyers yourself, and the normal seller fee applies instead of the dealer arrangement. Credabilia will no longer answer buyers or ship for you.</span><button type="button" className="primary" disabled={busy} onClick={leave}>Yes, switch my account</button> <button type="button" className="text-button" disabled={busy} onClick={() => setLeaving(false)}>Cancel</button></div>
+        ? <div className="dealer-todo-item"><strong>Switch to a regular seller account?</strong><span>You keep your account and your listings. You will list and answer buyers yourself, and the normal seller fee applies instead of this arrangement. Credabilia will no longer answer buyers or ship for you.</span><button type="button" className="primary" disabled={busy} onClick={leave}>Yes, switch my account</button> <button type="button" className="text-button" disabled={busy} onClick={() => setLeaving(false)}>Cancel</button></div>
         : <p className="dealer-muted">Want to run everything yourself? <button type="button" className="dealer-switch-link" onClick={() => setLeaving(true)}>Switch to a regular seller account</button></p>)
       : <p className="dealer-muted">Want the full seller tools later? <a href="/">Sign in</a> with your email and everything here comes with you.</p>}
   </section>;
@@ -132,10 +133,10 @@ export function DealerDmCard({ service }) {
   async function leave() { setBusy(true); setError(''); try { await service.dealerLeave(); window.location.reload(); } catch (err) { setError(err.message); setBusy(false); } }
   return <div className="dealer-todo-item dealer-dm-card" role="status">
     <strong>Credabilia is handling this buyer for you.</strong>
-    <span>We answer buyers for Trusted dealers, so you do not need to reply here. We will ask you, with one tap, whenever a buyer needs to know if an item is still available.</span>
+    <span>We answer buyers for items Managed by Credabilia, so you do not need to reply here. We will ask you, with one tap, whenever a buyer needs to know if an item is still available.</span>
     {confirming
       ? <>
-        <span>Switch to a regular seller account? You keep your account and your listings. You will answer buyers yourself and the normal seller fee applies instead of the dealer arrangement. Credabilia will no longer answer buyers or ship for you. This cannot be undone, and it waits until your open orders are complete.</span>
+        <span>Switch to a regular seller account? You keep your account and your listings. You will answer buyers yourself and the normal seller fee applies instead of this arrangement. Credabilia will no longer answer buyers or ship for you. This cannot be undone, and it waits until your open orders are complete.</span>
         <div><button type="button" className="primary" disabled={busy} onClick={leave}>{busy ? 'Switching…' : 'Yes, switch my account'}</button> <button type="button" className="text-button" disabled={busy} onClick={() => { setConfirming(false); setError(''); }}>Cancel</button></div>
       </>
       : <span>Want to answer buyers yourself? <button type="button" className="dealer-switch-link" onClick={() => setConfirming(true)}>Switch to a regular seller account</button></span>}
@@ -217,9 +218,9 @@ export function DealerUploadPage({ token }) {
   </>;
   else body = <>
     {first
-      ? <><img className="dealer-art" src="/brand/dealer/dealer-welcome-hero-v1.webp" width="1600" height="900" alt="King Credion presenting the Trusted dealer badge"/>
-        <img className="dealer-badge-big" src="/brand/badges/trusted-dealer-v2-560.webp" width="180" height="180" alt="Trusted dealer badge"/>
-        <h1>Congratulations{name ? `, ${name}` : ''}. You are a Trusted dealer.</h1>
+      ? <><img className="dealer-art" src="/brand/dealer/dealer-welcome-hero-v1.webp" width="1600" height="900" alt="King Credion presenting a badge"/>
+        <img className="dealer-badge-big" src="/brand/badges/managed-by-credabilia-v1-640.webp" width="640" height="199" alt="Managed by Credabilia badge"/>
+        <h1>Congratulations{name ? `, ${name}` : ''}. Your items are Managed by Credabilia.</h1>
         <p>Send us your photos and any spreadsheet you have. We turn them into listings, answer buyers, and call you when someone wants to buy. There is nothing to pay until something sells.</p>
         <PayoutCard ready={!!info?.payouts_ready} first/></>
       : <><img className="dealer-art" src="/brand/dealer/dealer-upload-header-v1.webp" width="1600" height="600" alt="King Credion with boxed memorabilia and a camera"/>
@@ -523,7 +524,7 @@ function DealerMessages({ service }) {
     catch (err) { setNote('Not sent: ' + err.message); } finally { setBusy(null); }
   }
   return <section className="dealer-requests dealer-messages" aria-label="Buyer messages for dealers">
-    <h3>Buyer messages for dealers ({list.length})</h3>
+    <h3>Buyer messages to answer ({list.length})</h3>
     {note && <p role="status" className="field-note"><strong>{note}</strong></p>}
     <ul>{list.map(entry => <li key={entry.conversation_id}>
       <div><strong>{entry.buyer_name}</strong> asked about <strong>{entry.title}</strong> <span className="field-note">({entry.dealer})</span>
@@ -582,10 +583,11 @@ export function DealerAdmin({ service }) {
 
   if (!dealers) return <p role="status">{error || 'Loading…'}</p>;
   return <div className="admin-founding admin-dealers">
-    <h2>Trusted dealers</h2>
+    <h2>Managed by Credabilia</h2>
+    <HandledRequests service={service} onApprove={async entry => { const name = entry.business_name || entry.name; const result = await service.adminDealerAction({ action: 'create', business_name: name, email: entry.email, phone: entry.phone || '' }); setLink({ name, url: result.upload_url, existing: result.existing_account }); await load(); }}/>
     {error && <p role="alert" className="error">{error}</p>}
     {requests.length > 0 && <section className="dealer-requests" aria-label="Buyers waiting on a dealer">
-      <h3>Buyers waiting on a dealer ({requests.length})</h3>
+      <h3>Buyers waiting for an answer ({requests.length})</h3>
       <p className="field-note">The dealer was emailed Yes and No links. If you reach them by phone, answer here for them.</p>
       <ul>{requests.map(entry => <li key={entry.request_id}>
         <div><strong>{entry.title}</strong> · {usd(entry.price_cents)}<br/><span className="field-note">{entry.business_name}{entry.contact_phone ? <> · <a href={`tel:${String(entry.contact_phone).replace(/[^+\d]/g, '')}`}>{entry.contact_phone}</a></> : ''} · asked {when(entry.created_at)} · buyer {entry.buyer_name} · ends {when(entry.expires_at)}</span></div>
@@ -594,12 +596,12 @@ export function DealerAdmin({ service }) {
     </section>}
     <DealerMessages service={service}/>
     {sales.some(sale => !sale.shipped_at) && <p className="dealer-requests dealer-sales-note" role="status"><strong>{sales.filter(sale => !sale.shipped_at).length} dealer order{sales.filter(sale => !sale.shipped_at).length === 1 ? '' : 's'} waiting for a label.</strong> The Buy label button is on that dealer's card below.</p>}
-    <p className="field-note">Add a dealer, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
+    <p className="field-note">Add a seller, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
     <form className="dealer-new" onSubmit={create}>
       <label>Business name<input required minLength={2} maxLength={120} value={form.business_name} onChange={e => setForm({ ...form, business_name: e.target.value })}/></label>
       <label>Email (their sign-in)<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></label>
       <label>Phone<input type="tel" maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })}/></label>
-      <button type="submit" className="primary" disabled={busy}>Add dealer</button>
+      <button type="submit" className="primary" disabled={busy}>Add seller</button>
     </form>
     {link && <div className="dealer-link-box" role="status">
       <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : link.kind === 'label' ? 'label page link' : 'upload link'}</strong>
@@ -608,7 +610,7 @@ export function DealerAdmin({ service }) {
       <p className="dealer-text-preview"><span className="field-note">Ready to send:</span> {linkMessage(link)}</p>
       <div><button type="button" className="primary" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> {link.kind === 'payout' && link.dealerId && <button type="button" className="text-button" disabled={busy || emailedLink} onClick={() => run(async () => { await service.adminDealerAction({ action: 'email_payout_link', dealer_id: link.dealerId, url: link.url }); setEmailedLink(true); })}>{emailedLink ? `Emailed to ${link.email || 'the dealer'}` : `Email it to ${link.email || 'the dealer'}`}</button>} <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
-    {dealers.length === 0 ? <p className="field-note">No dealers yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
+    {dealers.length === 0 ? <p className="field-note">Nobody yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
       {dealers.map(d => <React.Fragment key={d.user_id}>
         <tr>
           <td>{d.slug ? <a href={`/${d.slug}`} target="_blank" rel="noopener noreferrer">{d.business_name}</a> : d.business_name}{!d.active && <> <em>(off)</em></>}{!d.agreement_accepted_at && <div className="field-note">Agreement not yet accepted</div>}</td>

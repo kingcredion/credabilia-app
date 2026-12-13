@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 
@@ -17,7 +17,9 @@ test('search and filters still run over everything that is loaded, before the ca
   assert.ok(app.includes('}, [category, query, workspace, collectionFilter]);'), 'filters reset the batch');
 });
 
-test('the Sell workspace hero shows King Credion photographing a jersey for a listing, with light web versions of the picture', () => {
-  assert.ok(app.includes("seller: { src: '/brand/king-credion-sell-v4-960.webp'"), 'the seller hero picture');
-  assert.ok(app.includes('king-credion-sell-v4-560.webp 560w'), 'a smaller version for phones');
+test('the Sell, Rewards and Messages heroes use the line-art pictures, with a lighter one for phones', () => {
+  const hero = readFileSync(new URL('../src/HeroMural.jsx', import.meta.url), 'utf8');
+  for (const scene of ["scene={workspace === 'seller' ? 'sell' : 'rewards'}", 'scene="rewards"', 'scene="messages"']) assert.ok(app.includes(scene), scene);
+  assert.ok(hero.includes('-600-v1.webp') && hero.includes('-1200-v1.webp'), 'two sizes');
+  for (const name of ['sell', 'rewards', 'messages']) for (const width of [600, 1200]) assert.ok(existsSync(new URL(`../public/brand/hero-line-watermarks/${name}-${width}-v1.webp`, import.meta.url)), name + ' ' + width);
 });

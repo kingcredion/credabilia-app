@@ -1,8 +1,8 @@
-/* Trusted dealer: the upload page a dealer reaches from their emailed link, the badge on their items, and the staff Dealers tab. */
+/* Managed by Credabilia: the upload page a dealer reaches from their emailed link, the badge on their items, and the staff Dealers tab. */
 .dealer-badge { display: inline-flex; line-height: 0; }
-.dealer-badge img { display: block; width: 72px; height: 72px; filter: drop-shadow(0 3px 8px rgba(11, 107, 79, .25)); }
+.dealer-badge img { display: block; width: 138px; max-width: 100%; height: auto; filter: drop-shadow(0 3px 8px rgba(11, 107, 79, .25)); }
 .dealer-badge-row { margin: 8px 0 4px; }
-.dealer-badge-row img { width: 140px; height: 140px; }
+.dealer-badge-row img { width: 240px; }
 
 .dealer-page { min-height: 100vh; background: #fdf3df; color: #243c48; display: flex; justify-content: center; padding: 20px 16px 48px; }
 .dealer-card { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
@@ -46,7 +46,7 @@
 .dealer-stripe { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; color: #5b6c75; font-size: 14px !important; }
 .dealer-stripe img { height: 30px; width: auto; display: block; }
 .dealer-payouts-ok { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #0b6b4f; font-weight: 600; font-size: 15px !important; }
-.dealer-badge-big { align-self: center; width: clamp(150px, 42vw, 200px); height: auto; margin: -4px 0; filter: drop-shadow(0 6px 14px rgba(11, 107, 79, .28)); }
+.dealer-badge-big { align-self: center; width: clamp(220px, 70vw, 320px); height: auto; margin: -4px 0; filter: drop-shadow(0 6px 14px rgba(11, 107, 79, .28)); }
 
 .dealer-tips { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; border: 2px solid #0b6b4f; border-radius: 16px; background: #fff; text-align: center; }
 .dealer-tips h2 { margin: 0; font-size: clamp(18px, 3.6vw, 22px); }
@@ -169,3 +169,45 @@
 .dealer-switch-link:hover { color: #124a9c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dealer-switch-link { color: #8ab8ff; } :root:not([data-theme="light"]) .dealer-switch-link:hover { color: #b5d2ff; } }
 :root[data-theme="dark"] .dealer-switch-link { color: #8ab8ff; }
+/* "Managed by Credabilia" request page: the /sell page's royal green, gold and cream. */
+.handled-page { scroll-behavior: smooth; }
+.handled-hero { background: radial-gradient(circle at 50% 16%, #16543f 0, #0a2f23 62%); color: #f7f1dc; text-align: center; padding: 22px 22px 40px; }
+.handled-hero img { width: min(260px, 70vw); height: auto; filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)); }
+.handled-hero h1 { font-size: clamp(31px, 8vw, 48px); line-height: 1.08; font-weight: 800; color: #fff; margin: 0 auto 16px; max-width: 620px; }
+.handled-hero h1 em { font-style: normal; color: #f3d77a; display: block; }
+.handled-hero .sell-lead { max-width: 440px; margin: 0 auto 22px; }
+.handled-hero .sell-cta { width: 100%; max-width: 360px; box-sizing: border-box; text-decoration: none; }
+.handled-steps { list-style: none; padding: 0; margin: 0 auto; display: grid; gap: 14px; max-width: 620px; }
+.handled-steps li { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e3dcc3; border-left: 4px solid #c9a227; border-radius: 14px; padding: 18px; }
+.handled-steps h3 { font-size: 18px; margin: 4px 0 4px; color: #0d3b2e; }
+.handled-steps p { font-size: 15px; line-height: 1.55; margin: 0; color: #33423b; }
+.handled-fee { background: #0a2f23; color: #e8e2cc; text-align: center; padding: 40px 24px; border-top: 3px solid #c9a227; border-bottom: 3px solid #c9a227; }
+.handled-rate { font-family: Manrope, sans-serif; font-size: 68px; line-height: 1; font-weight: 800; color: #f3d77a; margin: 0 0 8px; }
+.handled-fee h2 { color: #fff; font-size: 22px; margin: 0 0 8px; }
+.handled-fee p:last-child { margin: 0; }
+.handled-ask { background: #f1ecd9; padding: 40px 16px; scroll-margin-top: 8px; }
+.handled-card { max-width: 520px; margin: 0 auto; background: #fff; border: 1px solid #e3dcc3; border-top: 5px solid #c9a227; border-radius: 16px; padding: 24px 20px; box-shadow: 0 10px 30px rgba(10,47,35,.12); }
+.handled-form { display: grid; gap: 13px; }
+.handled-card h2 { font-size: 22px; margin: 0 0 4px; color: #0d3b2e; }
+.handled-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: #0d3b2e; }
+.handled-form input, .handled-form select, .handled-form textarea { width: 100%; box-sizing: border-box; font-size: 16px; font-weight: 400; padding: 12px; border: 1px solid #cfc6a8; border-radius: 9px; background: #fffdf7; color: #1d2b25; }
+.handled-form input:focus, .handled-form select:focus, .handled-form textarea:focus { outline: 2px solid #c9a227; border-color: #c9a227; }
+.handled-form .sell-cta { width: 100%; box-shadow: none; margin-top: 6px; }
+.handled-small { font-size: 12px; color: #596e78; margin: 0; }
+.handled-requests { display: grid; gap: 10px; margin-bottom: 20px; }
+.handled-as { display: grid; justify-items: start; gap: 2px; margin: 0; padding: 12px; border-radius: 10px; background: #f6f2e2; border: 1px solid #e3dcc3; font-size: 14px; color: #1d2b25; }
+.handled-as span { overflow-wrap: anywhere; color: #596e78; }
+.handled-note { margin: 0; font-size: 13px; line-height: 1.55; color: #655b47; background: #faf4e7; border: 1px solid #eadab6; border-radius: 10px; padding: 10px 12px; }
+.handled-join { display: grid; gap: 12px; text-align: center; }
+.handled-join p { margin: 0; color: #33423b; }
+.handled-join .sell-cta { width: 100%; box-sizing: border-box; box-shadow: none; text-decoration: none; }
+/* Keep every field inside the card on a narrow phone. */
+.handled-card, .handled-form, .handled-form label { min-width: 0; }
+.handled-form { grid-template-columns: minmax(0, 1fr); }
+.handled-form label { grid-template-columns: minmax(0, 1fr); }
+.handled-form textarea { min-height: 104px; resize: vertical; }
+.handled-ask { overflow: hidden; }
+.handled-hero img.handled-badge { display: block; width: min(290px, 78vw); margin: 4px auto 18px; filter: drop-shadow(0 8px 16px rgba(0,0,0,.4)); }
+/* Sell tab: the second choice beside "Create a listing". Its own dark green fill keeps it readable on a light or a dark banner. */
+.managed-button { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; margin-top: 12px; padding: 10px 18px; border: 2px solid #c9a227; border-radius: 9px; background: #0a2f23; color: #f3d77a; font-size: 13px; font-weight: 800; text-decoration: none; }
+.managed-button:hover { background: #c9a227; color: #0a2f23; }
