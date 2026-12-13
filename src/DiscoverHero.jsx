@@ -24,6 +24,7 @@ export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell, onSh
   const allKings = featured.length > 0 && featured.every(item => item.king_collection);
   return <section className="discover-hero">
     <div className="discover-copy">
+      <div>
       {landing ? <>
         <h1>Sell, buy and bid on <em>signed memorabilia</em>.</h1>
         <p>See the evidence before you buy: photos, certificate details and community audits on every item. Your payment is held through delivery, not sent straight to the seller.</p>
@@ -35,6 +36,8 @@ export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell, onSh
         <button type="button" className="primary" onClick={onBrowse}>{landing ? 'Shop items' : 'Browse items'}</button>
         <button type="button" className="discover-sell" onClick={onSell}>Sell an item</button>
       </div>
+      </div>
+      <img className="discover-kingdom-art" src="/brand/the-memorabilia-kingdom-gold-quill-v1-optimized.webp" width="2172" height="724" alt="The Memorabilia Kingdom"/>
     </div>
     {(loading || featured.length > 0) && <div className="discover-featured">
       <h2>{loading && !featured.length ? 'Loading items…' : allKings ? 'From the King’s Collection' : 'On Credabilia now'}</h2>

@@ -1,6 +1,13 @@
 /* The top of the Discover page: one line, two actions, real items. */
 .discover-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 30px 32px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: 0 16px 42px var(--showroom-shadow); }
+.discover-hero {
+  --discover-wash: radial-gradient(ellipse at 94% 0%, rgb(207 166 70 / 16%), transparent 48%),
+    linear-gradient(115deg, var(--surface) 4%, var(--surface-2) 54%, color-mix(in srgb, var(--hero-bg-end) 74%, #318668));
+  background-image: var(--discover-wash);
+}
 .discover-hero > * { min-width: 0; }
+.discover-copy { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+.discover-kingdom-art { display: block; width: 100%; max-width: 490px; height: auto; justify-self: center; }
 .discover-copy h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; letter-spacing: -.02em; color: var(--text); }
 .discover-copy h1 em { font-style: normal; color: var(--green); }
 .discover-copy p { margin: 12px 0 0; max-width: 34em; font-size: 16px; line-height: 1.5; color: var(--text-muted); }
@@ -20,7 +27,10 @@
 .discover-waiting .discover-title { height: 14px; border-radius: 6px; background: var(--border); }
 .discover-waiting .discover-price { width: 40%; height: 14px; border-radius: 6px; background: var(--border); }
 @media (max-width: 720px) {
+  .discover-copy { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .discover-kingdom-art { max-width: 360px; }
   .discover-hero { gap: 16px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .discover-hero .discover-copy { padding: 20px 16px; border-radius: 18px; background-color: var(--surface); background-image: var(--discover-wash); }
   .discover-copy h1 { font-size: clamp(28px, 8vw, 34px); }
   .discover-copy p { margin-top: 8px; font-size: 14.5px; }
   .discover-actions { margin-top: 12px; flex-wrap: nowrap; }
