@@ -4,7 +4,7 @@
 // close-auctions/release-stale-escrow). Retries the Photoroom call for listings whose main item
 // photo couldn't have its background removed at publish time -- see
 // 202609300049_background_removal_retry.sql for why publish no longer blocks on this.
-import { keptShare, cutoutIsTooSmall } from './cutoutQuality.js';
+import { keptShare, cutoutIsTooSmall, trimCutout } from './cutoutQuality.js';
 
 export function createHandler({createClient,env,fetcher=fetch,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
   const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -49,7 +49,7 @@ async function retryOne(service, env, fetcher, row) {
 
   const owner=row.path.split('/')[0];
   const newPath=owner+'/'+crypto.randomUUID()+'.png';
-  const {error:uploadError}=await service.storage.from('listing-media').upload(newPath,new Blob([result],{type:'image/png'}),{contentType:'image/png',upsert:false});
+  const {error:uploadError}=await service.storage.from('listing-media').upload(newPath,new Blob([await trimCutout(result)],{type:'image/png'}),{contentType:'image/png',upsert:false});
   if(uploadError) { await bumpAttempts(service,row); return false; }
 
   const {error:updateError}=await service.from('listing_media').update({path:newPath,bg_pending:false,bg_attempts:0}).eq('path',row.path);

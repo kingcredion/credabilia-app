@@ -300,10 +300,14 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   // around that point ourselves. That guarantees a centered crop by construction regardless of
   // how imprecise the model's edges were, padded 35% so a slightly loose crop (a much smaller
   // problem than a cut-off signature) covers for underestimated size too.
-  async function cropSignatureFromPhoto(photoUrl, box) {
-    const response=await fetch(photoUrl);
-    if(!response.ok) throw new Error('The item photo could not be read.');
-    const bitmap=await createImageBitmap(await response.blob());
+  async function cropSignatureFromPhoto(photo, box) {
+    let source=photo;
+    if(typeof photo==='string') {
+      const response=await fetch(photo);
+      if(!response.ok) throw new Error('The item photo could not be read.');
+      source=await response.blob();
+    }
+    const bitmap=await createImageBitmap(source);
     const {x0,y0,x1,y1}=box;
     const cx=(x0+x1)/2, cy=(y0+y1)/2;
     const halfW=Math.max((x1-x0)/2,0.02)*1.35, halfH=Math.max((y1-y0)/2,0.02)*1.35;
@@ -338,6 +342,8 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   // is just the first, best-effort attempt, done up front instead of silently mid-form.
   async function processMainPhoto(asset) {
     setMedia([asset]);
+    // The signature box is measured on this photo, and the cutout below is trimmed and replaces it, so keep a copy of it to crop from.
+    const original=fetch(asset.url).then(response=>response.ok?response.blob():null).catch(()=>null);
     const [draftResult,bgResult]=await Promise.allSettled([
       service.draftListing({notes:'',photoPath:asset.path}),
       service.removeBackground(asset.path),
@@ -352,7 +358,7 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
         // Best-effort and silent -- a failed auto-crop just means no signature photo got added,
         // same as if none was detected; the seller can still add one manually.
         try {
-          const cropped=await cropSignatureFromPhoto(currentPhoto.url,result.signature.box);
+          const cropped=await cropSignatureFromPhoto(await original || currentPhoto.url,result.signature.box);
           const sigAsset=await service.uploadImage(cropped,'signature');
           setMedia(prev=>[...prev.filter(x=>x.kind!=='signature'),sigAsset]);
         } catch {}

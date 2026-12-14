@@ -1,4 +1,4 @@
-import { keptShare, cutoutIsTooSmall } from './cutoutQuality.js';
+import { keptShare, cutoutIsTooSmall, trimCutout } from './cutoutQuality.js';
 import { shippoAddress, quoteRates, findChoice, maxLabelCents, needsSignature } from './shippingRates.js';
 
 const FILE_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf', csv: 'text/csv', txt: 'text/plain', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
@@ -213,7 +213,7 @@ export function createHandler({ createClient, env, randomToken = defaultToken, s
         const result = new Uint8Array(await response.arrayBuffer());
         if (cutoutIsTooSmall(await keptShare(result))) return reply({ error: 'Removing the background would have cut out most of the picture, so the original was kept.' }, 422);
         const path = `${upload.dealer_id}/${crypto.randomUUID()}.png`;
-        const { error: putError } = await client.storage.from('listing-media').upload(path, result, { contentType: 'image/png', upsert: false });
+        const { error: putError } = await client.storage.from('listing-media').upload(path, await trimCutout(result), { contentType: 'image/png', upsert: false });
         if (putError) return reply({ error: 'Could not save the cleaned photo.' }, 503);
         const { error: recordError } = await client.rpc('record_dealer_cleanup', { p_upload: upload.id, p_path: path });
         if (recordError) return reply({ error: 'Could not save the cleaned photo.' }, 503);

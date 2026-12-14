@@ -149,7 +149,13 @@ export function makeService() {
       if (session && window.location.search.includes('code=')) window.history.replaceState({}, '', window.location.pathname);
       return session;
     },
-    onAuthChange(fn) { const { data } = client.auth.onAuthStateChange((_event, session) => fn(session)); return () => data.subscription.unsubscribe(); },
+    onAuthChange(fn) {
+      const { data } = client.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT') directIds.clear();
+        fn(session);
+      });
+      return () => data.subscription.unsubscribe();
+    },
     // On the phone, Google's page opens in the system browser (it refuses embedded web views) and returns through NATIVE_REDIRECT, which
     // listenForNativeSignIn() finishes below.
     async signIn() { await oauthSignIn(client, 'google'); },
@@ -236,7 +242,7 @@ export function makeService() {
       return media.map(asset=>({...asset,url:urls.get(asset.path)||null}));
     },
     async removeBackground(path) {
-      const {data,error}=await invokeFn('remove-background',{body:{path}});
+      const {data,error}=await invokeFn('remove-background',{body:{path,trim:true}});
       if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not remove the background right now.'); }
       const user=unwrap(await client.auth.getUser()).user;
       if(!user) throw new Error('Sign in to add photos.');
@@ -478,9 +484,16 @@ export function makeService() {
     async getOrCreateConversation(listingId) { return (await signMedia([unwrap(await client.rpc('get_or_create_conversation', { p_listing_id: listingId }))]))[0]; },
     async listConversations() {
       const [itemRows, directRows] = await Promise.all([client.rpc('list_conversations'), client.rpc('list_direct_threads')]);
+      // Only a missing RPC on an older database should produce an item-only inbox.
+      // A failed refresh must leave the previous conversation list in place.
+      const missing = !directIds.size && directRows.error?.code === 'PGRST202';
+      if (!missing && (directRows.error || !Array.isArray(directRows.data))) {
+        throw new Error('Could not load direct messages. Please try again.', { cause: directRows.error });
+      }
       const items = (await signMedia(unwrap(itemRows))).map(c => ({ ...c, counterparty_avatar_url: avatarPublicUrl(url, c.counterparty_avatar_path) }));
-      const direct = (directRows.error ? [] : unwrap(directRows)).map(c => ({ ...c, counterparty_avatar_url: avatarPublicUrl(url, c.counterparty_avatar_path) })); // an older database without direct messages just shows none
-      directIds.clear(); for (const row of direct) directIds.add(row.id);
+      const direct = (missing ? [] : directRows.data).map(c => ({ ...c, counterparty_avatar_url: avatarPublicUrl(url, c.counterparty_avatar_path) }));
+      // An earlier snapshot can finish after a direct thread is created. Its ID still routes to direct RPCs.
+      for (const row of direct) directIds.add(row.id);
       return [...direct, ...items].sort((a, b) => String(b.last_message_at || '').localeCompare(String(a.last_message_at || '')));
     },
     async clearConversation(conversationId) { if (directIds.has(conversationId)) unwrap(await client.rpc('clear_direct_thread', { p_thread: conversationId })); else unwrap(await client.rpc('clear_conversation', { p_conversation_id: conversationId })); },

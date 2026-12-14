@@ -25,7 +25,7 @@ test('the share message names the item and the price and never promises a prize'
   assert.doesNotMatch(itemShareText(ITEM), /win|ticket|giveaway|free/i);
 });
 
-test('the app bar shows the badge for the visitor\'s phone, and both on a computer', () => {
+test('the store helper picks the badge for a phone, and both on a computer', () => {
   assert.deepEqual(storeBadgesFor('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'), ['apple']);
   assert.deepEqual(storeBadgesFor('Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15'), ['apple']);
   assert.deepEqual(storeBadgesFor('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'), ['google']);
@@ -52,4 +52,10 @@ test('a profile can be shared or copied: the member\'s own page for an Instagram
   assert.ok(app.includes("onShare={shareProfile} onCopyLink={copyProfileLink}"), 'wired to the real website address');
   assert.ok(app.includes("const link = publicOrigin() + '/' + store.slug;"), 'the profile\'s own address, which is also the invite link');
   assert.ok(app.includes("Find me on Credabilia:"));
+});
+
+test('the app bar on a shared item offers both stores to everyone', () => {
+  const strip = read('../src/GetAppStrip.jsx');
+  assert.ok(strip.includes('className="badge-apple"') && strip.includes('className="badge-google"'));
+  assert.doesNotMatch(strip, /userAgent/);
 });

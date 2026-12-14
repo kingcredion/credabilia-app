@@ -3,7 +3,7 @@
 // RLS-scoped client (never service-role -- ownership is enforced by Storage's own policies, not
 // by us re-checking it), forwards it to Photoroom, and streams the cutout straight back. Nothing
 // is written to Storage here; the client re-uploads the result itself via the normal upload path.
-import { keptShare, cutoutIsTooSmall } from './cutoutQuality.js';
+import { keptShare, cutoutIsTooSmall, trimCutout } from './cutoutQuality.js';
 
 export function createHandler({createClient,env,fetcher=fetch}) {
   const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -42,10 +42,12 @@ export function createHandler({createClient,env,fetcher=fetch}) {
       const result=new Uint8Array(await response.arrayBuffer());
       // A cutout that keeps only a small patch of the picture (everything else see-through) turns the main photo into a blur. Keep the seller's original instead.
       if(cutoutIsTooSmall(await keptShare(result))) return reply({error:'We kept your original photo: removing the background would have cut out most of the picture.'},422);
+      // Only when asked: installed phone apps cut the signature close-up out of this picture using positions measured on the untrimmed photo.
+      const picture=body.trim===true ? await trimCutout(result) : result;
       // application/octet-stream, not image/png: supabase-js's functions.invoke() only parses a
       // response body as a Blob for octet-stream/pdf Content-Types -- anything else (including
       // image/png) falls through to response.text(), which would corrupt the binary PNG bytes.
-      return new Response(result,{status:200,headers:{...cors,'Content-Type':'application/octet-stream'}});
+      return new Response(picture,{status:200,headers:{...cors,'Content-Type':'application/octet-stream'}});
     } catch {return reply({error:'Background removal is temporarily unavailable. Try again later.'},503);}
   };
 }

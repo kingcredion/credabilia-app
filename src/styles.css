@@ -484,10 +484,12 @@ dialog.welcome-dialog{position:fixed;max-width:420px;width:min(420px,calc(100vw 
 .item-share{flex:0 0 auto;margin-top:24px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
 .get-app-strip{position:relative;display:flex;align-items:center;gap:12px;padding:8px 40px 8px 14px;margin-bottom:12px;border:1px solid var(--surface-2-border);background:var(--surface-2);border-radius:10px}
 .get-app-strip p{margin:0;font-size:13px;line-height:1.35;flex:1 1 auto;min-width:0}
-@media(max-width:600px){.get-app-more{display:none}.get-app-badges img{height:34px}}
+@media(max-width:600px){.get-app-more{display:none}.get-app-strip{flex-wrap:wrap}.get-app-strip p{flex-basis:100%}.get-app-badges img{height:34px}}
 .get-app-badges{display:flex;gap:8px;align-items:center}
 .get-app-badges img{display:block;height:40px;width:auto}
-.get-app-badges .badge-google img{height:40px}
+/* Google's official image has clear space built in: drawn larger, so both badges look the same size. */
+.get-app-badges .badge-google img{height:60px;margin:-10px -8px}
+@media(max-width:600px){.get-app-badges .badge-google img{height:51px;margin:-8px -7px}}
 .get-app-close{position:absolute;top:6px;right:6px;width:28px;height:28px}
 .profile-share-own{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;min-height:40px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-weight:600;font-size:13px}
 /* On a phone the Account page tabs are an even grid, two to a row, each the same size; an odd last one takes the full row */
