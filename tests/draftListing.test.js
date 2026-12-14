@@ -152,28 +152,53 @@ test('draft handler tells the model to keep opinions out of the description and 
   assert.equal(await draft('A red team jersey, number 10. The signature has not been validated. It is signed.'),'A red team jersey, number 10. It is signed.');
   assert.equal(await draft('Signed baseball. Authenticity is unknown. The signature appears to be genuine, but this cannot be verified.'),'Signed baseball.');
   assert.equal(await draft('Unverified autograph on a football.'),null, 'a description that is only an opinion is dropped entirely');
-  assert.equal(await draft('A certificate is pictured, but the number isn’t legible and its match to this item hasn’t been verified.'),'A certificate is pictured, but the number isn’t legible and its match to this item hasn’t been verified.');
-  assert.equal(await draft('The certificate number does not match the sticker number. The certificate match has not been verified.'),'The certificate number does not match the sticker number. The certificate match has not been verified.');
+  assert.equal(await draft('A certificate is pictured, but the number isn’t legible and its match to this item hasn’t been verified.'),'A certificate is pictured.');
+  assert.equal(await draft('The certificate number does not match the sticker number. The certificate match has not been verified.'),'The certificate number does not match the sticker number.');
   assert.equal(await draft('A certificate is pictured. The signature appears genuine.'),'A certificate is pictured.');
-  assert.equal(await draft('A signed baseball. No certificate was supplied for this listing.'),'A signed baseball. No certificate was supplied for this listing.');
+  assert.equal(await draft('A blue signature spans the panel, but the signer cannot be identified. A small scuff is visible.'),'A blue signature spans the panel. A small scuff is visible.');
+  assert.equal(await draft('The sticker and certificate numbers differ, but the issuer is unclear.'),'The sticker and certificate numbers differ.');
+  assert.equal(await draft('A signed photo. A seal is visible on the back. The issuing company can’t be determined.'),'A signed photo. A seal is visible on the back.');
+  assert.equal(await draft('A framed photograph. It appears signed by Alex Example, but that name is unconfirmed.'),'A framed photograph.', 'never turn a qualified guess into a signer claim');
+  assert.equal(await draft('A signed baseball. No certificate was supplied for this listing.'),'A signed baseball.');
   assert.equal(await draft('Baseball signed by the team, with a certificate of authenticity supplied by the seller.'),'Baseball signed by the team, with a certificate of authenticity supplied by the seller.', 'seller-supplied facts are not touched');
 });
 
-test('buyer-first draft request and returned evidence distinctions for matching, mismatched and missing certificates', async () => {
+test('seller drafts retain visible details for matching, mismatched, unreadable and missing certificates', async () => {
   const id = '11111111-1111-4111-8111-111111111111';
   const path = id + '/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jpg';
   const cases = [
     {
       notes: 'Fictional test item: baseball with handwritten blue signature. Seller reports signed by Alex Example. Readable sticker T123 and certificate T123 describe the baseball signature.',
-      description: 'A baseball with a blue handwritten signature. The seller identifies the signer as Alex Example. The pictured certificate and item sticker both read T123; the document describes the baseball signature. Condition beyond the photographed area is unknown.'
+      description: 'A baseball with a blue handwritten signature. The seller identifies the signer as Alex Example. The pictured certificate and item sticker both read T123; the document describes the baseball signature. Condition beyond the photographed area is unknown.',
+      expected: 'A baseball with a blue handwritten signature. The seller identifies the signer as Alex Example. The pictured certificate and item sticker both read T123; the document describes the baseball signature.'
     },
     {
       notes: 'Fictional test item: baseball with handwritten blue signature. Sticker T123, certificate T456 describing a jersey.',
-      description: 'A baseball with a blue handwritten signature. The pictured certificate describes a jersey and its number T456 differs from the item sticker T123. The certificate match has not been verified.'
+      description: 'A baseball with a blue handwritten signature. The pictured certificate describes a jersey and its number T456 differs from the item sticker T123. The certificate match has not been verified.',
+      expected: 'A baseball with a blue handwritten signature. The pictured certificate describes a jersey and its number T456 differs from the item sticker T123.'
+    },
+    {
+      notes: 'A small seal is visible on the document.',
+      kind: 'certificate',
+      description: 'A certificate with a gold seal is pictured, but the issuing company cannot be identified. Its number isn’t readable.',
+      expected: 'A certificate with a gold seal is pictured.'
+    },
+    {
+      notes: 'Framed football photo.',
+      kind: 'item',
+      description: 'A black handwritten signature runs diagonally across the upper half of the photograph. An oval PSA/DNA sticker is visible at the lower right, but its number is not legible. The signer’s identity, dimensions and detailed condition are unconfirmed.',
+      expected: 'A black handwritten signature runs diagonally across the upper half of the photograph. An oval PSA/DNA sticker is visible at the lower right.'
+    },
+    {
+      notes: 'Certificate close-up.',
+      kind: 'certificate',
+      description: 'The pictured PSA/DNA Certificate of Authenticity bears certification number AC 96803. The certificate does not identify the item or signer, and its match to the item has not been verified.',
+      expected: 'The pictured PSA/DNA Certificate of Authenticity bears certification number AC 96803.'
     },
     {
       notes: 'Fictional test item: baseball with handwritten blue signature. No certificate supplied.',
-      description: 'A baseball with a blue handwritten signature. The signer is unknown. No certificate was supplied for this listing.'
+      description: 'A baseball with a blue handwritten signature. The signer is unknown. No certificate was supplied for this listing.',
+      expected: 'A baseball with a blue handwritten signature.'
     }
   ];
   for (const fixture of cases) {
@@ -188,21 +213,27 @@ test('buyer-first draft request and returned evidence distinctions for matching,
         const body = JSON.parse(options.body);
         assert.equal(body.model, 'configured-model');
         assert.match(body.instructions, /Does the certificate clearly match this item, and what does it cover/);
-        assert.match(body.instructions, /If a certificate is unreadable, mismatched or insufficiently linked/);
+        assert.match(body.instructions, /Omit unknown details silently/);
+        assert.match(body.instructions, /Never guess a signer/);
+        assert.match(body.instructions, /Describe a visible sticker, seal or hologram/);
+        assert.match(body.instructions, /Preserve concrete discrepancies/);
+        if (fixture.kind === 'certificate') assert.match(body.instructions, /certificate-only section/);
+        if (fixture.kind === 'item') assert.match(body.instructions, /only new visible characteristics/);
         assert.match(body.instructions, /If none is supplied, omit certificate details entirely/);
         assert.match(body.instructions, /Do not infer authenticity, provenance, condition, grade or value/);
         assert.equal(body.input[0].content[0].text, 'Seller notes:\n' + fixture.notes);
         assert.equal(body.input[0].content[1].type, 'input_image');
         assert.deepEqual(body.text.format.schema.required, ['title','description','category','attributes','tags','signature','fit','fit_reason']);
         return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({
-          title:'Baseball',description:fixture.description,category:'Sports',attributes:{},tags:[],signature:{found:false,box:null},fit:'clear',fit_reason:null
+          title:'Test item',description:fixture.description,category:'Sports',attributes:{subject:'Guessed name'},tags:[],signature:{found:false,box:null},fit:'clear',fit_reason:null
         })}]}]});
       }
     });
-    const response = await handler(new Request('https://example.test',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({notes: fixture.notes, photo_path:path})}));
+    const response = await handler(new Request('https://example.test',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({notes: fixture.notes, photo_path:path, section_kind:fixture.kind})}));
     assert.equal(response.status, 200);
     const draft = await response.json();
-    assert.equal(draft.description, fixture.description);
+    assert.equal(draft.description, fixture.expected);
+    assert.equal(draft.attributes.subject, undefined);
     assert.deepEqual(Object.keys(draft), ['title','description','category','attributes','tags','signature','fit','fit_reason']);
   }
 });
@@ -242,7 +273,7 @@ test('draft refresh reads the processed main image, additional views and certifi
   const request=photos=>new Request('https://example.test',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({photo_path:primary,evidence_photos:photos})});
   const result=await handler(request([{path:extra,kind:'item'},{path:certificate,kind:'certificate'}]));
   assert.equal(result.status,200);
-  assert.match((await result.json()).description,/match to this item has not been verified/);
+  assert.equal((await result.json()).description,'A baseball with visible stitching. A certificate is pictured.');
   assert.deepEqual(downloads,[primary,extra,certificate]);
   assert.equal((await handler(request([{path:certificate.replace(id,'22222222-2222-4222-8222-222222222222'),kind:'certificate'}]))).status,403);
   assert.equal(calls,1);
