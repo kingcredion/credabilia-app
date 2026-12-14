@@ -3,6 +3,7 @@
 // dealer's blog) is left out or marked, and the open questions are listed in `caveats`. `match` is the names searched for in listing, story and video titles;
 // `issuers` are the certificate guides to link. Prices are what each source reported; premiums are noted only where the source says so.
 import { MORE_SIGNERS } from './signerGuidesMore.js';
+import { BATCH3_SIGNERS } from './signerGuidesBatch3.js';
 
 export const signerPath = slug => `/autograph/${slug}`;
 
@@ -404,5 +405,5 @@ const FIRST_FIVE = [
   },
 ];
 
-// The first five are above; fifteen more are in signerGuidesMore.js. Together they are the twenty guides.
-export const SIGNERS = [...FIRST_FIVE, ...MORE_SIGNERS];
+// The first five are above; the rest are in signerGuidesMore.js and signerGuidesBatch3.js.
+export const SIGNERS = [...FIRST_FIVE, ...MORE_SIGNERS, ...BATCH3_SIGNERS];

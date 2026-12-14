@@ -22,8 +22,10 @@ export function sourcesOf(s) {
 
 export function signerPage(s, { listings = [], stories = [], videos = [] } = {}) {
   const path = signerPath(s.slug);
+  // "an Elvis Presley autograph", "a Beatles autograph".
+  const short = s.name.replace(/^The /, ''), one = `${/^[AEIOU]/.test(short) ? 'an' : 'a'} ${escapeHtml(short)}`;
   const title = `${s.name} Autograph Value: What It's Worth & How to Check It | Credabilia`;
-  const description = s.description || `What a ${s.name} autograph sells for, why, what makes one worth more, and how to check one is real, with real sale prices and sources.`;
+  const description = s.description || `What ${/^[AEIOU]/.test(short) ? 'an' : 'a'} ${short} autograph sells for, why, what makes one worth more, and how to check one is real, with real sale prices and sources.`;
   const items = listings.filter(l => LISTING_ID.test(l?.id || '') && l.title).slice(0, 8);
   const tales = stories.filter(k => STORY_SLUG.test(k?.slug || '') && k.title).slice(0, 5);
   const clips = videos.filter(v => VIDEO_ID.test(v?.video_id || '') && v.title).slice(0, 4);
@@ -32,7 +34,7 @@ export function signerPage(s, { listings = [], stories = [], videos = [] } = {})
 <h1>${escapeHtml(s.name)} autographs: what they're worth and how to check one</h1>
 <p>${escapeHtml(s.who)}${cite(s.whoUrl)}</p>
 ${s.summary ? `<div class="box">${escapeHtml(s.summary)}</div>` : ''}
-<h2>What a ${escapeHtml(s.name)} autograph sells for</h2>
+<h2>What ${one} autograph sells for</h2>
 <p>Real sales, from everyday pieces to records. Prices include the buyer's premium where the source says so.</p>
 <table><thead><tr><th>Item</th><th>Price</th><th>Sold</th></tr></thead><tbody>${s.sales.map(x => `<tr><td>${escapeHtml(x.item)}</td><td class="price">${escapeHtml(x.price)}</td><td>${escapeHtml(x.when)}${x.where ? `, ${escapeHtml(x.where)}` : ''}${cite(x.url)}</td></tr>`).join('')}</tbody></table>
 ${s.ranges?.length ? `<h2>Typical prices by item</h2><ul>${s.ranges.map(r => `<li><strong>${escapeHtml(r.type)}:</strong> ${escapeHtml(r.range)}. ${escapeHtml(r.basis)}${cite(r.url)}</li>`).join('')}</ul>` : ''}
@@ -41,13 +43,13 @@ ${s.ranges?.length ? `<h2>Typical prices by item</h2><ul>${s.ranges.map(r => `<l
 ${points(s.rarity)}
 <h2>What makes one worth more or less</h2>
 ${points(s.factors)}
-<h2>How to check a ${escapeHtml(s.name)} autograph</h2>
+<h2>How to check ${one} autograph</h2>
 ${points(s.checks)}
 ${issuers.length ? `<p>Certificates you will often see on ${escapeHtml(s.name)} items, and how to check each one: ${issuers.map(x => `<a href="${x.path}">${escapeHtml(x.issuer.name)}</a>`).join(', ')}.</p>` : ''}
 <div class="box"><strong>No certificate is a guarantee.</strong> A certificate that checks out shows who gave the opinion, not that the item in your hands is the one they examined. Credabilia does not authenticate items.</div>
 ${items.length ? `<h2>${escapeHtml(s.name)} items on Credabilia</h2><ul>${items.map(l => `<li><a href="/item/${escapeHtml(l.id)}">${escapeHtml(l.title)}</a>${Number.isInteger(l.price_cents) && l.price_cents > 0 ? ` · ${money(l.price_cents)}` : ''}</li>`).join('')}</ul>` : ''}
 ${tales.length || clips.length ? `<h2>${escapeHtml(s.name)} in the Memorabilia Kingdom</h2><ul>${tales.map(k => `<li><a href="/kingdom/${k.slug}">${escapeHtml(k.title)}</a></li>`).join('')}${clips.map(v => `<li>Video: <a href="https://www.youtube.com/watch?v=${v.video_id}" rel="noopener">${escapeHtml(v.title)}</a></li>`).join('')}</ul>` : ''}
-<h2>Have a ${escapeHtml(s.name)} item to sell?</h2>
+<h2>Have ${one} item to sell?</h2>
 <p>List it on Credabilia with clear photos and its certificate details, and buyers can see the evidence for themselves. You pay a fee only when it sells.</p>
 <p><a class="cta" href="/sell">Sell your memorabilia</a><a class="cta" href="/">Browse the marketplace</a></p>
 ${s.caveats?.length ? `<h2>What we could not confirm</h2><ul>${s.caveats.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
@@ -56,17 +58,17 @@ ${s.caveats?.length ? `<h2>What we could not confirm</h2><ul>${s.caveats.map(c =
 <p class="note">Last reviewed ${escapeHtml(s.reviewed)}. Found something wrong or out of date? Email support@credabilia.com.</p>`;
   return page({ title, description, path, body, jsonLd: [
     { '@context': 'https://schema.org', '@type': 'Article', headline: `${s.name} autographs: what they're worth and how to check one`, description, dateModified: s.reviewed, url: SITE + path,
-      about: { '@type': 'Person', name: s.name, ...(safeHttps(s.wikipedia) ? { sameAs: safeHttps(s.wikipedia) } : {}) }, publisher: { '@type': 'Organization', name: 'Credabilia', url: SITE } },
+      about: { '@type': s.band ? 'MusicGroup' : 'Person', name: s.name, ...(safeHttps(s.wikipedia) ? { sameAs: safeHttps(s.wikipedia) } : {}) }, publisher: { '@type': 'Organization', name: 'Credabilia', url: SITE } },
     breadcrumb([['Home', SITE + '/'], ['Autograph guides', SITE + '/autograph'], [s.name, SITE + path]]),
   ] });
 }
 
 export function signersIndexPage() {
   const title = 'Autograph Values & How to Check Them | Credabilia';
-  const description = 'What famous autographs sell for, why some are rare, and how to check one is real: guides for Babe Ruth, Michael Jordan, Muhammad Ali and more, with real sale prices.';
+  const description = 'What famous autographs sell for, why some are rare, and how to check one is real: guides for Babe Ruth, Michael Jordan, Elvis Presley, the Beatles and more, with real sale prices.';
   const body = `<h1>Autograph guides</h1>
 <p>What famous autographs really sell for, why some are rare, what moves the price, and how to check one before you buy. Every price is a real sale, with its source.</p>
-<ul>${SIGNERS.map(s => `<li><a href="${signerPath(s.slug)}"><strong>${escapeHtml(s.name)}</strong></a>: ${escapeHtml(s.teaser)}</li>`).join('')}</ul>
+${['Sports', 'Music', 'Movies and TV'].map(group => `<h2>${group}</h2><ul>${SIGNERS.filter(s => (s.group || 'Sports') === group).map(s => `<li><a href="${signerPath(s.slug)}"><strong>${escapeHtml(s.name)}</strong></a>: ${escapeHtml(s.teaser)}</li>`).join('')}</ul>`).join('')}
 <p>Checking a certificate? See <a href="/certificate/guides">how to verify a certificate from PSA/DNA, JSA, Beckett and other companies</a>.</p>
 <p><a class="cta" href="/">Browse the marketplace</a><a class="cta" href="/sell">Sell your memorabilia</a></p>`;
   return page({ title, description, path: '/autograph', body, jsonLd: [breadcrumb([['Home', SITE + '/'], ['Autograph guides', SITE + '/autograph']])] });
@@ -75,7 +77,9 @@ export function signersIndexPage() {
 const NOT_FOUND = page({ title: 'Guide not found | Credabilia', description: 'This autograph guide does not exist.', path: '/autograph', robots: 'noindex', body: '<h1>Guide not found</h1><p><a href="/autograph">See every autograph guide</a>.</p>' });
 
 // A PostgREST filter matching any of the signer's names in a title, e.g. or=(title.ilike.*Babe Ruth*,title.ilike.*George Herman Ruth*).
-const titleFilter = names => 'or=' + encodeURIComponent(`(${names.map(n => `title.ilike.*${n.replace(/[^A-Za-z .'-]/g, '')}*`).join(',')})`);
+// Only names that survive the cleaning whole: a stripped one ("CR7", or a name in another script) would match far more than the person, even every listing.
+export const searchable = name => /^[A-Za-z .'-]{4,}$/.test(name);
+const titleFilter = names => 'or=' + encodeURIComponent(`(${names.filter(searchable).map(n => `title.ilike.*${n}*`).join(',')})`);
 
 export function createHandler({ env, fetcher = fetch }) {
   const supabaseUrl = env('VITE_SUPABASE_URL'), key = env('VITE_SUPABASE_PUBLISHABLE_KEY');

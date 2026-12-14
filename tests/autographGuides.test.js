@@ -80,3 +80,27 @@ test('stories link to the matching guide, guides are routed before the app, rese
   assert.ok(locs.includes('https://credabilia.com/autograph'));
   assert.ok(locs.includes('https://credabilia.com/autograph/mike-tyson'));
 });
+
+test("the site footer links the guides, and the service worker lets the server answer them", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+  const app = await read("src/App.jsx");
+  assert.match(app, />Autograph guides<\/a>/);
+  assert.match(app, />Certificate guides<\/a>/);
+  const denylist = (await read("src/sw.js")).match(/denylist: \[(.*)\],/)[1];
+  const rules = denylist.split(", ").map(r => new RegExp(r.slice(1, -1)));
+  const served = path => rules.some(r => r.test(path));
+  for (const path of ["/autograph", "/autograph/babe-ruth", "/certificate/guides", "/certificate/psa", "/kingdom"]) assert.ok(served(path), path);
+  for (const path of ["/", "/certificate", "/certificate?number=1", "/autographs", "/podcast"]) assert.ok(!served(path), path);
+  assert.match(signersIndexPage(), /<header><a class="logo" href="\/"><img src="\/brand\/credabilia-logo/);
+});
+
+test("every signer is findable by safe names, grouped on the index, and worded correctly", async () => {
+  const { searchable } = await import("../api/autograph.js");
+  for (const s of SIGNERS) assert.ok(s.match.length && s.match.every(searchable), s.slug + " " + JSON.stringify(s.match));
+  assert.ok(!searchable("CR7") && !searchable("2Pac") && !searchable("**"));
+  const index = signersIndexPage();
+  for (const heading of ["Sports", "Music", "Movies and TV"]) assert.match(index, new RegExp("<h2>" + heading + "</h2>"));
+  assert.match(signerPage(SIGNERS.find(s => s.slug === "elvis-presley")), /What an Elvis Presley autograph sells for/);
+  assert.match(signerPage(SIGNERS.find(s => s.slug === "the-beatles")), /How to check a Beatles autograph/);
+});
