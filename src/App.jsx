@@ -2236,17 +2236,18 @@ const VERDICT_NOTES = {
   concerns: "Something here doesn't look right — see below.",
 };
 const LABELS_AI = { consistent: 'looks consistent', inconclusive: 'inconclusive', concerns: 'flagged a concern' };
-// King Credion's signature opinion as shown to everyone: his icon, the opinion, and the fixed "library is still growing" note.
+// Shared by listing forms, item details, purchases and audits when there's no opinion.
+function SignatureLibraryNotice() {
+  return <p className="field-note">A possible signature is pictured. King Credion’s reference library is still growing, so signature opinions are limited for now.</p>;
+}
+
+// Existing opinions still show the label and the reference library caveat.
 function KingOpinion({ label, note }) {
   return <div className="king-opinion"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="King Credion" width="44" height="44"/><p className="field-note">King Credion's opinion: {LABELS_AI[label]} — not verified. {note} <span className="trust-highlight">King Credion's signature library is still growing, so his opinion gets smarter over time.</span></p></div>;
 }
 
 function AuditQueue({ items, session, profile, onNeedLogin, onAudited, focusItemId, onFocused }) {
   // Deep-linked from an item's own detail page ("Audit this item") -- move that item to the
-function SignatureLibraryNotice() {
-  return <p className="field-note">A possible signature is pictured. King Credion’s reference library is still growing, so signature opinions are limited for now.</p>;
-}
-
   // front of the queue once, so the person lands on the exact item they came from instead of
   // whatever happened to be first. A plain useState(items) would ignore focusItemId entirely.
   const [queue, setQueue] = useState(() => {
