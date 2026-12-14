@@ -83,3 +83,7 @@ verify_jwt = false
 [functions.dealer-text]
 # The handler validates the operator's token itself, like dealer-admin.
 verify_jwt = false
+
+[functions.seo-daily-brief]
+# Cron uses the Google sync credential. Both RPCs require the caller's service role.
+verify_jwt = true

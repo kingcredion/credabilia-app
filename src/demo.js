@@ -731,6 +731,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async adminCancelGiveaway() { throw new Error('The admin dashboard requires the connected app. Not available in this practice preview.'); },
     async adminListReports() { requireUser(); return []; },
     async adminSeoReport() { requireUser(); return {sync:null,newest_day:null,last_7_days:null,previous_7_days:null,low_ctr:[],striking_distance:[],no_clicks:[],top_queries:[],listing_issues:[],suggestions:[]}; },
+    async adminSeoBrief() { requireUser(); return {latest:null, saved:null, tracked:[]}; },
     // Practice preview only: two made-up episodes so the podcast pages can be seen. The real ones come from the show's feed.
     async podcastEpisodes() { return DEMO_PODCAST_EPISODES.map(({ body, sources, related, audio_url, spotify_url, ...list }) => list); },
     async podcastEpisode(slug) { const e = DEMO_PODCAST_EPISODES.find(x => x.slug === slug); return e ? { ...e, related: DEMO_PODCAST_EPISODES.filter(x => x !== e).map(({ slug: s, title, published_at, kind }) => ({ slug: s, title, published_at, kind })) } : null; },

@@ -109,6 +109,137 @@ test('the report lists public listings too thin to rank, with the reason, and le
   assert.ok(report.suggestions.some(s => s.includes('1 public listings')));
 });
 
+// The daily brief uses the same Google rows as the existing dashboard. Simulate
+// both privileged callers without ever hitting search or model endpoints.
+const ali = 'https://credabilia.com/autograph/muhammad-ali';
+const mantle = 'https://credabilia.com/autograph/mickey-mantle';
+const observation = (day, page, clicks, impressions, position, query = '') => ({ day, page, query, clicks, impressions, position });
+
+async function briefDb(t) {
+  const { db, as, raw } = await freshDb();
+  t.after(() => db.close());
+  const member = id(), operator = id();
+  await raw('insert into auth.users(id,email) values($1,$2),($3,$4)', [member, 'member@example.test', operator, 'op@example.test']);
+  await raw('insert into public.operators(user_id) values($1)', [operator]);
+  const value = async (expression, params = []) => (await db.query('select ' + expression + ' as value', params)).rows[0].value;
+  return {
+    member, operator, as, raw, db, service: () => as(null, 'service_role'),
+    ingest: rows => value('public.seo_ingest_search_rows($1)', [JSON.stringify(rows)]),
+    log: (status, count) => value('public.seo_log_sync($1,$2)', [status, count]),
+    claim: () => value('public.seo_claim_brief()'),
+    finish: (date, document, issue = null) => value('public.seo_finish_brief($1,$2,$3)', [date, document && JSON.stringify(document), issue]),
+    report: () => value('public.admin_seo_brief()'),
+    track: (date, page) => value('public.admin_track_seo_edit($1,$2)', [date, page]),
+  };
+}
+
+test('daily SEO brief separates operator and worker access, claims a successful import once and keeps the last good brief on failure', async t => {
+  const { member, operator, as, raw, db, service, ingest, log, claim, finish, report, track } = await briefDb(t);
+  const date = day(3), next = day(2), phrase = 'muhammad ali signed gloves worth';
+  for (const [user, role] of [[null, 'anon'], [member, 'authenticated'], [operator, 'authenticated']]) {
+    await as(user, role);
+    await assert.rejects(claim, /permission denied/);
+    await assert.rejects(() => finish(date, null, 'error'), /permission denied/);
+    await assert.rejects(() => db.query('select * from seo_internal.briefs'), /permission denied/);
+    await assert.rejects(() => db.query('select * from seo_internal.edits'), /permission denied/);
+    if (user !== operator) {
+      await assert.rejects(report, /permission denied|Not authorized/);
+      await assert.rejects(() => track(date, ali), /permission denied|Not authorized/);
+    }
+  }
+  assert.deepEqual(await report(), { latest: null, saved: null, tracked: [] });
+  await service();
+  const saved = await ingest([
+    observation(day(10), '', 1, 41, 17), observation(date, '', 5, 380, 14.3),
+    observation(date, ali, 0, 74, 10.9), observation(date, mantle, 0, 59, 11),
+    observation(date, ali, 0, 10, 14.2, phrase), observation(date, ali, 0, 4, 6, 'someone@example.test'),
+    observation(date, ali, 0, 2, 10, '5551234567')
+  ]);
+  assert.equal(await claim(), null, 'no completed sync');
+  await log('failed', saved);
+  assert.equal(await claim(), null);
+  await log('ok', 0);
+  assert.equal(await claim(), null);
+  await log('ok', saved);
+  const input = await claim();
+  assert.equal(input.newest_day, date);
+  assert.deepEqual(input.last_7_days, { clicks: 5, impressions: 380, position: 14.3 });
+  assert.deepEqual(input.previous_7_days, { clicks: 1, impressions: 41, position: 17 });
+  assert.deepEqual(input.pages.map(p => [p.page, p.impressions]), [[ali, 74], [mantle, 59]]);
+  assert.deepEqual(input.pages[0].queries, [{ query: phrase, clicks: 0, impressions: 10, avg_position: 14.2 }]);
+  assert.deepEqual(input.top_queries, input.pages[0].queries);
+  assert.equal(await claim(), null, 'a second call cannot claim a running job');
+  const document = { model: 'test-model', actions: [{ page: ali, title: 'Gloves' }], articles: [], evidence: input.pages };
+  await assert.rejects(() => finish(date, {}), /Invalid SEO brief/);
+  assert.equal(await finish(date, document), true);
+  assert.equal(await finish(date, null, 'late-failure'), false, 'completed results cannot be overwritten');
+  await as(operator);
+  const ready = await report();
+  assert.equal(ready.latest.status, 'ready');
+  assert.equal(ready.saved.data_day, date);
+  assert.deepEqual(ready.saved.evidence, input.pages);
+  await service();
+  await ingest([observation(next, '', 1, 12, 7)]);
+  assert.equal(await claim(), null, 'another data date cannot trigger a second paid run today');
+  await raw('update seo_internal.briefs set run_day=run_day-1');
+  await service();
+  assert.equal((await claim()).newest_day, next);
+  assert.equal(await finish(next, null, 'model_failed'), true);
+  await as(operator);
+  const fallback = await report();
+  assert.equal(fallback.latest.status, 'failed');
+  assert.equal(fallback.latest.issue, 'model_failed');
+  assert.deepEqual(fallback.saved, ready.saved);
+});
+
+test('SEO edits detect changed metadata only, support manual tracking and compare complete windows excluding edit day', async t => {
+  const { operator, as, raw, service, ingest, log, claim, finish, report, track } = await briefDb(t);
+  const date = day(4), next = day(3), other = 'https://credabilia.com/autograph/babe-ruth';
+  await service();
+  const actions = [{ page: ali, title: 'New title' }, { page: mantle, description: 'New summary' }, { page: other, title: 'Existing title' }];
+  const document = { model: 'test-model', actions, articles: [], evidence: [
+    { page: ali, title: 'Old title' }, { page: mantle, description: 'Old summary' }, { page: other, title: 'Existing title' }
+  ] };
+  await ingest([observation(date, '', 2, 70, 8)]);
+  await log('ok', 1);
+  await claim();
+  assert.equal(await finish(date, document), true);
+  await raw('update seo_internal.briefs set run_day=run_day-1');
+  await service();
+  await ingest([observation(next, '', 3, 60, 6)]);
+  await claim();
+  assert.equal(await finish(next, { ...document, actions: [], evidence: actions }), true);
+  await as(operator);
+  const detected = (await report()).tracked;
+  assert.deepEqual(detected.map(r => [r.page, r.source, r.data_day]).sort(), [[ali, 'detected', date], [mantle, 'detected', date]].sort());
+  await assert.rejects(() => track(date, 'https://credabilia.com/no-such-page'), /Unknown recommendation/);
+  await track(date, other);
+  await track(date, other);
+  assert.equal((await report()).tracked.length, 3, 'marking the same recommendation twice is harmless');
+
+  // Freeze a past edit and feed fifteen days around it. Deliberately omit one site
+  // day in the second week, add an outlier on the change day and a phrase-level row.
+  await raw('update seo_internal.edits set changed_on=$1 where page=$2', [day(10), other]);
+  await service();
+  const days = Array.from({ length: 15 }, (_, i) => i + 3).filter(i => i !== 7);
+  await ingest([
+    ...days.map(i => observation(day(i), '', 5, 150, 9)),
+    observation(day(17), other, 1, 10, 20), observation(day(11), other, 2, 30, 10),
+    observation(day(10), other, 50, 1000, 1), observation(day(9), other, 1, 15, 10),
+    observation(day(3), other, 4, 35, 6), observation(day(3), other, 3, 10, 3, 'related query')
+  ]);
+  await as(operator);
+  const readEdit = async () => (await report()).tracked.find(r => r.page === other);
+  const edit = await readEdit();
+  assert.equal(edit.source, 'operator');
+  assert.deepEqual(edit.windows.before, { start: day(17), end: day(11), days: 7, clicks: 3, impressions: 40, position: 12.5 });
+  assert.deepEqual(edit.windows.after, { start: day(9), end: day(3), days: 6, clicks: null, impressions: null, position: null });
+  await service();
+  await ingest([observation(day(7), '', 3, 140, 7)]);
+  await as(operator);
+  assert.deepEqual((await readEdit()).windows.after, { start: day(9), end: day(3), days: 7, clicks: 5, impressions: 50, position: 7.2 });
+});
+
 // ---- the sync function ----
 async function serviceAccount() {
   const keys = await crypto.subtle.generateKey({name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['sign', 'verify']);

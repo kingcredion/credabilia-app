@@ -559,6 +559,8 @@ export function makeService() {
     async adminCancelGiveaway(id) { unwrap(await client.rpc('admin_cancel_giveaway', { p_id: id })); },
     async adminListReports(status) { return unwrap(await client.rpc('admin_list_reports', { p_status: status || null })); },
     async adminSeoReport() { return unwrap(await client.rpc('admin_seo_report')); },
+    async adminSeoBrief() { return unwrap(await client.rpc('admin_seo_brief')); },
+    async trackSeoEdit(day, page) { unwrap(await client.rpc('admin_track_seo_edit', { p_day: day, p_page: page })); },
     // Podcast episode pages: anyone can read them; only staff can open an episode to search engines, close it, or hide it (the feed sync saves the episodes themselves).
     async podcastEpisodes() { return unwrap(await client.rpc('podcast_episodes_list')); },
     async podcastEpisode(slug) { return unwrap(await client.rpc('podcast_episode', { p_slug: slug })); },

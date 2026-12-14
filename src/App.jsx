@@ -40,6 +40,9 @@ const CertificateLookupPage = React.lazy(() => import('./CertificateLookup.jsx')
 const HelpPage = React.lazy(() => import('./Help.jsx').then(module => ({ default: module.HelpPage })));
 import { ItemArt, money, RatingStars } from './ItemArt.jsx';
 import { MessageThread } from './MessageThread.jsx';
+import { InboxLayout } from './InboxLayout.jsx';
+import { SeoBrief } from './SeoBrief.jsx';
+import { useInbox } from './useInbox.js';
 import { SoldItemPage } from './SoldItemPage.jsx';
 import { trackItemListed, trackSignUpIfNew } from './analytics.js';
 import { trackEvent } from './events.js';
@@ -1506,35 +1509,82 @@ function SoldItemCard({ sale, payout, session, onShipped, onRefundChanged, focus
 // A click that should open the page in place; a modified click (new tab, new window, download) is left to the browser, which is what makes these real links.
 const isPlainClick = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-function MessagesInbox({ onOpenProfile, conversations, session, service, focusConversationId, onFocused, selectedConversationId, onSelect, onOpenListing, onRead, onClear, purchases = [], sales = [], payoutByPurchase = {}, actionConversationIds = new Set(), onOrderChanged }) {
-  useEffect(() => { if (focusConversationId) { onSelect(focusConversationId); onFocused?.(); } }, [focusConversationId]);
-  // A signed-in Trusted dealer: Credabilia answers their buyers, so their reply box is replaced by a card that offers the switch to a regular account.
-  const [isDealer, setIsDealer] = useState(false);
-  useEffect(() => { if (session && service.mode === 'live') service.myDealerHome().then(home => setIsDealer(!!home)).catch(() => setIsDealer(false)); else setIsDealer(false); }, [session?.user?.id]);
-  if (!session) return <div className="empty-state"><MessageCircle size={34}/><h3>Sign in to see your messages.</h3><p>Conversations with buyers and sellers live here.</p></div>;
+function inboxSubtitle(c) {
+  if (c.kind === 'direct') {
+    if (c.status === 'pending') return c.incoming ? 'Message request' : 'Waiting for a reply';
+    return c.status === 'declined' ? 'Not accepted' : 'Direct message';
+  }
+  const status = c.listing_status === 'sold' ? ' · Sold' : c.listing_status && c.listing_status !== 'active' ? ' · Unavailable' : '';
+  return (c.role === 'seller' ? 'Buyer · ' : '') + (c.listing_title || 'Listing') + status;
+}
+
+function MessagesInbox({ onOpenProfile, inbox, session, service, focusConversationId, onFocused, selectedConversationId,
+  onSelect, onOpenListing, onRead, onClear, purchases, sales, payoutByPurchase, actionLabels, onOrderChanged,
+  onSignIn, onBrowse, openedListing }) {
+  useEffect(() => {
+    if (focusConversationId) { onSelect(focusConversationId); onFocused(); }
+  }, [focusConversationId]);
+  // Only the seller side of a managed listing has replies handled by Credabilia.
+  const [dealer, setDealer] = useState(service.mode === 'live' ? 'loading' : 'regular');
+  useEffect(() => {
+    if (!session || service.mode !== 'live' || dealer !== 'loading') return;
+    let active = true;
+    service.myDealerHome().then(home => { if (active) setDealer(home ? 'managed' : 'regular'); })
+      .catch(() => { if (active) setDealer('error'); });
+    return () => { active = false; };
+  }, [session?.user?.id, dealer, service]);
+
+  // A buyer may reopen a cleared thread before it has a new message to put it back in the list.
+  const fallback = openedListing?.owner === session?.user.id && openedListing?.id === selectedConversationId ? openedListing : null;
+  const conversations = fallback && !inbox.rows.some(c => c.id === fallback.id) ? [fallback, ...inbox.rows] : inbox.rows;
   const selected = conversations.find(c => c.id === selectedConversationId);
-  if (selected) return <div className="conversation-view">
-    <div className="thread-header-row"><button className="back-button" onClick={() => onSelect(null)}><ArrowLeft size={17}/>Back to messages</button><button type="button" className="text-button" onClick={() => onClear(selected.id)}><X size={16}/>Clear</button></div>
-    {selected.counterparty_slug && <a className="counterparty-link" href={profilePath(selected.counterparty_slug)} onClick={event => { if (isPlainClick(event)) { event.preventDefault(); onOpenProfile?.(selected.counterparty_slug); } }}><Avatar name={selected.counterparty_name} url={selected.counterparty_avatar_url} size={36}/><span><strong>{selected.counterparty_name}</strong><em>View profile</em></span><ArrowRight size={15}/></a>}
-    {selected.kind === 'direct' && <DirectRequestBar thread={selected} onAnswered={onRead}/>}
-    {(() => {
-      const bought = purchases.find(p => p.conversation_id === selected.id), sold = sales.find(x => x.conversation_id === selected.id);
-      const order = bought || sold;
-      return order ? <OrderActionCard role={bought ? 'buyer' : 'seller'} order={order} payout={payoutByPurchase[bought ? bought.purchase_id : sold.id]} service={service} onChanged={onOrderChanged}/> : null;
-    })()}
-    <MessageThread key={selected.id} conversationId={selected.id} service={service} session={session} counterpartyLabel={selected.kind === 'direct' ? selected.counterparty_name : selected.role === 'buyer' ? 'seller' : 'buyer'} forceOpen pinnedListing={selected.kind === 'direct' ? null : selected} onOpenListing={onOpenListing} onRead={onRead} pickupStation={selected.pickup_enabled ? selected.pickup_station : null} locked={selected.kind === 'direct' ? directLockedNote(selected) : null} lockedCard={isDealer && selected.kind !== 'direct' && selected.role === 'seller' ? <DealerDmCard service={service}/> : null} placeholder={selected.kind === 'direct' ? (selected.status === 'pending' && selected.incoming ? 'Reply to accept and start chatting…' : 'Write a message…') : undefined}/>
-    {selected.kind === 'direct' && selected.counterparty_id && <div className="dm-tools"><ReportButton targetType="user" targetId={selected.counterparty_id} label="Report"/><BlockSellerButton sellerId={selected.counterparty_id} noun="user"/></div>}
-  </div>;
-  if (!conversations.length) return <div className="empty-state"><MessageCircle size={34}/><h3>No conversations yet.</h3><p>Message a seller from any listing to start one.</p></div>;
-  return <div className="items-grid conversation-list">{conversations.map(c => <button key={c.id} className={`item-card conversation-row${actionConversationIds.has(c.id) ? ' needs-action attention-glow' : ''}`} onClick={() => onSelect(c.id)}>{actionConversationIds.has(c.id) && <span className="action-badge">Action needed</span>}
-    <span role="button" tabIndex={0} className="icon-button conversation-clear" aria-label="Clear conversation" onClick={event => { event.stopPropagation(); onClear(c.id); }}><X size={14}/></span>
-    {c.kind === 'direct' ? <div className="dm-row-avatar"><Avatar name={c.counterparty_name} url={c.counterparty_avatar_url} size={56}/></div> : <ItemArt photo={c.media?.[0]?.url}/>}
-    <div className="item-card-content">
-      <div className="card-meta"><span>{c.kind === 'direct' ? (c.status === 'pending' ? (c.incoming ? 'Message request' : 'Waiting for a reply') : c.status === 'declined' ? 'Not accepted' : 'Direct message') : (c.role === 'buyer' ? 'Seller' : 'Buyer') + ': ' + c.counterparty_name}</span>{c.unread && <span className="unread-dot" aria-label="Unread"/>}</div>
-      <h3>{c.kind === 'direct' ? c.counterparty_name : c.listing_status === 'sold' ? c.listing_title : c.listing_status && c.listing_status !== 'active' ? 'No longer available' : c.listing_title}{c.listing_status === 'sold' && <span className="sold-tag"> · Sold</span>}</h3>
-      <p>{c.last_message_body || 'No messages yet — say hello.'}</p>
-    </div>
-  </button>)}</div>;
+  const bought = selected && purchases.find(p => p.conversation_id === selected.id);
+  const sold = selected && sales.find(p => p.conversation_id === selected.id);
+  const order = bought || sold;
+  const payout = order && payoutByPurchase[bought ? bought.purchase_id : sold.id];
+  const profile = selected?.counterparty_slug ? {
+    href: profilePath(selected.counterparty_slug),
+    onClick: event => { if (isPlainClick(event)) { event.preventDefault(); onOpenProfile(selected.counterparty_slug); } }
+  } : null;
+  const tools = selected && selected.kind === 'direct' && selected.counterparty_id && <>
+    <ReportButton targetType="user" targetId={selected.counterparty_id} label="Report"/>
+    <BlockSellerButton sellerId={selected.counterparty_id} noun="user"/>
+  </>;
+  const seller = selected?.kind !== 'direct' && selected?.role === 'seller';
+  const managed = !seller || dealer === 'regular' ? null : dealer === 'managed' ? <DealerDmCard service={service}/>
+    : dealer === 'loading' ? <p role="status">Checking seller settings…</p>
+      : <p role="alert">Couldn’t load seller settings. <button type="button" className="text-button" onClick={() => setDealer('loading')}>Retry</button></p>;
+  function answered(accept) {
+    if (!accept) onSelect(null);
+    inbox.update(list => accept ? list.map(c => c.id === selected.id ? { ...c, status: 'accepted' } : c)
+      : list.filter(c => c.id !== selected.id));
+  }
+  function sent(message, id) {
+    inbox.update(list => {
+      const row = list.find(c => c.id === id) || selected;
+      const accepted = row.kind === 'direct' && row.status === 'pending' && row.incoming;
+      return [{ ...row, ...(accepted ? { status: 'accepted' } : {}), last_message_at: message.created_at,
+        last_message_body: message.body, unread: false }, ...list.filter(c => c.id !== id)];
+    });
+  }
+  const firstName = selected?.counterparty_name?.trim().split(/\s+/)[0];
+  return <InboxLayout conversations={conversations} inbox={inbox} selected={selected} onSelect={onSelect}
+    onSignIn={session ? null : onSignIn} onBrowse={onBrowse} subtitle={inboxSubtitle} actionLabels={actionLabels}
+    profile={profile} tools={tools} onClear={() => onClear(selected.id)}
+    canClear={!actionLabels.has(selected?.id) && (payout?.escrow_status || order?.escrow_status) !== 'held'}>
+    {selected && <>
+      {selected.kind === 'direct' && <DirectRequestBar key={selected.id} thread={selected} onAnswered={answered}/>}
+      {order && <OrderActionCard key={selected.id} role={bought ? 'buyer' : 'seller'} order={order} payout={payout} service={service} onChanged={onOrderChanged}/>}
+      <MessageThread key={selected.id} conversationId={selected.id} service={service} session={session}
+        counterpartyLabel={selected.counterparty_name || (seller ? 'Buyer' : 'Seller')} forceOpen
+        pinnedListing={selected.kind === 'direct' ? null : selected} onOpenListing={onOpenListing}
+        latestAt={selected.last_message_at} onRead={() => onRead(selected.id)} onSent={sent}
+        pickupStation={selected.pickup_enabled ? selected.pickup_station : null}
+        locked={selected.kind === 'direct' ? directLockedNote(selected) : null} lockedCard={managed}
+        placeholder={selected.kind === 'direct' && selected.status === 'pending' && selected.incoming
+          ? 'Reply to accept and start chatting…' : firstName ? 'Message ' + firstName + '…' : 'Write a message…'}/>
+    </>}
+  </InboxLayout>;
 }
 
 // What a direct conversation says when you cannot write yet (waiting for the other person to accept, or they did not).
@@ -1550,7 +1600,7 @@ function DirectRequestBar({ thread, onAnswered }) {
   if (thread.status !== 'pending' || !thread.incoming) return null;
   async function answer(accept, block) {
     setBusy(true); setError('');
-    try { await service.respondDirectRequest(thread.id, accept); if (block && thread.counterparty_id) await service.blockUser(thread.counterparty_id); onAnswered?.(); }
+    try { await service.respondDirectRequest(thread.id, accept); if (block && thread.counterparty_id) await service.blockUser(thread.counterparty_id); onAnswered?.(accept); }
     catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   return <div className="evidence-box dm-request"><h3>{thread.counterparty_name} wants to message you</h3>
@@ -1758,13 +1808,14 @@ function AdminSeo() {
     {now && <div className="stat-grid">
       <div className="evidence-box"><span className="field-note">Clicks, last 7 days</span><strong>{now.clicks}</strong><span className="field-note">{change(now.clicks, before?.clicks)}</span></div>
       <div className="evidence-box"><span className="field-note">Views in search</span><strong>{now.impressions}</strong><span className="field-note">{change(now.impressions, before?.impressions)}</span></div>
-      <div className="evidence-box"><span className="field-note">Average position</span><strong>{now.position ?? '–'}</strong><span className="field-note">lower is better; 1 to 10 is page one</span></div>
+      <div className="evidence-box"><span className="field-note">Average position</span><strong>{now.position ?? '–'}</strong><span className="field-note">Lower is better · averaged across search results</span></div>
     </div>}
-    <div className="evidence-box"><h3>Do this first</h3>{list(report.suggestions.map(text => ({ text })), row => row.text)}</div>
-    <div className="evidence-box"><h3>Seen but not clicked</h3><p className="field-note">People see these in results and skip them. Improve the title and description.</p>{list(report.low_ctr, r => <>{path(r.page)} · “{r.query}” · {r.impressions} views, {r.clicks} clicks, position {r.avg_position}</>)}</div>
-    <div className="evidence-box"><h3>Close to page one</h3><p className="field-note">Positions 8–20. More detail and links to the page can lift them.</p>{list(report.striking_distance, r => <>{path(r.page)} · “{r.query}” · position {r.avg_position}, {r.impressions} views</>)}</div>
-    <div className="evidence-box"><h3>Searches that work</h3>{list(report.top_queries, r => <>“{r.query}” · {r.clicks} clicks, {r.impressions} views, position {r.avg_position}</>)}</div>
-    <div className="evidence-box"><h3>Listings too thin to rank</h3>{list(report.listing_issues, l => <><a href={`/item/${l.id}`} target="_blank" rel="noreferrer">{l.title}</a> · {l.issues.join(', ')}</>)}</div>
+    <SeoBrief service={service} report={report}/>
+    <div className="evidence-box"><h3>Pages seen without a click</h3><p className="field-note">Whole pages with at least 20 impressions and no clicks in 28 days, across all searches.</p>{list(report.no_clicks || [], r => <>{path(r.page)} · {r.impressions} impressions · position {r.avg_position}</>)}</div>
+    <div className="evidence-box"><h3>Search phrases with low click rates</h3><p className="field-note">One phrase on one page, with at least 20 impressions, under 2% clicks and average position 15 or better in 28 days.</p>{list(report.low_ctr, r => <>{path(r.page)} · “{r.query}” · {r.impressions} impressions, {r.clicks} clicks, position {r.avg_position}</>)}</div>
+    <div className="evidence-box"><h3>Within reach</h3><p className="field-note">Phrases in positions 8–20 with at least 10 impressions over 28 days.</p>{list(report.striking_distance, r => <>{path(r.page)} · “{r.query}” · position {r.avg_position}, {r.impressions} impressions</>)}</div>
+    <div className="evidence-box"><h3>Top search phrases · 28 days</h3>{list(report.top_queries, r => <>“{r.query}” · {r.clicks} clicks, {r.impressions} impressions, position {r.avg_position}</>)}</div>
+    <div className="evidence-box"><h3>Listing details to review</h3>{list(report.listing_issues, l => <><a href={`/item/${l.id}`} target="_blank" rel="noreferrer">{l.title}</a> · {l.issues.join(', ')}</>)}</div>
   </div>;
 }
 
@@ -2461,9 +2512,12 @@ export default function App() {
   const notificationsSignature = useRef('');
   useEffect(() => { notificationsSignature.current = notificationSignature(notifications); }, [notifications]);
   const [focusAuditItemId, setFocusAuditItemId] = useState(null);
-  const [conversations, setConversations] = useState([]), [focusConversationId, setFocusConversationId] = useState(null), [selectedConversationId, setSelectedConversationId] = useState(null);
+  const [openedListing, setOpenedListing] = useState(null), [focusConversationId, setFocusConversationId] = useState(null), [selectedConversationId, setSelectedConversationId] = useState(null);
   const [itemsHasMore, setItemsHasMore] = useState(false), [loadingMore, setLoadingMore] = useState(false);
   const [revision, setRevision] = useState(0);
+  const inbox = useInbox(service, !legalPage && !storefrontSlug && authReady ? session?.user.id : null, workspace === 'messages', revision);
+  const conversations = inbox.rows;
+  useEffect(() => { setSelectedConversationId(null); setOpenedListing(null); }, [session?.user.id]);
   const [loadedRevision, setLoadedRevision] = useState(null), [pushTap, setPushTap] = useState(null); // a tapped phone notification waits here until the data is loaded
   const [soldPreview, setSoldPreview] = useState(null);
   const refresh = () => setRevision(v => v + 1);
@@ -2563,8 +2617,8 @@ export default function App() {
   useEffect(() => {
     if (service.mode === 'unconfigured' || storefrontSlug || legalPage) return;
     let alive = true; setLoading(true);
-    Promise.all([service.listings(), session ? service.profile(session.user.id) : null, session ? service.myAudits() : [], session ? service.myFavoriteIds() : [], session ? service.myPurchases() : [], session ? service.mySales() : [], session ? service.myNotifications() : [], session ? service.myOpenBuyRequests() : [], session ? service.myBuyRequests() : [], session ? service.listConversations() : [], session ? service.myPayoutStatus().catch(() => []) : [], session ? service.myEndedListings().catch(() => []) : []])
-      .then(([listings, account, myAudits, favorites, myPurchases, mySales, myNotifications, myOpenBuyRequests, myBuyRequests, myConversations, myPayoutStatus, myEnded]) => { if (alive) { setItems(listings); setItemsHasMore(listings.length >= LISTINGS_PAGE_SIZE); setProfile(account); setAudits(myAudits); setFavoriteIds(favorites); setPurchases(myPurchases); setSales(mySales); setNotifications(myNotifications); setBuyRequests(myOpenBuyRequests); setSellerBuyRequests(myBuyRequests); setConversations(myConversations); setPayoutStatus(myPayoutStatus); setEndedListings(myEnded); } })
+    Promise.all([service.listings(), session ? service.profile(session.user.id) : null, session ? service.myAudits() : [], session ? service.myFavoriteIds() : [], session ? service.myPurchases() : [], session ? service.mySales() : [], session ? service.myNotifications() : [], session ? service.myOpenBuyRequests() : [], session ? service.myBuyRequests() : [], session ? service.myPayoutStatus().catch(() => []) : [], session ? service.myEndedListings().catch(() => []) : []])
+      .then(([listings, account, myAudits, favorites, myPurchases, mySales, myNotifications, myOpenBuyRequests, myBuyRequests, myPayoutStatus, myEnded]) => { if (alive) { setItems(listings); setItemsHasMore(listings.length >= LISTINGS_PAGE_SIZE); setProfile(account); setAudits(myAudits); setFavoriteIds(favorites); setPurchases(myPurchases); setSales(mySales); setNotifications(myNotifications); setBuyRequests(myOpenBuyRequests); setSellerBuyRequests(myBuyRequests); setPayoutStatus(myPayoutStatus); setEndedListings(myEnded); } })
       .catch(err => { if (alive) setError(err.message); }).finally(() => { if (alive) { setLoading(false); setLoadedRevision(revision); } });
     return () => { alive = false; };
   }, [session, revision, authReady]);
@@ -2609,12 +2663,12 @@ export default function App() {
       try {
         const next = await service.myNotifications();
         if (!alive || notificationSignature(next) === notificationsSignature.current) return;
-        const [myPurchases, mySales, myOpenBuyRequests, myBuyRequests, myConversations, myPayoutStatus, myEnded] = await Promise.all([
-          service.myPurchases(), service.mySales(), service.myOpenBuyRequests(), service.myBuyRequests(), service.listConversations(),
+        const [myPurchases, mySales, myOpenBuyRequests, myBuyRequests, myPayoutStatus, myEnded] = await Promise.all([
+          service.myPurchases(), service.mySales(), service.myOpenBuyRequests(), service.myBuyRequests(),
           service.myPayoutStatus().catch(() => []), service.myEndedListings().catch(() => [])]);
         if (!alive) return;
         setNotifications(next); setPurchases(myPurchases); setSales(mySales); setBuyRequests(myOpenBuyRequests); setSellerBuyRequests(myBuyRequests);
-        setConversations(myConversations); setPayoutStatus(myPayoutStatus); setEndedListings(myEnded);
+        inbox.reload(); setPayoutStatus(myPayoutStatus); setEndedListings(myEnded);
       } catch { /* a missed check is fine; the next one tries again */ } finally { running = false; }
     }
     const timer = setInterval(look, 60000);
@@ -2806,8 +2860,10 @@ export default function App() {
   }, [authReady, session?.user?.id]);
   useEffect(() => {
     if (!pushTap || !authReady || !session || !profile || loading || loadedRevision !== revision) return;
-    setPushTap(null);
     const target = pushLinkTarget(pushTap.url);
+    // A listing alert may have to resolve to its conversation after the catalog loads.
+    if (target && target.kind !== 'conversation' && !inbox.ready && !inbox.error) return;
+    setPushTap(null);
     if (!target) return;
     setModal(null);
     if (target.kind === 'conversation') { setWorkspace('messages'); setSelectedId(null); setFocusConversationId(target.id); return; }
@@ -2817,7 +2873,7 @@ export default function App() {
     if (items.some(item => item.id === target.id) || buyRequests.some(r => r.listing_id === target.id)) { setWorkspace('collector'); setSelectedId(target.id); return; }
     const thread = conversations.find(c => c.listing_id === target.id);
     setWorkspace('messages'); setSelectedId(null); if (thread) setFocusConversationId(thread.id);
-  }, [pushTap, authReady, session, profile, loading, loadedRevision, revision]);
+  }, [pushTap, authReady, session, profile, loading, loadedRevision, revision, inbox.ready, inbox.error]);
   if (service.mode === 'unconfigured') return <main className="setup"><div className="brand"><Brand/></div><h1>The new foundation is ready to connect.</h1><p>Configure your Supabase project URL and public publishable key to enable email sign-in. Local development also includes a separate sample workspace.</p><p>See README.md for the Supabase setup steps. No real accounts are active in this build yet.</p></main>;
   if (legalPage === 'terms') return <TermsPage/>;
   if (legalPage === 'dealer-agreement') return <DealerAgreementPage/>;
@@ -2885,8 +2941,15 @@ export default function App() {
   // A buyer's order needs them (inspect and accept, handoff code ready, package arrived): the order lives in its conversation, so Messages glows,
   // and the item glows in Collect > Owned until they have done it. The card and the buttons at the place of action keep glowing for as long as it is open.
   const ownedNeedsAction = id => notifications.some(n => BUYER_ORDER_KINDS.includes(n.kind) && n.listing_id === id);
-  const actionConversationIds = new Set(notifications.flatMap(n => BUYER_ORDER_KINDS.includes(n.kind) && n.conversation_id ? [n.conversation_id]
-    : n.kind === 'pickup_awaiting_handoff' ? [sales.find(x => x.id === n.purchase_id)?.conversation_id].filter(Boolean) : []));
+  const actionLabels = new Map();
+  for (const n of notifications) {
+    if (BUYER_ORDER_KINDS.includes(n.kind) && n.conversation_id) {
+      actionLabels.set(n.conversation_id, n.kind === 'inspect_delivered' ? 'Review delivery' : n.kind === 'pickup_code_ready' ? 'Pickup code ready' : 'Review pickup');
+    } else if (n.kind === 'pickup_awaiting_handoff') {
+      const thread = sales.find(x => x.id === n.purchase_id)?.conversation_id;
+      if (thread) actionLabels.set(thread, 'Confirm handoff');
+    }
+  }
   const switchWorkspace = value => { leaveView('/'); if (value === 'seller') markSeen(notifications.filter(isKind(SELLER_KINDS))); if (value === 'messages') markSeen(notifications.filter(isKind(MESSAGES_KINDS))); setWorkspace(value); setSelectedId(null); setSelectedConversationId(null); setCategory('All items'); setQuery(''); setAuctionsOnly(false); setNearMe(null); setNearMeOpen(false); setError(''); setCollectionFilter('all'); setSellerTab(value === 'seller' ? (requestsAttention ? 'requests' : endedAttention ? 'ended' : 'active') : 'active'); window.scrollTo({ top: 0 }); };
   function auditItem(id) { setFocusAuditItemId(id); switchWorkspace('auditor'); }
   async function messageSeller(listingId) {
@@ -2894,17 +2957,24 @@ export default function App() {
     setBusy(true); setError('');
     try {
       const conv = await service.getOrCreateConversation(listingId);
-      setConversations(await service.listConversations());
+      const listing = items.find(item => item.id === listingId);
+      setOpenedListing({ ...conv, owner: session.user.id, role: 'buyer', counterparty_name: listing?.seller_name || 'Seller',
+        counterparty_slug: listing?.seller_slug, pickup_enabled: listing?.pickup_enabled, pickup_station: listing?.pickup_station });
       setFocusConversationId(conv.id);
       switchWorkspace('messages');
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   function openOrderConversation(conversationId) { setFocusConversationId(conversationId); switchWorkspace('messages'); }
   function openListingFromThread(listingId) { switchWorkspace('collector'); setSelectedId(listingId); }
+  function readConversation(id) {
+    inbox.update(list => list.map(c => c.id === id ? { ...c, unread: false } : c));
+    setNotifications(list => list.filter(n => n.kind !== 'message' || n.conversation_id !== id));
+  }
   async function clearConversation(conversationId) {
     try {
       await service.clearConversation(conversationId);
-      setConversations(list => list.filter(c => c.id !== conversationId));
+      inbox.update(list => list.filter(c => c.id !== conversationId));
+      setOpenedListing(current => current?.id === conversationId ? null : current);
       setSelectedConversationId(current => current === conversationId ? null : current);
     } catch (err) { setError(err.message); }
   }
@@ -2965,7 +3035,7 @@ export default function App() {
   async function signIn(userId) { setBusy(true); setError(''); try { await service.signIn(userId); setModal(null); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   async function signInApple() { setBusy(true); setError(''); try { await service.signInWithApple(); setModal(null); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   // After the first message to someone: show the new conversation in Messages.
-  function openDirectThread(threadId) { leaveView('/'); setWorkspace('messages'); setSelectedId(null); setSelectedConversationId(null); setFocusConversationId(threadId); setNotice('Your request is sent. They need to accept before you can keep chatting.'); refresh(); }
+  function openDirectThread(threadId, status) { leaveView('/'); setWorkspace('messages'); setSelectedId(null); setSelectedConversationId(null); setFocusConversationId(threadId); setNotice(status === 'accepted' ? 'Message sent.' : 'Your request is sent. They need to accept before you can keep chatting.'); refresh(); }
   const reloadProfile = () => session ? service.profile(session.user.id).then(setProfile).catch(() => {}) : Promise.resolve();
   async function signOut() { try { await service.signOut(); switchWorkspace('collector'); setNotice('You’re signed out.'); } catch (err) { setError(err.message); } }
   const giveawayItem = giveaway ? items.find(item => item.id === giveaway.listing_id) : null;
@@ -3066,9 +3136,16 @@ export default function App() {
           <section className="community-note"><div className="note-icon"><BookOpen size={25}/></div><div><h3>Look closer before you decide.</h3><p>A quick guide to observing evidence, checking the story, and naming what's missing.</p></div><button className="icon-button" aria-label="Read the auditing guide" onClick={() => setModal('learn')}><ArrowUpRight size={24}/></button></section>
           <AuditQueue key={session?.user?.id || 'anon'} items={filtered} session={session} profile={profile} onNeedLogin={() => setModal('login')} onAudited={result => { setNotice(result.xp_earned ? 'Audit recorded. +5 participation XP.' : 'Your audit is already recorded.'); refresh(); }} focusItemId={focusAuditItemId} onFocused={() => setFocusAuditItemId(null)}/>
         </> : workspace === 'messages' ? <>
-          {!selectedConversationId && <section className="hero messages-hero mural-hero"><div className="hero-copy"><p className="eyebrow"><span className="small-line"/>YOUR CONVERSATIONS</p><h1>Every chat.<br/><em>In one place.</em></h1><p>Message a seller from any listing to ask a question or arrange a meetup, or say hello to a collector from their profile.</p></div><HeroMural scene="messages"/></section>}
+          <div className="clarity-contents" data-clarity-mask="True">
+            <MessagesInbox key={session?.user.id || 'guest'} onOpenProfile={slug => navigate(profilePath(slug))}
+              inbox={inbox} session={session} service={service} focusConversationId={focusConversationId}
+              onFocused={() => setFocusConversationId(null)} selectedConversationId={selectedConversationId}
+              onSelect={setSelectedConversationId} onOpenListing={openListingFromThread} onRead={readConversation}
+              onClear={clearConversation} purchases={purchases} sales={sales} payoutByPurchase={payoutByPurchase}
+              actionLabels={actionLabels} onOrderChanged={refresh} onSignIn={() => setModal('login')}
+              onBrowse={() => switchWorkspace('collector')} openedListing={openedListing}/>
+          </div>
           {!selectedConversationId && session && <PhoneAlertsPrompt service={service} userId={session.user.id}/>}
-          <div className="clarity-contents" data-clarity-mask="True"><MessagesInbox onOpenProfile={slug => navigate(profilePath(slug))} conversations={conversations} session={session} service={service} focusConversationId={focusConversationId} onFocused={() => setFocusConversationId(null)} selectedConversationId={selectedConversationId} onSelect={setSelectedConversationId} onOpenListing={openListingFromThread} onRead={refresh} onClear={clearConversation} purchases={purchases} sales={sales} payoutByPurchase={payoutByPurchase} actionConversationIds={actionConversationIds} onOrderChanged={refresh}/></div>
         </> : selected ? <>
           {arrivedOnItemLink && !session && !isNativeApp() && <GetAppStrip/>}
           <button className="back-button" onClick={() => setSelectedId(null)}><ArrowLeft size={17}/>Back to listings</button>

@@ -1,0 +1,32 @@
+.seo-brief {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  background: linear-gradient(115deg, color-mix(in srgb,var(--surface),var(--green) 5%), var(--surface) 50%);
+  border: 1px solid color-mix(in srgb,var(--green) 28%,var(--border));
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.seo-heading, .seo-kicker, .seo-target, .seo-confirm { display: flex; gap: 8px; align-items: center; }
+.seo-heading, .seo-confirm { flex-wrap: wrap; justify-content: space-between; }
+.seo-kicker, .seo-copybook dt { font-size: 12px; font-weight: 700; color: var(--green); }
+.seo-brief h3, .seo-brief h4, .seo-brief p, .seo-brief .seo-copy { margin: 4px 0; }
+.seo-brief h3 { font-size: 21px; letter-spacing: -.04em; }
+.seo-brief h4 { margin-top: 14px; font-size: 16px; }
+.seo-brief article { border-top: 1px solid var(--border); padding-top: 15px; margin-top: 14px; }
+.seo-target { margin-bottom: 8px; font-size: 16px; font-weight: 700; }
+.seo-target span { flex: none; display: grid; place-items: center; width: 26px; height: 26px; background: var(--green); color: var(--on-brand); border-radius: 50%; font-size: 13px; }
+.seo-brief a { color: var(--green); text-underline-offset: 3px; }
+.seo-brief .seo-copybook { margin: 12px 0; padding: 12px 15px; border-radius: 12px; background: color-mix(in srgb, var(--surface), var(--green) 6%); }
+.seo-copybook dd { margin: 2px 0 10px; }
+.seo-copybook dd:last-child { margin-bottom: 0; }
+.seo-brief summary { cursor: pointer; color: var(--text-muted); font-size: 13px; }
+.seo-brief .text-button { min-height: 42px; margin: 0; }
+.seo-manual, .seo-manual textarea { width: 100%; }
+.seo-manual textarea { display: block; margin: 8px 0; font: inherit; color: var(--text); background: var(--surface); }
+@media (max-width: 500px) {
+  .seo-brief .seo-copy { width: 100%; justify-content: center; }
+  .seo-target { font-size: 14px; }
+}
