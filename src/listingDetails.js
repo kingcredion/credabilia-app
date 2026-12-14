@@ -22,6 +22,8 @@ export function listingDetails(input = {}, category) {
   if (tags.length > 8 || tags.some(tag => tag.length > 40)) throw new Error('Use up to eight tags, each under 40 characters.');
   return { attributes, tags };
 }
+const searchable = text => String(text).toLowerCase().replace(/[\u2018\u2019]/g, "'");
 export function listingMatches(item, query) {
-  return [item.title, item.description, ...Object.values(item.attributes || {}), ...(item.tags || [])].join(' ').toLowerCase().includes(query.trim().toLowerCase());
+  const haystack = searchable([item.title, item.description, ...Object.values(item.attributes || {}), ...(item.tags || [])].join(' '));
+  return searchable(query).trim().split(/\s+/).every(word => haystack.includes(word));
 }

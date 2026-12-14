@@ -31,3 +31,18 @@ export function captureListIntent(win = window) {
     return true;
   } catch { return false; }
 }
+
+// A signed-out tap on "Create a listing" or "Bulk list" leaves the same note, plus which form to open. Closing the sign-in box drops it,
+// so it cannot pop up later for someone who only signed in to buy.
+const TAPPED_KEY = 'credabilia-list-intent-form';
+const TAPPED_FORMS = ['create', 'bulk-create'];
+export function rememberTappedListing(form, win = window) {
+  if (!TAPPED_FORMS.includes(form)) return;
+  try { win.localStorage.setItem(LIST_INTENT_KEY, String(Date.now())); win.localStorage.setItem(TAPPED_KEY, form); } catch { /* private window: they tap again after signing in */ }
+}
+export function takeTappedListing(win = window) {
+  try { const form = win.localStorage.getItem(TAPPED_KEY); win.localStorage.removeItem(TAPPED_KEY); return TAPPED_FORMS.includes(form) ? form : 'create'; } catch { return 'create'; }
+}
+export function forgetTappedListing(win = window) {
+  try { if (!win.localStorage.getItem(TAPPED_KEY)) return; win.localStorage.removeItem(TAPPED_KEY); win.localStorage.removeItem(LIST_INTENT_KEY); } catch { /* nothing stored */ }
+}

@@ -6,20 +6,24 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import { startClarity } from './clarity.js';
 import { startMetaPixel } from './metaPixel.js';
 import { startGa4 } from './ga4.js';
+import { isStaffDevice, markStaffDevice } from './ownTraffic.js';
 import './theme.css';
 import './styles.css';
 import './branding.css';
 import './showroom.css';
 
 // Vercel Web Analytics: cookieless page-view counts, loaded only on the real sites (not localhost, previews or the native apps).
-if (/^(www\.)?credabilia\.(com|app)$/.test(window.location.hostname)) inject();
+if (/^(www\.)?credabilia\.(com|app)$/.test(window.location.hostname)) inject({ beforeSend: event => isStaffDevice() ? null : event });
+// Our own devices are left out of every count (see src/ownTraffic.js).
+const staff = isStaffDevice();
+if (staff) markStaffDevice();
 // Microsoft Clarity session recordings (real sites only; see src/clarity.js for who is excluded).
-startClarity();
+if (!staff) startClarity();
 // Meta (Instagram) pixel: real sites only, off in Europe and for Global Privacy Control, and does nothing until its ID is set (see src/metaPixel.js).
-startMetaPixel();
+if (!staff) startMetaPixel();
 // Google Analytics 4: real sites only, off in Europe and for Global Privacy Control (see src/ga4.js).
-startGa4();
-const collectSpeedInsights = import.meta.env.PROD && /^(www\.)?credabilia\.com$/.test(window.location.hostname);
+if (!staff) startGa4();
+const collectSpeedInsights = !staff && import.meta.env.PROD && /^(www\.)?credabilia\.com$/.test(window.location.hostname);
 
 // The seller landing page (credabilia.app root and /sell) is a simple page: it loads on its own, without the ~700 KB marketplace code that every other page needs.
 const isSellRoute = (isSellHost(window.location.hostname) && window.location.pathname === '/') || window.location.pathname === '/sell';
