@@ -242,6 +242,20 @@ function PickupStationPicker({ value, onSelect, disabled }) {
   </div>;
 }
 
+function assembleListingDescription(sections) {
+  const groups=[['item','Item details'],['certificate','Certificate details']];
+  return groups.flatMap(([kind,heading])=>{
+    const bullets=[...new Set(Object.values(sections).filter(section=>section.kind===kind).map(section=>section.text.trim()).filter(Boolean))];
+    return bullets.length?[heading,...bullets.map(text=>'• '+text.replace(/^[•–-]\s*/,''))]:[];
+  }).join('\n');
+}
+
+function ListingDescription({text}) {
+  const lines=String(text||'').split('\n');
+  if(!lines.some(line=>line==='Item details' || line==='Certificate details')) return <p>{text}</p>;
+  return <div className="listing-description">{lines.map((line,index)=>line==='Item details'||line==='Certificate details'?<p key={index}><strong>{line}</strong></p>:<p key={index}>{line}</p>)}</div>;
+}
+
 function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress, onPause, previousItems, onEditPrevious }) {
   const [step,setStep]=useState(relistFrom || bulkPhoto ? 'form' : 'photo');
   const [processingPhoto,setProcessingPhoto]=useState(false);
@@ -257,16 +271,17 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   const [notes,setNotes]=useState(''),[drafting,setDrafting]=useState(false),[pendingDraft,setPendingDraft]=useState(null);
   const [draftApplied,setDraftApplied]=useState(false),[draftNote,setDraftNote]=useState('');
   const [copyingPhotos,setCopyingPhotos]=useState(false);
-  const [signatureAi,setSignatureAi]=useState(null),[reviewingSignature,setReviewingSignature]=useState(false);
   const [pickupEnabled,setPickupEnabled]=useState(false),[pickupStationId,setPickupStationId]=useState('');
   const [weightOz,setWeightOz]=useState('');
   const [dims,setDims]=useState({length_in:'',width_in:'',height_in:''});
   const sizeHint=value=>formatLength(value) && <small className="weight-readout">= {formatLength(value)}</small>;
   const [fit,setFit]=useState(null); // {fit:'clear'|'unsure'|'unrelated', reason} from the last AI draft, or null if never drafted
   const formRef=useRef(null);
-  const working=busy||uploading||analyzing||drafting||copyingPhotos||reviewingSignature||processingPhoto||resuming||discarding;
+  const lastAiDescription=useRef(null);
+  const descriptionSections=useRef({});
+  const working=busy||uploading||analyzing||drafting||copyingPhotos||processingPhoto||resuming||discarding;
   // While something is still running the publish button is off. Say what, so a click that does nothing is never a mystery.
-  const waitingReason=busy?'':uploading?'Photos are still uploading':processingPhoto?'King Credion is reading your photo':drafting?'AI is drafting the details':copyingPhotos?'Photos are being copied':reviewingSignature?'The signature is being reviewed':analyzing?'The certificate is being read':(resuming||discarding)?'One moment':'';
+  const waitingReason=busy?'':uploading?'Photos are still uploading':processingPhoto?'King Credion is reading your photo':drafting?'AI is drafting the details':copyingPhotos?'Photos are being copied':analyzing?'The certificate is being read':(resuming||discarding)?'One moment':'';
   const [tried,setTried]=useState(false), errorRef=useRef(null);
   // A form error appears next to the publish button, which can be off screen after scrolling: bring it into view, and put the cursor on the field it is about.
   useEffect(()=>{ if(error) errorRef.current?.scrollIntoView?.({block:'center',behavior:'smooth'}); },[error]);
@@ -274,18 +289,10 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   function pointAtField(message){ const key=Object.keys(errorField).find(prefix=>message.startsWith(prefix)); if(!key) return; const target=document.getElementById(errorField[key])||formRef.current?.elements?.namedItem(errorField[key]); target?.focus?.({preventScroll:false}); }
   const certificates=media.filter(asset=>asset.kind==='certificate');
   const signaturePhoto=media.find(asset=>asset.kind==='signature');
-  const [subjectTick,setSubjectTick]=useState(0); // bumps when the signed-by name is entered or filled in, so the signature review can start
-  const reviewedSubject=useRef(''); // the name the current signature review was run with
   async function analyze() {
     setAnalyzing(true);setError('');setSuggestion(null);
     try {const result=await service.extractCertificate(certificates[0].path);setSuggestion(certificateSuggestion(result));}
     catch(err){setError(err.message);}finally{setAnalyzing(false);}
-  }
-  async function reviewSignature() {
-    setReviewingSignature(true);setError('');
-    const signer=String(formRef.current?.elements.namedItem('attribute:subject')?.value||'').trim();reviewedSubject.current=signer;
-    try {const result=await service.analyzeSignature(signaturePhoto.path,signer);setSignatureAi(result);}
-    catch(err){setError(err.message);}finally{setReviewingSignature(false);}
   }
   // Vision models are consistently better at pointing at roughly *where* something is than at
   // drawing a tight, correctly-centered box around it -- so instead of trusting the box's own
@@ -339,7 +346,8 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
     if(bgResult.status==='fulfilled') { currentPhoto=bgResult.value; setMedia([currentPhoto]); }
     if(draftResult.status==='fulfilled') {
       const result=draftResult.value;
-      applyDraftResult(result);
+      descriptionSections.current={[currentPhoto.path]:{kind:'item',text:result.description||''}};
+      applyDraftResult({...result,description:assembleListingDescription(descriptionSections.current)});
       if(result.signature?.found && result.signature.box) {
         // Best-effort and silent -- a failed auto-crop just means no signature photo got added,
         // same as if none was detected; the seller can still add one manually.
@@ -374,22 +382,47 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   // Manual re-run from inside the full form (after adding notes, or swapping the main photo) --
   // failures surface like any other action here, unlike the quiet step-1 attempt above.
   async function draftListing() {
-    const photo=media.find(asset=>asset.kind==='item');
-    if(!photo) return;
-    setDrafting(true);setError('');
-    try {
-      const result=await service.draftListing({notes,photoPath:photo.path});
-      applyDraftResult(result);
-      if(result.signature?.found && result.signature.box && !media.some(asset=>asset.kind==='signature')) {
-        try {
-          const cropped=await cropSignatureFromPhoto(photo.url,result.signature.box);
-          const sigAsset=await service.uploadImage(cropped,'signature');
-          setMedia(prev=>[...prev.filter(x=>x.kind!=='signature'),sigAsset]);
-        } catch {}
-      }
+    await refreshDescription(media, true);
+  }
+  async function refreshDescription(nextMedia, regenerate=false) {
+    const field=formRef.current?.elements.namedItem('description');
+    const photo=nextMedia.find(asset=>asset.kind==='item');
+    if(!field || !photo) return;
+    const previous=field.value;
+    if(!regenerate && previous && previous!==lastAiDescription.current) {
+      setDraftNote('Your edited description is preserved. Use Regenerate with AI to incorporate the updated photos.');
+      return;
     }
-    catch(err){ setError(err.message); }
-    finally{ setDrafting(false); }
+    setDrafting(true);
+    try {
+      const sections=regenerate?{}:{...descriptionSections.current};
+      const currentPaths=new Set(nextMedia.map(asset=>asset.path));
+      for(const path of Object.keys(sections)) if(!currentPaths.has(path)) delete sections[path];
+      if(!regenerate && !sections[photo.path] && media[0]?.kind==='item' && media[0].path!==photo.path && photo.path.endsWith('.png') && descriptionSections.current[media[0].path]) {
+        sections[photo.path]=descriptionSections.current[media[0].path];
+      }
+      for(const asset of nextMedia.filter(asset=>asset.kind!=='signature')) {
+        if(sections[asset.path]) continue;
+        const primary=asset.path===photo.path;
+        const result=await service.draftListing({notes,photoPath:asset.path,sectionKind:primary?undefined:asset.kind,itemContext:primary?undefined:assembleListingDescription(sections)});
+        sections[asset.path]={kind:asset.kind,text:result.description||''};
+        if(primary && regenerate) {
+          applyDraftResult({...result,description:''});
+        }
+      }
+      const description=assembleListingDescription(sections);
+      if(field.value===previous) {
+        field.value=description;
+        descriptionSections.current=sections;
+        lastAiDescription.current=description;
+        setDraftNote('');
+        setDraftApplied(!!description);
+      } else {
+        setDraftNote('Your edited description is preserved. Use Regenerate with AI to incorporate the updated photos.');
+      }
+    } catch {
+      setDraftNote('AI could not update the description. Use Regenerate with AI to try again.');
+    } finally { setDrafting(false); }
   }
   // Resuming re-signs the saved paths (a stored signed URL could easily be past its 1-hour expiry
   // by the time someone comes back) rather than trusting whatever was saved alongside them.
@@ -403,7 +436,8 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
       setListingType(draftPrompt.listingType==='auction' ? 'auction' : 'fixed');
       setNotes(draftPrompt.notes || '');
       setCertificate(draftPrompt.certificate || {});
-      setSignatureAi(draftPrompt.signatureAi || null);
+      lastAiDescription.current=draftPrompt.lastAiDescription ?? null;
+      descriptionSections.current=draftPrompt.descriptionSections || {};
       setPendingResume(draftPrompt.form || {});
       setDraftPrompt(null);
       setStep('form');
@@ -424,24 +458,15 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
     if(!pendingDraft || step!=='form') return;
     const form=formRef.current;
     if(pendingDraft.title) form.elements.namedItem('title').value=pendingDraft.title;
-    if(pendingDraft.description) form.elements.namedItem('description').value=pendingDraft.description;
+    if(pendingDraft.description) {
+      form.elements.namedItem('description').value=pendingDraft.description;
+      lastAiDescription.current=pendingDraft.description;
+    }
     for(const [key,value] of Object.entries(pendingDraft.attributes)) { const field=form?.elements.namedItem('attribute:'+key); if(field) field.value=value; }
     const tagsField=form?.elements.namedItem('tags');
     if(tagsField && pendingDraft.tags.length) tagsField.value=pendingDraft.tags.join(', ');
     setPendingDraft(null);
-    setSubjectTick(t=>t+1);
   }, [pendingDraft, step]);
-  // Fires automatically the moment a signature photo exists with no opinion yet -- no seller click
-  // required. Declared after the pendingDraft-apply effect above so, within the same render commit
-  // (auto-crop sets both media and step together), the AI-drafted subject field is already written
-  // into the DOM before this reads it. Re-fires whenever signatureAi is cleared (MediaPicker's
-  // onChange resets it on any media change), so swapping in a new signature photo tries again too.
-  useEffect(() => {
-    // Wait for the signer's name: the review compares against that person's signatures, and the name is required anyway.
-    const signer=String(formRef.current?.elements.namedItem('attribute:subject')?.value||'').trim();
-    if(!signaturePhoto || signatureAi || reviewingSignature || !signer) return;
-    reviewSignature();
-  }, [signaturePhoto?.path, signatureAi, reviewingSignature, subjectTick]);
   useEffect(() => {
     if(!pendingResume || step!=='form') return;
     const form=formRef.current;
@@ -491,7 +516,7 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
     // background-removal call. Relist is excluded: it re-copies a fresh set of photos every time
     // it's opened (its own useEffect above) and never gets a resume prompt, so its copies would
     // just orphan silently in storage instead -- keep the original delete-on-close for that path.
-    if(!relistFrom && !bulkPhoto && media.length) saveListingDraft({media,listingCategory,listingType,notes,certificate,signatureAi,form:readFormValues(formRef.current)});
+    if(!relistFrom && !bulkPhoto && media.length) saveListingDraft({media,listingCategory,listingType,notes,certificate,form:readFormValues(formRef.current),lastAiDescription:lastAiDescription.current,descriptionSections:descriptionSections.current});
     else if(relistFrom || bulkPhoto) for(const asset of media) await service.removeImage(asset.path).catch(()=>{});
     onClose();
   }
@@ -521,10 +546,7 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
       const attributes = Object.fromEntries(Object.entries(form).filter(([key])=>key.startsWith('attribute:')).map(([key,value])=>[key.slice(10),value]));
       const signedBy = String(attributes.subject || '').trim();
       if (signaturePhoto && !signedBy) throw new Error('Enter who signed it. A name is needed for every signed item.');
-      // The review was run with whatever name was typed at the time; if the name changed since, review again so the note is about the right person.
-      let opinion = signatureAi;
-      if (signaturePhoto && signedBy && reviewedSubject.current !== signedBy) { try { opinion = await service.analyzeSignature(signaturePhoto.path, signedBy); } catch { /* keep the earlier opinion */ } }
-      const id = await service.createListing({ ...form, attributes, ...certificate, media: finalMedia, price_cents: priceInCents(form.price), listing_type: listingType, auction_days: form.auction_days, signature_ai_label: opinion?.label, signature_ai_note: opinion?.note, needs_review: fit?.fit==='unrelated' || fit?.fit==='unsure', needs_review_reason: fit?.reason||null });
+      const id = await service.createListing({ ...form, attributes, ...certificate, media: finalMedia, price_cents: priceInCents(form.price), listing_type: listingType, auction_days: form.auction_days, needs_review: fit?.fit==='unrelated' || fit?.fit==='unsure', needs_review_reason: fit?.reason||null });
       clearListingDraft();
       // Best-effort: the seller's statement is recorded against the new listing.
       service.attestAuthenticity(id).catch(err => console.warn('Could not record the seller statement:', err.message));
@@ -573,12 +595,11 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
       <div className="bulk-form-wrap">
       {bulkPhoto && processingPhoto && <div className="bulk-scan-overlay" role="status" aria-label="King Credion is drafting this listing"><div className="bulk-scan-card"><img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="240px" width="480" height="480" alt=""/><p className="scan-status">Reading this photo…</p></div></div>}
       <label>Item title<input name="title" placeholder="What are you sharing?" minLength={4} maxLength={120} required autoFocus/></label>
-      <label>Signed by <span className="optional">{signaturePhoto?'required':'optional'}</span><SignedByInput required={!!signaturePhoto} onCommit={()=>setSubjectTick(t=>t+1)}/></label>
-      <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setSuggestion(null);setConfirmed(false);setSignatureAi(null);}} busy={working} onBusy={setUploading} onError={setError}/>
-      {signaturePhoto ? <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="" width="32" height="32"/>King Credion's signature opinion</h3>
+      <label>Signed by <span className="optional">{signaturePhoto?'required':'optional'}</span><SignedByInput required={!!signaturePhoto}/></label>
+      <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setSuggestion(null);setConfirmed(false);void refreshDescription(next);}} busy={working} onBusy={setUploading} onError={setError}/>
+      {signaturePhoto ? <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="" width="32" height="32"/>Signature spotted</h3>
         <p className="field-note-caution">If AI spotted this automatically and it isn't actually a signature, remove the photo above in the Signature close-up section.</p>
-        {reviewingSignature && <p role="status" className="field-note">Reviewing signature…</p>}
-        {signatureAi && <p className="field-note">{LABELS_AI[signatureAi.label]} — {signatureAi.note}</p>}
+        <SignatureLibraryNotice/>
       </div> : <p className="field-note">Signed and unsigned collectibles are both welcome — leave the signature close-up blank if this item isn't signed.</p>}
       {fit && <p className="field-note">This may need a quick review before it's visible to buyers — {fit.reason || "it didn't clearly look like a collectible."} You can still publish; add more detail above first if that would help.</p>}
       </div>
@@ -753,26 +774,9 @@ function EditListing({item:currentItem,onClose,onSaved}) {
   const [media,setMedia]=useState(item.media||[]),[mediaTouched,setMediaTouched]=useState(false);
   const [certificate,setCertificate]=useState({certificate_issuer:item.certificate_issuer||'',certificate_number:item.certificate_number||'',certificate_company:item.certificate_company||''});
   const [confirmed,setConfirmed]=useState(true);
-  const [signatureAi,setSignatureAi]=useState(item.signature_ai_label?{label:item.signature_ai_label,note:item.signature_ai_note}:null),[reviewingSignature,setReviewingSignature]=useState(false);
   const reviewed=item.audit_count>0;
-  const working=saving||uploading||reviewingSignature;
+  const working=saving||uploading;
   const signaturePhoto=media.find(asset=>asset.kind==='signature');
-  async function reviewSignature() {
-    setReviewingSignature(true);setError('');
-    // item.id makes this a post-publish call -- the edge function validates the path against the
-    // listing's own signature media row (not the caller's uid) and writes the result itself via a
-    // service-role, write-once RPC, so re-triggering here can never overwrite an already-set opinion.
-    try {const result=await service.analyzeSignature(signaturePhoto.path,item.attributes?.subject,item.id);setSignatureAi(result);}
-    catch(err){setError(err.message);}finally{setReviewingSignature(false);}
-  }
-  // Auto-fires when a signature photo exists but item.signature_ai_label was never set (automatic
-  // trigger failed at creation, or the photo is newly added during this edit) -- no manual retry.
-  // If item.signature_ai_label was already set, signatureAi starts non-null (see useState above)
-  // and this never fires, matching "no one else can trigger" once an opinion is permanent.
-  useEffect(() => {
-    if(!signaturePhoto || signatureAi || reviewingSignature || !item.attributes?.subject) return; // the review needs the signer's name, which is saved with the listing
-    reviewSignature();
-  }, [signaturePhoto?.path, signatureAi, reviewingSignature]);
   const certificateChanged=certificate.certificate_issuer!==(item.certificate_issuer||'')||certificate.certificate_number!==(item.certificate_number||'')||certificate.certificate_company!==(item.certificate_company||'');
   async function submit(event) {
     event.preventDefault();if(working)return;
@@ -813,11 +817,9 @@ function EditListing({item:currentItem,onClose,onSaved}) {
       <SaleFormatSwitch item={item} onChanged={onSaved}/>
       <label>Description<textarea name="description" defaultValue={item.description} required minLength={20} maxLength={4000}/></label>
       <label>Evidence notes<textarea name="evidence" defaultValue={item.evidence} maxLength={2000}/></label>
-      <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setMediaTouched(true);if(!item.signature_ai_label)setSignatureAi(null);}} busy={working} onBusy={setUploading} onError={setError}/>
-      {signaturePhoto && <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="" width="32" height="32"/>King Credion's signature opinion</h3>
-        {reviewingSignature && <p role="status" className="field-note">Reviewing signature…</p>}
-        {signatureAi && <p className="field-note">{LABELS_AI[signatureAi.label]} — {signatureAi.note}</p>}
-        {!reviewingSignature && !signatureAi && <p className="field-note">King Credion has not given an opinion on this signature yet.</p>}
+      <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setMediaTouched(true);}} busy={working} onBusy={setUploading} onError={setError}/>
+      {signaturePhoto && <div className="evidence-box"><h3 className="king-heading"><img className="king-icon" src="/brand/king-credion-assistant-v4-192.webp" alt="" width="32" height="32"/>Signature close-up</h3>
+        {item.signature_ai_label ? <KingOpinion label={item.signature_ai_label} note={item.signature_ai_note}/> : <SignatureLibraryNotice/>}
       </div>}
       <CertificateFields value={certificate} onChange={value=>{setCertificate(value);setConfirmed(false);}} disabled={working}/>
       {certificate.certificate_issuer && certificateChanged && <label className="certificate-confirm"><input type="checkbox" checked={confirmed} onChange={event=>setConfirmed(event.target.checked)} required disabled={working}/>I checked the company and number against my certificate.</label>}
@@ -2241,6 +2243,10 @@ function KingOpinion({ label, note }) {
 
 function AuditQueue({ items, session, profile, onNeedLogin, onAudited, focusItemId, onFocused }) {
   // Deep-linked from an item's own detail page ("Audit this item") -- move that item to the
+function SignatureLibraryNotice() {
+  return <p className="field-note">A possible signature is pictured. King Credion’s reference library is still growing, so signature opinions are limited for now.</p>;
+}
+
   // front of the queue once, so the person lands on the exact item they came from instead of
   // whatever happened to be first. A plain useState(items) would ignore focusItemId entirely.
   const [queue, setQueue] = useState(() => {
@@ -2299,7 +2305,7 @@ function AuditQueue({ items, session, profile, onNeedLogin, onAudited, focusItem
       <span className="pill">{current.category}</span>
       <h3>{current.title}</h3>
       <p className="detail-price">{money(current.price_cents)}</p>
-      <p>{current.description}</p>
+      <ListingDescription text={current.description}/>
       <p className="field-note">{current.evidence || 'No evidence notes provided.'}</p>
     </div>
     <div className="form-row">
@@ -2308,7 +2314,7 @@ function AuditQueue({ items, session, profile, onNeedLogin, onAudited, focusItem
         {signaturePhoto ? <>
           <PhotoGallery service={service} media={current.media} kind="signature" title={current.title}/>
           {current.signature_ai_label ? <KingOpinion label={current.signature_ai_label} note={current.signature_ai_note}/> : <>
-            <p className="field-note">King Credion has not given an opinion on this signature yet.</p>
+            <SignatureLibraryNotice/>
             {profile?.can_audit && <button type="button" className="text-button" onClick={getSignatureOpinion} disabled={signatureBusy}>{signatureBusy ? 'Reviewing…' : 'Get AI opinion'}</button>}
             {signatureError && <p role="alert" className="error">{signatureError}</p>}
           </>}
@@ -3064,10 +3070,10 @@ export default function App() {
           {own && selected.status==='needs_review' && <p className="field-note">Only visible to you right now — this needs a quick review before buyers can see it. {selected.needs_review_reason || "It didn't clearly look like a collectible."} Edit it to add more detail and resubmit.</p>}
           {own && profile?.can_sell && <button className="text-button" onClick={()=>setModal('edit')}>Edit listing</button>}
           {own && profile?.can_sell && <DeleteListingButton item={selected} onDeleted={()=>{setSelectedId(null);setNotice('Your listing has been deleted.');refresh();}}/>}
-          <div className="detail-grid item-layout"><div className="detail-media"><div className="detail-photo"><ReservedPhoto reserved={selected.status === 'pending' && !buyRequests.some(r => r.listing_id === selected.id)}><LockedPhoto locked={listingLocked(selected)}>{selected.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={selected.id} media={selected.media} title={selected.title}/> : <ItemArt kind={selected.artwork} category={selected.category} large/>}</LockedPhoto></ReservedPhoto></div><ListingVideo key={selected.id+'video'} item={selected} service={service} isOwner={!!own} onChanged={refresh}/><div className="detail-proof"><PhotoGallery service={service} key={selected.id+'cert'} media={selected.media} kind="certificate" title={selected.title}/>{selected.media?.some(asset=>asset.kind==='signature') && <div className="evidence-box"><p className="field-note">Signature close-up</p><PhotoGallery service={service} key={selected.id+'sig'} media={selected.media} kind="signature" title={selected.title}/>{selected.signature_ai_label ? <KingOpinion label={selected.signature_ai_label} note={selected.signature_ai_note}/> : <p className="field-note">King Credion has not given an opinion on this signature yet.</p>}</div>}</div></div><section className="item-info"><span className="pill">{selected.category}</span>{selected.king_collection && <span className="king-badge"><Crown size={12}/>King's Collection</span>}<div className="item-title-row"><h1>{selected.title}</h1><button type="button" className="text-button item-share" onClick={() => shareItem(selected)}><Share2 size={16}/>Share</button></div>{selected.attributes?.subject && selected.media?.some(asset=>asset.kind==='signature') && <p className="signer-badge"><img className="signed-by-quill" src="/brand/signed-by-quill-v2-600.webp" alt="" aria-hidden="true"/> Signed by {selected.attributes.subject}</p>}<p className="seller-name">Shared by {selected.seller_slug ? <a className="seller-link" href={profilePath(selected.seller_slug)} onClick={openProfileLink(selected.seller_slug)}><Avatar name={selected.seller_name} url={selected.seller_avatar_url} size={22}/>{selected.seller_name}</a> : selected.seller_name}{selected.seller_rating_count > 0 && <> · <RatingStars value={selected.seller_rating_avg} count={selected.seller_rating_count}/></>} · Member since {new Date(selected.seller_member_since).getFullYear()}{selected.seller_sales_count > 0 && <> · {selected.seller_sales_count} {selected.seller_sales_count === 1 ? 'sale' : 'sales'}</>}</p>{selected.trusted_dealer && <DealerBadge className="dealer-badge-row"/>}<SellerReviewsPeek key={`seller-reviews-${selected.id}`} listingId={selected.id} count={selected.seller_rating_count} service={service}/>{!(giveaway && selected.id === giveaway.listing_id) && <p className="detail-price">{money(selected.price_cents)}</p>}{selected.listing_type==='auction' && <p className="field-note">{selected.bid_count===0 ? 'Starting bid · ' : 'Current bid · '}{selected.bid_count} {selected.bid_count===1?'bid':'bids'} · {auctionClock(selected)}</p>}{isAdminUser && selected.king_collection && <GiveawayItemControl item={selected} giveaway={giveaway} service={service} onChanged={() => { loadGiveaway(); refresh(); }}/>}{giveaway && selected.id === giveaway.listing_id ? null : !own && <ItemActions item={selected} session={session} service={service} busy={busy} request={myRequest} onCheckout={()=>setModal('checkout-address')} onRequestToBuy={requestToBuy} onMessage={messageSeller} onSignIn={()=>setModal('login')} onBid={refresh}/>}{!own && !(giveaway && selected.id === giveaway.listing_id) && <BuyAssurance item={selected}/>}{session && !own && <button type="button" className="text-button item-save" aria-pressed={favoriteIds.includes(selected.id)} onClick={()=>toggleFavorite(selected.id)}><Heart size={16} fill={favoriteIds.includes(selected.id) ? 'currentColor' : 'none'}/>{favoriteIds.includes(selected.id) ? 'Saved' : 'Save to collection'}</button>}<p>{selected.description}</p>{session && !own && <div className="item-safety"><ReportButton targetType="listing" targetId={selected.id} label="Report listing"/><BlockSellerButton sellerId={selected.seller_id}/></div>}<div className="item-more">{selected.pickup_enabled && <PickupMeetup station={selected.pickup_station}/>}<ListingDetailSummary item={selected}/><div className="evidence-box"><h3><ShieldCheck size={18}/>Evidence notes</h3><p>{selected.evidence || 'No evidence has been provided yet. Ask for more information before reaching a conclusion.'}</p></div><CertificateDetails item={selected}/><CredibilityDetails item={selected} service={service} session={session} own={own} auditedLabel={previousAudit ? LABELS[previousAudit.verdict] : null} onAudit={()=>auditItem(selected.id)}/><ItemHistory key={selected.id+selected.version} item={selected} service={service}/><TriviaPanel key={selected.id} item={selected} service={service} signedIn={!!session}/><p className="field-note">Community assessments are opinions, not professional authentication.</p></div></section></div>
+          <div className="detail-grid item-layout"><div className="detail-media"><div className="detail-photo"><ReservedPhoto reserved={selected.status === 'pending' && !buyRequests.some(r => r.listing_id === selected.id)}><LockedPhoto locked={listingLocked(selected)}>{selected.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={selected.id} media={selected.media} title={selected.title}/> : <ItemArt kind={selected.artwork} category={selected.category} large/>}</LockedPhoto></ReservedPhoto></div><ListingVideo key={selected.id+'video'} item={selected} service={service} isOwner={!!own} onChanged={refresh}/><div className="detail-proof"><PhotoGallery service={service} key={selected.id+'cert'} media={selected.media} kind="certificate" title={selected.title}/>{selected.media?.some(asset=>asset.kind==='signature') && <div className="evidence-box"><p className="field-note">Signature close-up</p><PhotoGallery service={service} key={selected.id+'sig'} media={selected.media} kind="signature" title={selected.title}/>{selected.signature_ai_label ? <KingOpinion label={selected.signature_ai_label} note={selected.signature_ai_note}/> : <SignatureLibraryNotice/>}</div>}</div></div><section className="item-info"><span className="pill">{selected.category}</span>{selected.king_collection && <span className="king-badge"><Crown size={12}/>King's Collection</span>}<div className="item-title-row"><h1>{selected.title}</h1><button type="button" className="text-button item-share" onClick={() => shareItem(selected)}><Share2 size={16}/>Share</button></div>{selected.attributes?.subject && selected.media?.some(asset=>asset.kind==='signature') && <p className="signer-badge"><img className="signed-by-quill" src="/brand/signed-by-quill-v2-600.webp" alt="" aria-hidden="true"/> Signed by {selected.attributes.subject}</p>}<p className="seller-name">Shared by {selected.seller_slug ? <a className="seller-link" href={profilePath(selected.seller_slug)} onClick={openProfileLink(selected.seller_slug)}><Avatar name={selected.seller_name} url={selected.seller_avatar_url} size={22}/>{selected.seller_name}</a> : selected.seller_name}{selected.seller_rating_count > 0 && <> · <RatingStars value={selected.seller_rating_avg} count={selected.seller_rating_count}/></>} · Member since {new Date(selected.seller_member_since).getFullYear()}{selected.seller_sales_count > 0 && <> · {selected.seller_sales_count} {selected.seller_sales_count === 1 ? 'sale' : 'sales'}</>}</p>{selected.trusted_dealer && <DealerBadge className="dealer-badge-row"/>}<SellerReviewsPeek key={`seller-reviews-${selected.id}`} listingId={selected.id} count={selected.seller_rating_count} service={service}/>{!(giveaway && selected.id === giveaway.listing_id) && <p className="detail-price">{money(selected.price_cents)}</p>}{selected.listing_type==='auction' && <p className="field-note">{selected.bid_count===0 ? 'Starting bid · ' : 'Current bid · '}{selected.bid_count} {selected.bid_count===1?'bid':'bids'} · {auctionClock(selected)}</p>}{isAdminUser && selected.king_collection && <GiveawayItemControl item={selected} giveaway={giveaway} service={service} onChanged={() => { loadGiveaway(); refresh(); }}/>}{giveaway && selected.id === giveaway.listing_id ? null : !own && <ItemActions item={selected} session={session} service={service} busy={busy} request={myRequest} onCheckout={()=>setModal('checkout-address')} onRequestToBuy={requestToBuy} onMessage={messageSeller} onSignIn={()=>setModal('login')} onBid={refresh}/>}{!own && !(giveaway && selected.id === giveaway.listing_id) && <BuyAssurance item={selected}/>}{session && !own && <button type="button" className="text-button item-save" aria-pressed={favoriteIds.includes(selected.id)} onClick={()=>toggleFavorite(selected.id)}><Heart size={16} fill={favoriteIds.includes(selected.id) ? 'currentColor' : 'none'}/>{favoriteIds.includes(selected.id) ? 'Saved' : 'Save to collection'}</button>}<ListingDescription text={selected.description}/>{session && !own && <div className="item-safety"><ReportButton targetType="listing" targetId={selected.id} label="Report listing"/><BlockSellerButton sellerId={selected.seller_id}/></div>}<div className="item-more">{selected.pickup_enabled && <PickupMeetup station={selected.pickup_station}/>}<ListingDetailSummary item={selected}/><div className="evidence-box"><h3><ShieldCheck size={18}/>Evidence notes</h3><p>{selected.evidence || 'No evidence has been provided yet. Ask for more information before reaching a conclusion.'}</p></div><CertificateDetails item={selected}/><CredibilityDetails item={selected} service={service} session={session} own={own} auditedLabel={previousAudit ? LABELS[previousAudit.verdict] : null} onAudit={()=>auditItem(selected.id)}/><ItemHistory key={selected.id+selected.version} item={selected} service={service}/><TriviaPanel key={selected.id} item={selected} service={service} signedIn={!!session}/><p className="field-note">Community assessments are opinions, not professional authentication.</p></div></section></div>
         </> : ownedItem ? <>
           <button className="back-button" onClick={() => setSelectedId(null)}><ArrowLeft size={17}/>Back to listings</button>
-          <div className="detail-grid"><div>{ownedItem.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={ownedItem.id} media={ownedItem.media} title={ownedItem.title}/> : <ItemArt category={ownedItem.category} large/>}<PhotoGallery service={service} key={ownedItem.id+'cert'} media={ownedItem.media} kind="certificate" title={ownedItem.title}/>{ownedItem.media?.some(asset=>asset.kind==='signature') && <div className="evidence-box"><p className="field-note">Signature close-up</p><PhotoGallery service={service} key={ownedItem.id+'sig'} media={ownedItem.media} kind="signature" title={ownedItem.title}/>{ownedItem.signature_ai_label ? <KingOpinion label={ownedItem.signature_ai_label} note={ownedItem.signature_ai_note}/> : <p className="field-note">King Credion has not given an opinion on this signature yet.</p>}</div>}</div><section className="item-info"><span className="pill">{ownedItem.category}</span><h1>{ownedItem.title}</h1>{ownedItem.attributes?.subject && ownedItem.media?.some(asset=>asset.kind==='signature') && <p className="signer-badge"><img className="signed-by-quill" src="/brand/signed-by-quill-v2-600.webp" alt="" aria-hidden="true"/> Signed by {ownedItem.attributes.subject}</p>}<p className="seller-name">Purchased {new Date(ownedItem.purchased_at).toLocaleDateString()}</p><p className="detail-price">{money(ownedItem.price_cents)}</p><p>{ownedItem.description}</p><ListingDetailSummary item={ownedItem}/><PurchasedItemFulfillment item={ownedItem} payout={payoutByPurchase[ownedItem.purchase_id]} onOpenMessages={openOrderConversation}/><BuyerRefundPanel item={ownedItem} onRequested={refresh}/><SellerRatingForm item={ownedItem} onRated={refresh}/><MessageThread conversationId={ownedItem.conversation_id} service={service} session={session} counterpartyLabel="seller" messageCount={ownedItem.message_count} autoOpen={focusConversationId === ownedItem.conversation_id} onFocused={() => setFocusConversationId(null)} onRead={refresh} pickupStation={ownedItem.fulfillment_method === 'pickup' ? ownedItem.pickup_station : null}/><CertificateDetails item={ownedItem}/><button className="primary" onClick={()=>setModal('relist')}><RefreshCw size={16}/>Relist this item</button></section></div>
+          <div className="detail-grid"><div>{ownedItem.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={ownedItem.id} media={ownedItem.media} title={ownedItem.title}/> : <ItemArt category={ownedItem.category} large/>}<PhotoGallery service={service} key={ownedItem.id+'cert'} media={ownedItem.media} kind="certificate" title={ownedItem.title}/>{ownedItem.media?.some(asset=>asset.kind==='signature') && <div className="evidence-box"><p className="field-note">Signature close-up</p><PhotoGallery service={service} key={ownedItem.id+'sig'} media={ownedItem.media} kind="signature" title={ownedItem.title}/>{ownedItem.signature_ai_label ? <KingOpinion label={ownedItem.signature_ai_label} note={ownedItem.signature_ai_note}/> : <SignatureLibraryNotice/>}</div>}</div><section className="item-info"><span className="pill">{ownedItem.category}</span><h1>{ownedItem.title}</h1>{ownedItem.attributes?.subject && ownedItem.media?.some(asset=>asset.kind==='signature') && <p className="signer-badge"><img className="signed-by-quill" src="/brand/signed-by-quill-v2-600.webp" alt="" aria-hidden="true"/> Signed by {ownedItem.attributes.subject}</p>}<p className="seller-name">Purchased {new Date(ownedItem.purchased_at).toLocaleDateString()}</p><p className="detail-price">{money(ownedItem.price_cents)}</p><ListingDescription text={ownedItem.description}/><ListingDetailSummary item={ownedItem}/><PurchasedItemFulfillment item={ownedItem} payout={payoutByPurchase[ownedItem.purchase_id]} onOpenMessages={openOrderConversation}/><BuyerRefundPanel item={ownedItem} onRequested={refresh}/><SellerRatingForm item={ownedItem} onRated={refresh}/><MessageThread conversationId={ownedItem.conversation_id} service={service} session={session} counterpartyLabel="seller" messageCount={ownedItem.message_count} autoOpen={focusConversationId === ownedItem.conversation_id} onFocused={() => setFocusConversationId(null)} onRead={refresh} pickupStation={ownedItem.fulfillment_method === 'pickup' ? ownedItem.pickup_station : null}/><CertificateDetails item={ownedItem}/><button className="primary" onClick={()=>setModal('relist')}><RefreshCw size={16}/>Relist this item</button></section></div>
         </> : pendingBuy ? <>
           <button className="back-button" onClick={() => setSelectedId(null)}><ArrowLeft size={17}/>Back to listings</button>
           <div className="detail-grid"><div>{pendingBuy.media?.some(asset=>asset.kind==='item') ? <PhotoGallery service={service} key={pendingBuy.listing_id} media={pendingBuy.media} title={pendingBuy.title}/> : <ItemArt category={pendingBuy.category} large/>}</div><section className="item-info"><span className="pill">{pendingBuy.category}</span><h1>{pendingBuy.title}</h1><p className="detail-price">{money(pendingBuy.price_cents)}</p>{pendingBuy.status === 'confirmed' ? <><p className="field-note">The seller confirmed this is still available.</p><button className="primary" disabled={busy} onClick={()=>setModal('checkout-address')}>Continue to checkout<ArrowRight size={16}/></button></> : <p role="status" className="field-note">Waiting for the seller to confirm this item is still available…</p>}</section></div>

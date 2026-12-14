@@ -145,10 +145,105 @@ test('draft handler tells the model to keep opinions out of the description and 
   const draft=async text=>{description=text;return (await (await handler(request({notes:'A signed jersey'}))).json()).description;};
 
   assert.match(instructions||(await draft('x'),instructions),/DESCRIPTION RULES/);
-  assert.match(instructions,/Never put opinions, judgments or disclaimers in the description/);
+  assert.match(instructions,/silently apply this buyer-first checklist/);
+  assert.match(instructions,/never ask the seller questions, print the checklist/);
+  assert.match(instructions,/Do not give authenticity opinions or signature judgments/);
 
   assert.equal(await draft('A red team jersey, number 10. The signature has not been validated. It is signed.'),'A red team jersey, number 10. It is signed.');
   assert.equal(await draft('Signed baseball. Authenticity is unknown. The signature appears to be genuine, but this cannot be verified.'),'Signed baseball.');
   assert.equal(await draft('Unverified autograph on a football.'),null, 'a description that is only an opinion is dropped entirely');
+  assert.equal(await draft('A certificate is pictured, but the number isn’t legible and its match to this item hasn’t been verified.'),'A certificate is pictured, but the number isn’t legible and its match to this item hasn’t been verified.');
+  assert.equal(await draft('The certificate number does not match the sticker number. The certificate match has not been verified.'),'The certificate number does not match the sticker number. The certificate match has not been verified.');
+  assert.equal(await draft('A certificate is pictured. The signature appears genuine.'),'A certificate is pictured.');
+  assert.equal(await draft('A signed baseball. No certificate was supplied for this listing.'),'A signed baseball. No certificate was supplied for this listing.');
   assert.equal(await draft('Baseball signed by the team, with a certificate of authenticity supplied by the seller.'),'Baseball signed by the team, with a certificate of authenticity supplied by the seller.', 'seller-supplied facts are not touched');
+});
+
+test('buyer-first draft request and returned evidence distinctions for matching, mismatched and missing certificates', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  const path = id + '/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jpg';
+  const cases = [
+    {
+      notes: 'Fictional test item: baseball with handwritten blue signature. Seller reports signed by Alex Example. Readable sticker T123 and certificate T123 describe the baseball signature.',
+      description: 'A baseball with a blue handwritten signature. The seller identifies the signer as Alex Example. The pictured certificate and item sticker both read T123; the document describes the baseball signature. Condition beyond the photographed area is unknown.'
+    },
+    {
+      notes: 'Fictional test item: baseball with handwritten blue signature. Sticker T123, certificate T456 describing a jersey.',
+      description: 'A baseball with a blue handwritten signature. The pictured certificate describes a jersey and its number T456 differs from the item sticker T123. The certificate match has not been verified.'
+    },
+    {
+      notes: 'Fictional test item: baseball with handwritten blue signature. No certificate supplied.',
+      description: 'A baseball with a blue handwritten signature. The signer is unknown. No certificate was supplied for this listing.'
+    }
+  ];
+  for (const fixture of cases) {
+    const handler = createHandler({
+      env: key => key === 'OPENAI_API_KEY' ? 'test-key' : 'configured-model',
+      createClient: () => ({
+        auth: {getUser: async () => ({data: {user: {id}}})},
+        storage: {from: () => ({download: async () => ({data: new Blob([new Uint8Array([255,216,255,0])], {type:'image/jpeg'})})})},
+        rpc: async () => ({error:null})
+      }),
+      fetcher: async (url, options) => {
+        const body = JSON.parse(options.body);
+        assert.equal(body.model, 'configured-model');
+        assert.match(body.instructions, /Does the certificate clearly match this item, and what does it cover/);
+        assert.match(body.instructions, /If a certificate is unreadable, mismatched or insufficiently linked/);
+        assert.match(body.instructions, /If none is supplied, omit certificate details entirely/);
+        assert.match(body.instructions, /Do not infer authenticity, provenance, condition, grade or value/);
+        assert.equal(body.input[0].content[0].text, 'Seller notes:\n' + fixture.notes);
+        assert.equal(body.input[0].content[1].type, 'input_image');
+        assert.deepEqual(body.text.format.schema.required, ['title','description','category','attributes','tags','signature','fit','fit_reason']);
+        return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({
+          title:'Baseball',description:fixture.description,category:'Sports',attributes:{},tags:[],signature:{found:false,box:null},fit:'clear',fit_reason:null
+        })}]}]});
+      }
+    });
+    const response = await handler(new Request('https://example.test',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({notes: fixture.notes, photo_path:path})}));
+    assert.equal(response.status, 200);
+    const draft = await response.json();
+    assert.equal(draft.description, fixture.description);
+    assert.deepEqual(Object.keys(draft), ['title','description','category','attributes','tags','signature','fit','fit_reason']);
+  }
+});
+
+test('draft refresh reads the processed main image, additional views and certificate together and rejects foreign evidence', async () => {
+  const id='11111111-1111-4111-8111-111111111111';
+  const primary=id+'/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png';
+  const certificate=id+'/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.jpg';
+  const extra=id+'/cccccccc-cccc-4ccc-8ccc-cccccccccccc.jpg';
+  const downloads=[];
+  let calls=0;
+  const handler=createHandler({
+    env: ()=>'test',
+    createClient:()=>({
+      auth:{getUser:async()=>({data:{user:{id}}})},
+      storage:{from:()=>({download:async path=>{
+        downloads.push(path);
+        const png=path.endsWith('.png');
+        return {data:new Blob([new Uint8Array(png?[137,80,78,71]:[255,216,255,0])],{type:png?'image/png':'image/jpeg'})};
+      }})},
+      rpc:async()=>({error:null})
+    }),
+    fetcher:async (url,options)=>{
+      calls++;
+      const body=JSON.parse(options.body);
+      const content=body.input[0].content;
+      assert.match(body.instructions,/Recompose one cohesive description from all current photos and notes/);
+      assert.match(content[0].image_url,/^data:image\/png;base64,/);
+      assert.equal(content[1].text,'Evidence photo: additional item view');
+      assert.equal(content[3].text,'Evidence photo: certificate/documentation');
+      assert.equal(content.filter(c=>c.type==='input_image').length,3);
+      return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({
+        title:'Baseball',description:'A baseball with visible stitching. A certificate is pictured, but its number is unreadable and its match to this item has not been verified.',category:'Sports',attributes:{},tags:[],signature:{found:false,box:null},fit:'clear',fit_reason:null
+      })}]}]});
+    }
+  });
+  const request=photos=>new Request('https://example.test',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({photo_path:primary,evidence_photos:photos})});
+  const result=await handler(request([{path:extra,kind:'item'},{path:certificate,kind:'certificate'}]));
+  assert.equal(result.status,200);
+  assert.match((await result.json()).description,/match to this item has not been verified/);
+  assert.deepEqual(downloads,[primary,extra,certificate]);
+  assert.equal((await handler(request([{path:certificate.replace(id,'22222222-2222-4222-8222-222222222222'),kind:'certificate'}]))).status,403);
+  assert.equal(calls,1);
 });

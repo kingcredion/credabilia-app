@@ -255,8 +255,8 @@ export function makeService() {
       if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Certificate reading is not available yet. Enter the details manually.'); }
       return data;
     },
-    async draftListing({notes,photoPath}) {
-      const {data,error}=await invokeFn('draft-listing',{body:{notes,photo_path:photoPath}});
+    async draftListing({notes,photoPath,evidencePhotos=[],sectionKind,itemContext}) {
+      const {data,error}=await invokeFn('draft-listing',{body:{notes,photo_path:photoPath,section_kind:sectionKind,item_context:itemContext,evidence_photos:evidencePhotos.map(({path,kind})=>({path,kind}))}});
       if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'AI listing drafts are not available yet. Fill in the details manually.'); }
       return data;
     },

@@ -5,11 +5,11 @@ const FORM_FIELDS = ['title', 'description', 'price', 'evidence', 'tags', 'weigh
 // seller doesn't have to re-upload a photo or re-run (and re-pay for) AI drafting/background
 // removal. Only each photo's path+kind is kept -- signed URLs expire in an hour, so resuming
 // re-signs them fresh via service.signMediaUrls() rather than trusting a stored token.
-export function saveListingDraft({ media, listingCategory, listingType, notes, certificate, signatureAi, form }) {
+export function saveListingDraft({ media, listingCategory, listingType, notes, certificate, signatureAi, form, lastAiDescription, descriptionSections }) {
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({
       media: media.map(({ path, kind }) => ({ path, kind })),
-      listingCategory, listingType, notes, certificate, signatureAi, form,
+      listingCategory, listingType, notes, certificate, signatureAi, form, lastAiDescription, descriptionSections,
     }));
   } catch {}
 }
