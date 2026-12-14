@@ -205,7 +205,25 @@
 /* King Credion's header button: on hover, a soft gold glow that fades to nothing instead of the flat disc every other icon button gets (that disc had a hard edge in dark mode). */
 .king-credion-button:hover, .king-credion-button:focus-visible { background: radial-gradient(circle closest-side, color-mix(in srgb, var(--brand-gold) 26%, transparent) 0%, color-mix(in srgb, var(--brand-gold) 10%, transparent) 55%, transparent 100%); }
 
-/* While a listing photo is being read, King Credion's scanner grows and pulses (the same scan-pulse the bulk overlay uses); still for reduced motion. */
-.ai-photo-step-hero { transition: width .3s ease, height .3s ease; }
-.ai-photo-step-hero.scanning { width: 200px; height: 200px; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .3)); }
-@media (prefers-reduced-motion: no-preference) { .ai-photo-step-hero.scanning { animation: scan-pulse 1.6s ease-in-out infinite; } }
+/* While a listing photo is read: one card with King Credion, a filling bar and the current step, sized so it never needs scrolling on a phone. */
+.scan-card { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 360px; margin: 0 auto; box-sizing: border-box; padding: 18px 18px 20px; text-align: center; border: 1px solid var(--surface-2-border); border-radius: 18px; background: var(--surface-2); color: var(--text); }
+.scan-card img { width: min(190px, 28vh); height: min(190px, 28vh); object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .25)); }
+.scan-card strong { font-size: 17px; line-height: 1.3; }
+.scan-card p { margin: 0; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.scan-bar { width: 100%; height: 14px; padding: 2px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--brand-gold) 55%, transparent); border-radius: 999px; background: var(--surface); }
+.scan-bar span { position: relative; display: block; overflow: hidden; height: 100%; width: 6%; border-radius: 999px; background: linear-gradient(90deg, var(--brand-teal), var(--green) 55%, var(--brand-gold)); background-size: 300px 100%; animation: scan-fill 45s cubic-bezier(.2, .6, .3, 1) forwards; }
+.scan-bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .65) 50%, transparent 75%); animation: scan-shine 1.3s linear infinite; }
+@keyframes scan-fill { 0% { width: 6%; } 18% { width: 42%; } 50% { width: 74%; } 100% { width: 95%; } }
+@keyframes scan-shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) { .scan-card img { animation: scan-pulse 1.6s ease-in-out infinite; } }
+@media (prefers-reduced-motion: reduce) { .scan-bar span::after { display: none; } }
+
+/* The open conversation: time stamps, the round send button and the jump to new messages. */
+.chat-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.chat-time { display: block; align-self: center; margin: 8px 0 2px; font-size: 11px; color: var(--muted); text-align: center; }
+.message-thread .message-composer { display: flex; align-items: flex-end; gap: 8px; }
+.message-thread .message-composer label { flex: 1 1 auto; min-width: 0; margin: 0; }
+.message-thread .message-composer textarea { width: 100%; box-sizing: border-box; resize: none; }
+.message-composer button.chat-send { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; border-radius: 50%; }
+.message-thread .chat-jump { display: inline-flex; align-items: center; gap: 4px; margin: 4px auto; }
+.message-thread .chat-error { margin: 6px 0; }

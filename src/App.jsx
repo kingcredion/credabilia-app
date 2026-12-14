@@ -1,4 +1,5 @@
 import { HeroMural } from './HeroMural.jsx';
+import { ScanCard } from './ScanCard.jsx';
 import { watchForNewVersion } from './updatePrompt.js';
 import { NearMePanel, PickupMeetup } from './NearMe.jsx';
 import { nearMeListings, formatDistance, loadStationLocations } from './nearMe.js';
@@ -575,14 +576,13 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
     </div>
   </Modal>;
   if (!relistFrom && !bulkPhoto && step==='photo') return <Modal title="Create a listing" onClose={close}>
-    <div className="ai-photo-step">
-      <img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="240px" width="480" height="480" alt="" className={`ai-photo-step-hero${processingPhoto ? ' scanning' : ''}`}/>
+    {processingPhoto ? <ScanCard/> : <div className="ai-photo-step">
+      <img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="240px" width="480" height="480" alt="" className="ai-photo-step-hero"/>
       <p className="muted">AI reads your photo and drafts the listing for you — title, description, category, even a signature close-up if it spots one. Add a photo to get started; you can always fill in details yourself. Signed and unsigned collectibles are both welcome.</p>
       <img src="/brand/credabilia-jersey-photo-guide-v1-optimized.webp" alt="Example: a photo cropped too close to the item versus one showing the full item with space around it" className="ai-photo-guide"/>
-      <label>Add your main photo<input type="file" accept="image/jpeg,image/png,image/webp" disabled={processingPhoto} onChange={uploadMainPhoto}/></label>
-      {processingPhoto && <p role="status" className="field-note scan-status">Analyzing your photo…</p>}
+      <label>Add your main photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadMainPhoto}/></label>
       {error && <p role="alert" className="error">{error}</p>}
-    </div>
+    </div>}
   </Modal>;
   // Bulk mode no longer blocks the form behind a separate "scanning" screen -- the form is always
   // present and fully visible underneath; just the King Credion PNG (its own transparent
@@ -599,7 +599,7 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
     {draftNote && <p className="field-note">{draftNote} <button type="button" className="text-button" onClick={()=>setDraftNote('')}>Dismiss</button></p>}
     <form ref={formRef} onSubmit={submit} onInvalidCapture={()=>{ setTried(true); setError(current=>current||'Some details are missing. Fill in the highlighted fields, then publish again.'); }} className={`form-stack${tried?' tried':''}`}>
       <div className="bulk-form-wrap">
-      {bulkPhoto && processingPhoto && <div className="bulk-scan-overlay" role="status" aria-label="King Credion is drafting this listing"><div className="bulk-scan-card"><img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="240px" width="480" height="480" alt=""/><p className="scan-status">Reading this photo…</p></div></div>}
+      {bulkPhoto && processingPhoto && <div className="bulk-scan-overlay"><div className="bulk-scan-card"><ScanCard/></div></div>}
       <label>Item title<input name="title" placeholder="What are you sharing?" minLength={4} maxLength={120} required autoFocus/></label>
       <label>Signed by <span className="optional">{signaturePhoto?'required':'optional'}</span><SignedByInput required={!!signaturePhoto}/></label>
       <MediaPicker service={service} media={media} onChange={next=>{setMedia(next);setSuggestion(null);setConfirmed(false);void refreshDescription(next);}} busy={working} onBusy={setUploading} onError={setError}/>
