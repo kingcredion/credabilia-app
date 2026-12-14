@@ -193,9 +193,8 @@ test('the Account section\'s page tabs wrap instead of scrolling sideways, so Pr
   assert.doesNotMatch(css, /\.account-tabs\{[^}]*overflow-x:auto/);
 });
 
-test('on a phone the Account tabs are an even two-column grid', async () => {
+test('on a phone the Account tabs are an even four-column grid: two short rows, every page still visible', async () => {
   const {readFileSync} = await import('node:fs');
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /@media\(max-width:600px\)\{\s*\.account-tabs\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /\.account-tabs a:last-child:nth-child\(odd\)\{grid-column:1\/-1\}/);
+  assert.match(css, /@media\(max-width:600px\)\{\s*\.account-tabs\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });

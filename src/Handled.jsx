@@ -111,10 +111,11 @@ export function ManagedButton({ service, session }) {
 
 // Admin > Dealers: the requests waiting for a yes or no.
 export function HandledRequests({ service, onApprove }) {
-  const [list, setList] = useState([]), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const load = () => service.adminHandledRequests().then(rows => setList(rows || [])).catch(() => setList([]));
+  const [list, setList] = useState([]), [busy, setBusy] = useState(false), [error, setError] = useState(''), [broken, setBroken] = useState(false);
+  const load = () => service.adminHandledRequests().then(rows => { setList(rows || []); setBroken(false); }).catch(() => setBroken(true));
   useEffect(() => { load(); }, []);
   async function run(action) { setBusy(true); setError(''); try { await action(); await load(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
+  if (broken) return <p role="alert" className="error">Could not load requests to manage. <button type="button" className="text-button" onClick={load}>Try again</button></p>;
   if (!list.length) return null;
   return <section className="handled-requests" aria-label="Requests to be handled by Credabilia">
     <h3>Requests to be handled by Credabilia ({list.length})</h3>

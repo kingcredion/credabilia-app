@@ -52,6 +52,7 @@ import { CollectorResults } from './Collection.jsx';
 import { OrdersPage } from './Orders.jsx';
 import { DealerAdmin, DealerAgreementPage, DealerAnswerPage, DealerBadge, DealerDmCard, DealerHome, DealerLabelPage, DealerPayoutPage, DealerPricePage, DealerUploadPage } from './Dealer.jsx';
 import { HandledPage, ManagedButton } from './Handled.jsx';
+import { adminPlace } from './adminPlace.js';
 import { pushLinkTarget } from './nativePush.js';
 import { AdminReviewQueue } from './AdminReviewQueue.jsx';
 import { DiscoverHero, DiscoverChecks, TopStoreBadges, LandingTrust, LandingWays, pickFeatured } from './DiscoverHero.jsx';
@@ -137,7 +138,7 @@ function NotificationBell({ notifications, onNavigate, variant, glow = '', onOpe
   </div>;
 }
 
-function BottomNav({ session, workspace, onSwitchWorkspace, profile, onProfile, onSignIn, authReady, sellGlow = '', messagesGlow = '', accountGlow = '' }) {
+function BottomNav({ session, workspace, inHub = false, onSwitchWorkspace, profile, onProfile, onSignIn, authReady, sellGlow = '', messagesGlow = '', accountGlow = '' }) {
   const tabs = [
     { key: 'collector', label: 'Discover', Icon: Compass },
     { key: 'seller', label: 'Sell', Icon: Store },
@@ -145,13 +146,13 @@ function BottomNav({ session, workspace, onSwitchWorkspace, profile, onProfile, 
     { key: 'messages', label: 'Messages', Icon: MessageCircle },
   ];
   return <nav className="bottom-nav" aria-label="Main navigation">
-    {tabs.map(tab => { const active = workspace === tab.key; return (
+    {tabs.map(tab => { const active = !inHub && workspace === tab.key; return (
       <button key={tab.key} type="button" className={`${active ? 'bottom-nav-item active' : 'bottom-nav-item'}${tab.key === 'seller' && !active ? sellGlow : tab.key === 'messages' && !active ? messagesGlow : ''}`} aria-current={active ? 'page' : undefined} onClick={() => onSwitchWorkspace(tab.key)}>
         <span className="bottom-nav-indicator"><tab.Icon size={22}/></span><span>{tab.label}</span>
       </button>
     ); })}
     {session ? <>
-      <button type="button" className={`bottom-nav-item${accountGlow}`} onClick={onProfile}>
+      <button type="button" className={`bottom-nav-item${inHub ? ' active' : accountGlow}`} aria-current={inHub ? 'page' : undefined} onClick={onProfile}>
         <span className="bottom-nav-indicator"><span className={`avatar bottom-nav-avatar${profile?.avatar_path ? ' has-photo' : ''}`}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={28}/> : profile?.display_name?.slice(0,1) || 'C'}</span></span><span>Hub</span>
       </button>
     </> : <button type="button" className="bottom-nav-item" disabled={!authReady} onClick={onSignIn}>
@@ -2044,9 +2045,11 @@ function AdminSellerAccounts() {
 }
 
 function AdminDashboard() {
-  const [tab, setTab] = useState('disputes');
+  const [tab, setTabState] = useState(adminPlace.tab);
+  const setTab = next => { adminPlace.setTab(next); setTabState(next); };
   return <div className="form-stack" data-clarity-mask="True">
     <div className="categories" role="group" aria-label="Admin sections">
+      <button aria-pressed={tab === 'dealers'} className={tab === 'dealers' ? 'active' : ''} onClick={() => setTab('dealers')}>Dealers</button>
       <button aria-pressed={tab === 'disputes'} className={tab === 'disputes' ? 'active' : ''} onClick={() => setTab('disputes')}>Disputes</button>
       <button aria-pressed={tab === 'reports'} className={tab === 'reports' ? 'active' : ''} onClick={() => setTab('reports')}>Reports</button>
       <button aria-pressed={tab === 'support'} className={tab === 'support' ? 'active' : ''} onClick={() => setTab('support')}>Support</button>
@@ -2060,7 +2063,6 @@ function AdminDashboard() {
       <button aria-pressed={tab === 'giveaway'} className={tab === 'giveaway' ? 'active' : ''} onClick={() => setTab('giveaway')}>Giveaway</button>
       <button aria-pressed={tab === 'seo'} className={tab === 'seo' ? 'active' : ''} onClick={() => setTab('seo')}>SEO</button>
       <button aria-pressed={tab === 'podcast'} className={tab === 'podcast' ? 'active' : ''} onClick={() => setTab('podcast')}>Podcast</button>
-      <button aria-pressed={tab === 'dealers'} className={tab === 'dealers' ? 'active' : ''} onClick={() => setTab('dealers')}>Dealers</button>
     </div>
     {tab === 'disputes' && <AdminDisputes/>}
     {tab === 'reports' && <AdminReports/>}
@@ -2213,6 +2215,7 @@ function AccountSection({ page, profile, session, onNavigate, onSignOut, onConne
     </header>
     <nav className="categories account-tabs" aria-label="Account sections">{pages.map(entry => <a key={entry.key} href={entry.path} aria-current={entry.key === current.key ? 'page' : undefined} className={entry.key === current.key ? 'active' : ''} onClick={go(entry.path)}>{entry.label}</a>)}</nav>
     <section className="account-page">
+      {isAdmin && current.key === 'dashboard' && <button type="button" className="primary hub-dealers" onClick={() => { adminPlace.setTab('dealers'); onNavigate(accountPath('admin')); }}><Store size={18}/>Dealers</button>}
       {current.key === 'orders' ? <><h2>Orders</h2><OrdersPage {...orders}/></>
         : current.key === 'dashboard' ? <><h2>Overview</h2><Dashboard service={service} userId={session.user.id} sales={sales} notifications={notifications} items={items} onOpenNotification={onOpenNotification} onCreate={onCreate} onNavigate={onNavigate} xp={profile?.xp} onOpenRewards={onOpenRewards} profilePath={profile?.slug ? profilePath(profile.slug) : null}/></>
         : current.key === 'profile' ? <><h2>Edit profile</h2><ProfileEditor key={profile?.id || 'me'} service={service} profile={profile} onChanged={onChanged}/><StorefrontSettings profile={profile}/></>
@@ -2943,7 +2946,7 @@ export default function App() {
     else if (n.kind === 'listing_changes') { setWorkspace('collector'); setSelectedId(n.listing_id); }
     else if (n.kind === 'auction_relist') { setWorkspace('seller'); setSellerTab('ended'); setSelectedId(null); }
     else if (n.kind === 'payout_setup') { beginPayoutSetup(); }
-    else if (n.role === 'operator') { navigate(accountPath('admin')); }
+    else if (n.role === 'operator') { if (String(n.kind).startsWith('admin_dealer')) adminPlace.setTab('dealers'); navigate(accountPath('admin')); }
     else { navigate(accountPath('orders')); }
   }
   async function signIn(userId) { setBusy(true); setError(''); try { await service.signIn(userId); setModal(null); } catch (err) { setError(err.message); } finally { setBusy(false); } }
@@ -3021,14 +3024,14 @@ export default function App() {
     {service.mode === 'demo' && <div className="demo-banner"><span><span className="live-dot"/> LOCAL PREVIEW <span className="banner-detail">· Sample items and two practice accounts. No real login or purchases.</span></span><button onClick={async () => { await service.reset(); setSelectedId(null); setWorkspace('collector'); refresh(); }}>Reset demo</button></div>}
     <header className={showTopBadges ? 'topbar with-store-badges' : 'topbar'}>
       <button className="brand" onClick={() => switchWorkspace('collector')} aria-label="Credabilia home"><Brand plain/></button>
-      <nav aria-label="Main navigation"><button className={workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Rewards</button></nav>
+      <nav aria-label="Main navigation"><button className={view?.kind !== 'account' && workspace === 'collector' ? 'nav-current' : ''} onClick={() => switchWorkspace('collector')}>Discover</button><button className={view?.kind !== 'account' && workspace === 'auditor' ? 'nav-current' : ''} onClick={() => switchWorkspace('auditor')}>Rewards</button></nav>
       {showTopBadges && <TopStoreBadges/>}
       <div className="account-actions"><ThemeToggle/>{session && <button className="icon-button king-credion-button" aria-label="Ask King Credion" title="Ask King Credion" onClick={() => setModal('support')}><img src="/brand/king-credion-assistant-v4-192.webp" alt="" style={{objectFit:'contain'}}/></button>}{session && <NotificationBell notifications={notifications} onNavigate={focusNotification} glow={bellGlow} onOpen={markSeen} freshKeys={loud.map(notificationKey)}/>}{session ? <><button className={`avatar${profile?.avatar_path ? ' has-photo' : ''}`} aria-label="Your hub" title={profile?.display_name} onClick={() => navigate('/account')}>{profile?.avatar_path ? <Avatar name={profile.display_name} url={service.avatarUrl(profile.avatar_path)} size={34}/> : profile?.display_name?.slice(0,1) || 'C'}</button><button className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18}/></button></> : <button className="primary compact" onClick={() => setModal('login')} disabled={!authReady}>Sign in <ArrowUpRight size={16}/></button>}</div>
     </header>
     <div className="page-layout">
       <aside className="sidebar">
         <p className="eyebrow">YOUR WORKSPACE</p>
-        <div className="workspace-list" role="group" aria-label="Choose workspace">{WORKSPACES.map((value, index) => { const Icon = [Compass, Store, Gift, MessageCircle][index]; const label = { collector: 'Discover', seller: 'Sell', auditor: 'Rewards', messages: 'Messages' }[value]; return <button key={value} aria-pressed={workspace === value} onClick={() => switchWorkspace(value)} className={`${workspace === value ? 'workspace selected' : 'workspace'}${value === 'seller' && workspace !== 'seller' ? sellGlow : value === 'messages' && workspace !== 'messages' ? messagesGlow : ''}`}><Icon size={19}/><span>{label}</span>{workspace === value && <span className="selected-dot"/>}</button>; })}</div>
+        <div className="workspace-list" role="group" aria-label="Choose workspace">{WORKSPACES.map((value, index) => { const Icon = [Compass, Store, Gift, MessageCircle][index]; const label = { collector: 'Discover', seller: 'Sell', auditor: 'Rewards', messages: 'Messages' }[value]; return <button key={value} aria-pressed={view?.kind !== 'account' && workspace === value} onClick={() => switchWorkspace(value)} className={`${view?.kind !== 'account' && workspace === value ? 'workspace selected' : 'workspace'}${value === 'seller' && workspace !== 'seller' ? sellGlow : value === 'messages' && workspace !== 'messages' ? messagesGlow : ''}`}><Icon size={19}/><span>{label}</span>{workspace === value && <span className="selected-dot"/>}</button>; })}</div>
         <p className="workspace-note">One account.<br/>Every side of collecting.</p>
         <div className="learning-card"><BookOpen size={23}/><h3>Build your eye.</h3><p>Look closely. Ask questions. Let the evidence guide you.</p><button onClick={() => setModal('learn')}>A guide to auditing <ArrowUpRight size={15}/></button></div>
         <div className="progress-card"><span>PARTICIPATION XP</span><strong>{profile?.xp ?? '—'} <Sparkles size={17}/></strong><p>Learning and participation.<br/>Not an expertise rating.</p></div>
@@ -3098,7 +3101,7 @@ export default function App() {
         <footer><span>© {new Date().getFullYear()} Credabilia LLC · 732 S 6th St, Ste 7531, Las Vegas, NV 89101</span><img className="footer-tagline" src="/brand/the-memorabilia-kingdom-gold-quill-v1-optimized.webp" alt="The Memorabilia Kingdom" width="2172" height="724"/><span className="footer-legal"><a href="tel:+18667500255">1 (866) 750-0255</a><a href="/podcast">Podcast</a><a href={isNativeApp() ? 'https://credabilia.com/kingdom' : '/kingdom'}>The Memorabilia Kingdom</a><a href={isNativeApp() ? 'https://credabilia.com/autograph' : '/autograph'}>Autograph guides</a><a href={isNativeApp() ? 'https://credabilia.com/certificate/guides' : '/certificate/guides'}>Certificate guides</a><a href="/help">Help</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></span></footer>
       </main>
     </div>
-    <BottomNav sellGlow={sellGlow} messagesGlow={messagesGlow} accountGlow={accountGlow} session={session} workspace={workspace} onSwitchWorkspace={switchWorkspace} profile={profile} authReady={authReady} onProfile={() => navigate('/account')} onSignIn={() => setModal('login')}/>
+    <BottomNav inHub={view?.kind === 'account'} sellGlow={sellGlow} messagesGlow={messagesGlow} accountGlow={accountGlow} session={session} workspace={workspace} onSwitchWorkspace={switchWorkspace} profile={profile} authReady={authReady} onProfile={() => navigate('/account')} onSignIn={() => setModal('login')}/>
     {modal === 'login' && <Modal className="login-dialog" title={listHandoff ? 'Sign in to list your item' : <img className="login-title-img" src="/brand/the-memorabilia-kingdom-gold-quill-v1-trimmed.webp" width="1024" height="163" alt="The Memorabilia Kingdom"/>} onClose={() => { setModal(null); setListHandoff(false); if (!session) forgetTappedListing(); }}><div className="login-layout"><div className="login-art"><div className="login-sparks" aria-hidden="true">{LOGIN_SPARKS.map((spark, index) => <i key={index} style={{ '--x': spark.x + '%', '--s': spark.size + 'px', '--d': spark.duration + 's', '--delay': spark.delay + 's', '--drift': spark.drift + 'px' }}/>)}</div><img src="/brand/royal-sign-in-gate-v3.webp" width="640" height="640" alt="Open emerald and gold royal gate"/></div><div className="login-form"><p className="muted login-intro">{listHandoff ? 'One quick sign-in, then King Credion drafts your listing from your photos. You pay a fee only when it sells.' : 'Sign in or join to collect, sell, and explore.'}</p>{service.mode === 'demo' ? <><div className="evidence-box"><h3>Try the local preview</h3><p>These two separate practice accounts stay in this browser. Each can switch between all three workspaces. Real sign-in is available when the Supabase project is connected.</p></div><div className="form-stack">{DEMO_ACCOUNTS.map(account => <button key={account.id} className="primary full-width" onClick={() => signIn(account.id)} disabled={busy}>{busy ? 'Opening…' : `Continue as ${account.display_name}`}<ArrowRight size={18}/></button>)}</div></> : <><button className="primary full-width" onClick={() => signIn()} disabled={busy}>{busy ? 'Opening…' : 'Continue with Google'}<ArrowRight size={18}/></button>{APPLE_SIGNIN_ENABLED && <button type="button" className="apple-signin full-width" onClick={signInApple} disabled={busy}><AppleLogo/> Continue with Apple</button>}<div className="login-divider"><span>or use email</span></div><EmailLogin/><p className="field-note">By continuing, you agree to Credabilia's <a href="/terms" target="_blank" rel="noreferrer">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>.</p></>}</div></div></Modal>}
     {modal === 'checkout-address' && (selected || pendingBuy) && <CheckoutAddress item={selected || pendingBuy} profile={profile} busy={busy} onClose={() => setModal(null)} onConfirm={(address, applyCreditCents, wantInsurance, fulfillmentMethod, shippingChoice, disclosureAck) => { const id = selected?.id || pendingBuy?.listing_id; setModal(null); buyNow(id, address, applyCreditCents, wantInsurance, fulfillmentMethod, shippingChoice, disclosureAck); }}/>}
     {modal === 'create' && <CreateListing onClose={() => setModal(null)} onCreated={(id,fit) => { setVideoInviteId(id); const celebrate = shouldCelebrateFirstListing({ live: service.mode === 'live', profile, held: !!fit, hadListedBefore: hasEverListed({ items, endedListings, sales, userId: session?.user.id }) }); setCelebratedItemId(celebrate ? id : null); setModal(celebrate ? 'first-listing-celebrate' : service.videoSupported ? 'evidence-video' : null); setNotice(celebrate ? '' : fit ? `Your listing was saved, but it needs a quick review before buyers can see it — ${fit.reason || "it didn't clearly look like a collectible."}` : service.mode === 'live' && profile && !profile.stripe_charges_enabled ? 'Your listing is published, but it is locked until you connect payouts with Stripe. Buyers can see it, and it opens for sale automatically when you are done. Open Sell to set up payouts.' : 'Your listing is published.'); setSelectedId(id); refresh(); }}/>}

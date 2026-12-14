@@ -6,6 +6,7 @@ import { storeBadgesFor } from './shareItem.js';
 import { HandledRequests } from './Handled.jsx';
 import './dealer.css';
 import './founding.css';
+import { adminPlace, smsLink, INTRO_TEXT } from './adminPlace.js';
 
 // The "Managed by Credabilia" badge (the database decides which items get it: dealer_profiles). Large on the item page (dealer-badge-row),
 // smaller on listing cards. It says who does the selling; it is not a statement that the item was authenticated.
@@ -513,9 +514,10 @@ function OperatorAddFiles({ dealer, service, onDone }) {
 
 // Staff: buyers' messages about a dealer's item. The operator answers here, and the buyer sees it as "Credabilia, on behalf of <dealer>".
 function DealerMessages({ service }) {
-  const [list, setList] = useState([]), [text, setText] = useState({}), [busy, setBusy] = useState(null), [note, setNote] = useState('');
-  const load = () => service.adminDealerMessages().then(setList).catch(() => setList([]));
+  const [list, setList] = useState([]), [text, setText] = useState({}), [busy, setBusy] = useState(null), [note, setNote] = useState(''), [broken, setBroken] = useState(false);
+  const load = () => service.adminDealerMessages().then(found => { setList(found || []); setBroken(false); }).catch(() => setBroken(true));
   useEffect(() => { load(); }, []);
+  if (broken) return <p role="alert" className="error">Could not load buyer messages. <button type="button" className="text-button" onClick={load}>Try again</button></p>;
   if (!list.length && !note) return null;
   async function send(entry) {
     const body = (text[entry.conversation_id] || '').trim(); if (!body) return;
@@ -541,20 +543,23 @@ function DealerMessages({ service }) {
 // Staff tab: add a dealer, get their personal upload link, see what they sent.
 export function DealerAdmin({ service }) {
   const [dealers, setDealers] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  // Lists that did not load. An empty list and a failed one must never look the same.
+  const [failed, setFailed] = useState([]), [adding, setAdding] = useState(false);
+  const missed = (name, isMissing) => setFailed(list => isMissing ? (list.includes(name) ? list : [...list, name]) : list.filter(x => x !== name));
   const [form, setForm] = useState({ business_name: '', email: '', phone: '' }), [link, setLink] = useState(null), [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(null), [uploads, setUploads] = useState([]), [edit, setEdit] = useState(null), [addFilesFor, setAddFilesFor] = useState(null), [emailedLink, setEmailedLink] = useState(false);
   async function load() { setError(''); try { setDealers(await service.adminDealers() || []); } catch (err) { setError(err.message); } }
   useEffect(() => { load(); }, []);
   async function run(action) { setBusy(true); setError(''); try { await action(); } catch (err) { setError(err.message); } finally { setBusy(false); } }
   async function copy(text) { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { setError('Could not copy. Select the link and copy it by hand.'); } }
-  const create = e => { e.preventDefault(); run(async () => { const result = await service.adminDealerAction({ action: 'create', ...form }); setLink({ name: form.business_name, url: result.upload_url, existing: result.existing_account }); setForm({ business_name: '', email: '', phone: '' }); await load(); }); };
-  const payoutLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'payout_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.payout_url, kind: 'payout', hours: result.expires_hours, dealerId: dealer.user_id, email: dealer.contact_email }); setEmailedLink(false); await load(); });
+  const create = e => { e.preventDefault(); run(async () => { const result = await service.adminDealerAction({ action: 'create', ...form }); setLink({ name: form.business_name, url: result.upload_url, existing: result.existing_account, phone: form.phone }); setForm({ business_name: '', email: '', phone: '' }); await load(); }); };
+  const payoutLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'payout_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, phone: dealer.contact_phone, url: result.payout_url, kind: 'payout', hours: result.expires_hours, dealerId: dealer.user_id, email: dealer.contact_email }); setEmailedLink(false); await load(); });
   const [requests, setRequests] = useState([]);
-  const loadRequests = () => service.adminDealerRequests().then(setRequests).catch(() => setRequests([]));
+  const loadRequests = () => service.adminDealerRequests().then(list => { setRequests(list || []); missed('buyers waiting', false); }).catch(() => missed('buyers waiting', true));
   useEffect(() => { loadRequests(); }, []);
   const answerRequest = (entry, available) => run(async () => { await service.adminAnswerDealerRequest(entry.request_id, available); await loadRequests(); });
   const [sales, setSales] = useState([]), [addressFor, setAddressFor] = useState(null);
-  const loadSales = () => service.adminDealerSales().then(setSales).catch(() => setSales([]));
+  const loadSales = () => service.adminDealerSales().then(list => { setSales(list || []); missed('dealer orders', false); }).catch(() => missed('dealer orders', true));
   useEffect(() => { loadSales(); }, []);
   const [confirmSale, setConfirmSale] = useState(null), [labelNote, setLabelNote] = useState(null);
   const buyLabel = sale => {
@@ -563,7 +568,7 @@ export function DealerAdmin({ service }) {
       try {
         const result = await service.adminDealerAction({ action: 'buy_label', purchase_id: sale.purchase_id });
         setLabelNote({ id: sale.purchase_id, text: `Label bought and emailed to the dealer.${result.tracking_number ? ' Tracking ' + result.tracking_number : ''}` });
-        setLink({ name: sale.business_name, url: result.label_page_url, kind: 'label' }); await loadSales();
+        setLink({ name: sale.business_name, phone: sale.contact_phone, url: result.label_page_url, kind: 'label' }); await loadSales();
       } catch (err) { setLabelNote({ id: sale.purchase_id, error: true, text: 'Not bought: ' + err.message }); throw err; }
     });
   };
@@ -591,9 +596,24 @@ export function DealerAdmin({ service }) {
     await service.adminDealerAction({ action: 'label_link', purchase_id: sale.purchase_id, send: true });
     onCard(sale, { text: `Label emailed again to ${to || 'the dealer'}.` });
   });
-  const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
-  const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
-  const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); return; } setUploads(await service.adminDealerUploads(dealer.user_id) || []); setOpen(dealer.user_id); });
+  const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, phone: dealer.contact_phone, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
+  const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, phone: dealer.contact_phone, url: result.upload_url }); await load(); });
+  const openFiles = async dealerId => { setUploads(await service.adminDealerUploads(dealerId) || []); setOpen(dealerId); adminPlace.setDealer(dealerId); };
+  const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); adminPlace.setDealer(null); return; } await openFiles(dealer.user_id); });
+  // Back where you were: the same dealer's files, at the same spot.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!dealers || restored.current) return;
+    restored.current = true;
+    const id = adminPlace.dealer(), y = adminPlace.scroll();
+    const reopen = id && dealers.some(d => d.user_id === id) ? openFiles(id).catch(() => {}) : Promise.resolve();
+    if (y) reopen.then(() => setTimeout(() => window.scrollTo(0, y), 400));
+  }, [dealers]);
+  useEffect(() => {
+    const remember = () => { if (window.location.pathname === '/account/admin' && restored.current) adminPlace.setScroll(window.scrollY); };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, []);
   const openFile = upload => run(async () => { const result = await service.adminDealerAction({ action: 'file', path: upload.storage_path }); window.open(result.url, '_blank', 'noopener,noreferrer'); });
   const cleanPhoto = (dealer, upload) => run(async () => {
     const original = await (await fetch((await service.adminDealerAction({ action: 'file', path: upload.storage_path })).url)).blob();
@@ -607,8 +627,13 @@ export function DealerAdmin({ service }) {
   if (!dealers) return <p role="status">{error || 'Loading…'}</p>;
   return <div className="admin-founding admin-dealers">
     <h2>Managed by Credabilia</h2>
-    <HandledRequests service={service} onApprove={async entry => { const name = entry.business_name || entry.name; const result = await service.adminDealerAction({ action: 'create', business_name: name, email: entry.email, phone: entry.phone || '' }); setLink({ name, url: result.upload_url, existing: result.existing_account }); await load(); }}/>
+    <HandledRequests service={service} onApprove={async entry => { const name = entry.business_name || entry.name; const result = await service.adminDealerAction({ action: 'create', business_name: name, email: entry.email, phone: entry.phone || '' }); setLink({ name, url: result.upload_url, existing: result.existing_account, phone: entry.phone }); await load(); }}/>
     {error && <p role="alert" className="error">{error}</p>}
+    {failed.length > 0 && <p role="alert" className="error">Could not load: {failed.join(', ')}. <button type="button" className="text-button" onClick={() => { load(); loadRequests(); loadSales(); }}>Try again</button></p>}
+    <div className="dealer-top-actions">
+      <a className="primary dealer-intro" href={smsLink('', INTRO_TEXT)}>Text an introduction</a>
+      <button type="button" className="text-button dealer-add-toggle" aria-expanded={adding} onClick={() => setAdding(value => !value)}>{adding ? 'Close' : 'Add a seller'}</button>
+    </div>
     {requests.length > 0 && <section className="dealer-requests" aria-label="Buyers waiting on a dealer">
       <h3>Buyers waiting for an answer ({requests.length})</h3>
       <p className="field-note">The dealer was emailed Yes and No links. If you reach them by phone, answer here for them.</p>
@@ -619,19 +644,19 @@ export function DealerAdmin({ service }) {
     </section>}
     <DealerMessages service={service}/>
     {sales.some(sale => !sale.shipped_at) && <p className="dealer-requests dealer-sales-note" role="status"><strong>{sales.filter(sale => !sale.shipped_at).length} dealer order{sales.filter(sale => !sale.shipped_at).length === 1 ? '' : 's'} waiting for a label.</strong> The Buy label button is on that dealer's card below.</p>}
-    <p className="field-note">Add a seller, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
+    {adding && <><p className="field-note">Add a seller, then send them their personal upload link yourself (email or text). Nothing is sent automatically. A link can only add files to that dealer's account.</p>
     <form className="dealer-new" onSubmit={create}>
       <label>Business name<input required minLength={2} maxLength={120} value={form.business_name} onChange={e => setForm({ ...form, business_name: e.target.value })}/></label>
       <label>Email (their sign-in)<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></label>
       <label>Phone<input type="tel" maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })}/></label>
       <button type="submit" className="primary" disabled={busy}>Add seller</button>
-    </form>
+    </form></>}
     {link && <div className="dealer-link-box" role="status">
       <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : link.kind === 'label' ? 'label page link' : 'upload link'}</strong>
       <code>{link.url}</code>
       <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}{link.kind === 'label' ? '' : 'This link is shown only now. If you lose it, make a new one (that cancels the old one).'}</span>
       <p className="dealer-text-preview"><span className="field-note">Ready to send:</span> {linkMessage(link)}</p>
-      <div><button type="button" className="primary" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> {link.kind === 'payout' && link.dealerId && <button type="button" className="text-button" disabled={busy || emailedLink} onClick={() => run(async () => { await service.adminDealerAction({ action: 'email_payout_link', dealer_id: link.dealerId, url: link.url }); setEmailedLink(true); })}>{emailedLink ? `Emailed to ${link.email || 'the dealer'}` : `Email it to ${link.email || 'the dealer'}`}</button>} <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
+      <div><a className="primary dealer-intro" href={smsLink(link.phone, linkMessage(link))}>{link.phone ? `Text it to ${link.name}` : 'Open in Messages'}</a> <button type="button" className="text-button" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> {link.kind === 'payout' && link.dealerId && <button type="button" className="text-button" disabled={busy || emailedLink} onClick={() => run(async () => { await service.adminDealerAction({ action: 'email_payout_link', dealer_id: link.dealerId, url: link.url }); setEmailedLink(true); })}>{emailedLink ? `Emailed to ${link.email || 'the dealer'}` : `Email it to ${link.email || 'the dealer'}`}</button>} <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
     {dealers.length === 0 ? <p className="field-note">Nobody yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
       {dealers.map(d => <React.Fragment key={d.user_id}>

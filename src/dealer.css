@@ -222,3 +222,7 @@
   :root:not([data-theme="light"]) .dealer-requests li + li { border-top-color: #5c4e26; }
   :root:not([data-theme="light"]) .admin-founding.admin-dealers .dealer-requests .dealer-actions .text-button { background: var(--surface); }
 }
+
+.dealer-top-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.dealer-top-actions > * { min-height: 48px; }
+a.dealer-intro { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; }

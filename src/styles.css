@@ -492,11 +492,10 @@ dialog.welcome-dialog{position:fixed;max-width:420px;width:min(420px,calc(100vw 
 .profile-share-own{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;min-height:40px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-weight:600;font-size:13px}
 /* On a phone the Account page tabs are an even grid, two to a row, each the same size; an odd last one takes the full row */
 @media(max-width:600px){
-  .account-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
-  .account-tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:10px 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;line-height:1.25;white-space:normal}
+  .account-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
+  .account-tabs a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:6px 3px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:13px;line-height:1.25;white-space:normal}
   .account-tabs a.active{border-color:var(--green)}
-  .account-tabs a:last-child:nth-child(odd){grid-column:1/-1}
-}
+  }
 /* The Account dashboard (src/Dashboard.jsx): attention first, revenue as the headline with a 30-day chart, numbers grouped by what you are doing, latest sales, quick actions */
 .dash{display:flex;flex-direction:column;gap:18px}
 .dash h3{font-size:14px;letter-spacing:-.2px;margin:0 0 10px}
@@ -573,3 +572,10 @@ dialog.welcome-dialog{position:fixed;max-width:420px;width:min(420px,calc(100vw 
 .notif-side time{font-size:11px;color:var(--text-muted);white-space:nowrap}
 .notif-dot{display:block;width:8px;height:8px;border-radius:50%;background:#0f62fe;box-shadow:0 0 0 3px rgba(15,98,254,.18)}
 .audit-queue .queue-progress{margin-top:14px}
+
+/* Phones: order and profile actions are finger sized. */
+@media(max-width:720px){
+  .app .account-section .categories.account-tabs a{font-size:11px;line-height:1.2;padding:4px 3px;border-radius:12px;min-height:48px}
+  .account-section :is(.text-button,.account-page p>a[target="_blank"]){display:inline-flex;align-items:center;gap:4px;min-height:44px}
+}
+.hub-dealers{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-bottom:14px}
