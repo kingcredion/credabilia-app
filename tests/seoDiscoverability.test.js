@@ -62,7 +62,7 @@ test('people and crawlers are told the same thing about one address: the app upd
     assert.ok(html.includes('content="' + listingSeo(item).description + '"'));
   } finally { f.restore(); }
   assert.match(categoryDescription('Sports', 3), /^Browse 3 sports memorabilia/);
-  assert.equal(STATIC_PAGES.sell.title, 'Sell your memorabilia | Credabilia');
+  assert.equal(STATIC_PAGES.sell.title, 'Sell Sports Memorabilia Online | Credabilia');
   const app = squash(await read('src/App.jsx'));
   assert.match(app, /setPageHead\(\{ title: seo\.title, description: seo\.description, pathname: '\/item\/' \+ item\.id \}\)/);
   assert.match(app, /setPageHead\(\{ title: page\.title, description: page\.description \}\)/, 'help, terms, privacy and the other information pages');

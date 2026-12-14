@@ -48,6 +48,10 @@
       "destination": "/api/certificate-guide?issuer=:issuer"
     },
     {
+      "source": "/sell/where-to-sell-sports-memorabilia",
+      "destination": "/api/where-to-sell"
+    },
+    {
       "source": "/autograph",
       "destination": "/api/autograph"
     },

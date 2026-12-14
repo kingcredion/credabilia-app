@@ -1,0 +1,28 @@
+# Credabilia
+
+> Credabilia (The Memorabilia Kingdom) is a US online marketplace and app for buying and selling sports and entertainment memorabilia, signed and unsigned: jerseys, balls, helmets, photos, trading cards, comics, art and game-used items. Free to list. Sellers pay about 13.6% plus $0.30 or $0.40 per order only when an item sells. The buyer's payment is held until delivery is confirmed, then the seller is paid through Stripe. Every listing shows the certificate details the seller gave, a certificate lookup, a credibility score and community assessments. Run by Credabilia LLC, Las Vegas, Nevada. iPhone and Android apps: "Credabilia: Sell & Buy".
+
+Credabilia does not authenticate or appraise items itself. Its certificate lookup, AI signature opinion and community assessments help buyers judge the evidence; they are not authentication.
+
+## Key pages
+
+- [Home and marketplace](https://credabilia.com/): current listings by category.
+- [Sell on Credabilia](https://credabilia.com/sell): how listing, fees and payouts work.
+- [Where to sell sports memorabilia](https://credabilia.com/sell/where-to-sell-sports-memorabilia): eBay, auction houses, Facebook, dealers and Credabilia compared, with fees and protection.
+- [Help Center and FAQ](https://credabilia.com/help): fees, sales tax, payment protection, auctions, local pickup, shipping, refunds, how to tell if signed memorabilia is real.
+- [Certificate lookup](https://credabilia.com/certificate): check whether a PSA/DNA, JSA, Beckett or other certificate number appears on more than one listing.
+- [Certificate guides](https://credabilia.com/certificate/guides): how to verify a memorabilia certificate, one guide per authentication company.
+- [Autograph guides](https://credabilia.com/autograph): what famous autographs sell for, with sourced real sales, and how to check them.
+- [Managed by Credabilia](https://credabilia.com/sell-for-me): Credabilia lists and sells a collection for you; 15% only when something sells.
+- [The Memorabilia Kingdom](https://credabilia.com/kingdom): daily stories about memorabilia and collecting.
+- [Podcast](https://credabilia.com/podcast): episodes about collecting and authentication.
+- [Terms of Service](https://credabilia.com/terms) and [Privacy Policy](https://credabilia.com/privacy).
+
+## Facts
+
+- Fee: about 13.6% of the price plus $0.30 (orders $10 or under) or $0.40 (orders over $10). Free to list. Exact fee shown before publishing.
+- Payment protection: payment held until delivery is confirmed by tracking, plus a protection period of 48 hours to 7 days before payout. Refund requests reviewed by Credabilia when contested.
+- Selling formats: fixed price or auction. Shipping labels from the app with the buyer's chosen service; shipping insurance on by default up to $10,000. Local pickup with a 6-digit handoff code.
+- Certificates recognized in the lookup: PSA/DNA, JSA, Beckett (BAS), SGC, CGC, Upper Deck Authenticated, Fanatics Authentic, Steiner Sports, TriStar, MLB Authenticated, TAG, SIA, MeiGray, MEARS, Resolution and others.
+- Company: Credabilia LLC, 732 S 6th St, Ste 7531, Las Vegas, NV 89101. Phone +1 (866) 750-0255. Support: support@credabilia.com.
+- Sitemap: https://credabilia.com/sitemap.xml

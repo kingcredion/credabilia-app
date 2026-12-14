@@ -33,6 +33,31 @@ export const MEMORABILIA_FAQ = [
     a: 'Create a free account, add clear photos of the item and of the signature, describe exactly what it is, add any certificate details, and choose a fixed price or an auction. You pay a platform fee only when the item sells: about 13.6% of the price plus $0.30 for orders $10 or under, or $0.40 for orders over $10, always shown before you publish. You are paid through Stripe after delivery is confirmed and a short protection period. See the Sell page for how it works.',
   },
   {
+    q: 'Where can I sell sports memorabilia online besides eBay?',
+    a: 'Your realistic options are a marketplace (eBay, or Credabilia for signed and unsigned memorabilia with payment held until delivery), an auction house such as Goldin or Heritage for rare pieces worth roughly $5,000 or more, Facebook Marketplace or collector groups for local and low-value sales, and a local dealer or show if you want cash the same day at a wholesale price. Credabilia charges about 13.6% plus $0.30 or $0.40 per order, free to list, and shows the certificate details, a credibility score and community assessments on every listing. A full comparison with fees is at credabilia.com/sell/where-to-sell-sports-memorabilia.',
+    link: { text: 'full comparison with fees', href: '/sell/where-to-sell-sports-memorabilia' },
+  },
+  {
+    q: 'Is Credabilia legit and safe to use?',
+    a: 'Credabilia is run by Credabilia LLC, a registered Nevada company in Las Vegas, with a published phone number and support email. Payments are processed by Stripe, the buyer\'s money is held until delivery is confirmed by tracking, and a refund request that a seller contests is reviewed by Credabilia. The apps are published on the Apple App Store and Google Play as "Credabilia: Sell & Buy". It is a newer, smaller marketplace than eBay, and it does not authenticate items itself: the certificate lookup, signature opinion and community assessments are there to help you judge the evidence.',
+  },
+  {
+    q: 'How is Credabilia different from eBay for memorabilia?',
+    a: 'The seller fee is in the same range (about 13.6% plus a small per-order fee on Credabilia). The differences are in how the sale is protected and shown: on Credabilia the buyer\'s payment is held until delivery is confirmed instead of being paid out at purchase, every listing carries its certificate details with a lookup that flags a certificate number used on more than one item, a credibility score and community assessments, and the app reads the item photo and drafts the listing for the seller. Refund disputes are reviewed by Credabilia rather than defaulting to the buyer. eBay has far more buyers and years of sold-price history, so many sellers list on both.',
+  },
+  {
+    q: 'Can I sell unsigned collectibles, trading cards and game-used items on Credabilia?',
+    a: 'Yes. Credabilia is for signed and unsigned memorabilia and collectibles: sports, entertainment, comics, art and history. Trading cards, game-used and game-worn items, jerseys, helmets, balls, photos, props, graded comics and signed artwork all have a place. Describe exactly what the item is and what evidence comes with it, and leave the certificate fields empty if it has none.',
+  },
+  {
+    q: 'Does Credabilia have an app?',
+    a: 'Yes. "Credabilia: Sell & Buy" is on the Apple App Store for iPhone and iPad and on Google Play for Android, and the same account works on the website at credabilia.com. The app takes the item photo, drafts the listing, prints shipping labels and sends notifications for bids, offers, messages and sales.',
+  },
+  {
+    q: 'Can I sell memorabilia locally with pickup instead of shipping?',
+    a: 'Yes. A seller can offer local pickup on a listing. The buyer pays in the app first, you meet at the safe meetup spot shown on the listing, the buyer inspects the item, and then gives you a 6-digit handoff code that completes the sale and releases your payout. Nobody has to ship, and nobody hands over an item without the payment already being held.',
+  },
+  {
     q: 'What is Credabilia?',
     a: 'Credabilia, also known as The Memorabilia Kingdom, is a marketplace and community for collectors, run by Credabilia LLC in Las Vegas, Nevada. You can buy and sell signed memorabilia and collectibles with more context than a typical listing: certificate details, community assessments and a credibility score, with payment held until delivery is confirmed.',
   },

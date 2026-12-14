@@ -56,7 +56,7 @@ export function HelpPage() {
     <h2 id="memorabilia-faq">Buying and selling signed memorabilia</h2>
     {MEMORABILIA_FAQ.map(item => <React.Fragment key={item.q}>
       <h3>{item.q}</h3>
-      <p>{item.a}</p>
+      <p>{withLink(item)}</p>
     </React.Fragment>)}
 
     <p className="field-note">Didn't find your answer? Call, email, or ask King Credion above — a real question always gets a real answer.</p>

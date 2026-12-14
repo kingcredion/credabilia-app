@@ -55,7 +55,7 @@ test('a hostile title cannot break out of the Product data script tag', async ()
 test('help, terms, privacy, certificate and sell each get their own title and canonical, never the home page', async () => {
   const f = withFetch({});
   try {
-    for (const [path, title] of [['/help', 'Help Center'], ['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ['/certificate', 'Certificate lookup'], ['/sell', 'Sell your memorabilia']]) {
+    for (const [path, title] of [['/help', 'Help Center'], ['/terms', 'Terms of Service'], ['/privacy', 'Privacy Policy'], ['/certificate', 'Certificate lookup'], ['/sell', 'Sell Sports Memorabilia Online']]) {
       const response = await middleware(request(path, GOOGLEBOT));
       assert.equal(response.status, 200, path);
       const html = await response.text();

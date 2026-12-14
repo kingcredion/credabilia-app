@@ -4,7 +4,8 @@ import { DETAIL_FIELDS } from './src/listingDetails.js';
 import { categoryFromSlug, categoryPath } from './src/seoRoutes.js';
 import { GUIDE_LIST, guidePath } from './src/certificateGuides.js';
 import { SIGNERS, signerPath } from './src/signerGuides.js';
-import { shorten, listingSeo, issuerName, SITE_NAME, HOME_DESCRIPTION, STATIC_PAGES, CATEGORY_INTRO, categoryDescription } from './src/seoText.js';
+import { shorten, listingSeo, issuerName, SITE_NAME, HOME_DESCRIPTION, HOME_ABOUT, STATIC_PAGES, CATEGORY_INTRO, categoryDescription } from './src/seoText.js';
+import { WHERE_TO_SELL_PATH } from './src/whereToSell.js';
 import { retiredStatus, redirectTarget, GONE_PAGE } from './src/retiredUrls.js';
 import { MEMORABILIA_FAQ, GENERAL_FAQ, faqJsonLd } from './src/faq.js';
 import { PODCAST, PODCAST_LISTEN_LINKS, podcastJsonLd, episodePath, episodeJsonLd, VOICE_NOTES, KIND_LABELS, formatEpisodeDate, formatDuration, paragraphsOf } from './src/podcast.js';
@@ -108,7 +109,7 @@ export { shorten, listingSeo };
 // Category pages use the marketplace's real categories (src/domain.js). Each has its own wording; nothing here claims anything about the items themselves.
 export { categoryFromSlug };
 
-const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/help#faq">FAQ</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/certificate/guides">Certificate guides</a> · <a href="/autograph">Autograph guides</a> · <a href="/sell">Sell</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
+const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/help#faq">FAQ</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/certificate/guides">Certificate guides</a> · <a href="/autograph">Autograph guides</a> · <a href="/sell">Sell</a> · <a href="' + WHERE_TO_SELL_PATH + '">Where to sell memorabilia</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
 const CATEGORY_LINKS = '<nav aria-label="Categories">' + CATEGORIES.map(c => '<a href="' + categoryPath(c) + '">' + escapeHtml(c) + '</a>').join(' · ') + '</nav>';
 
 // What a listing's own fields say, in the order a buyer reads them: only fields the seller filled in, with the labels the listing form uses.
@@ -192,6 +193,7 @@ async function homeBody() {
   const cats = (entries?.categories || []).map(c => '<li><a href="' + categoryPath(c.category) + '">' + escapeHtml(c.category) + ' memorabilia</a> (' + Number(c.count) + ')</li>').join('');
   const stores = (entries?.storefronts || []).map(slug => '<li><a href="/' + escapeHtml(slug) + '">' + escapeHtml(slug) + '</a></li>').join('');
   return '<main><h1>Credabilia | The Memorabilia Kingdom</h1><p>' + escapeHtml(HOME_DESCRIPTION) + '</p>' +
+    '<section><h2>What Credabilia is</h2>' + HOME_ABOUT.map(p => '<p>' + escapeHtml(p) + '</p>').join('') + '<p><a href="/sell">How selling works</a> · <a href="' + WHERE_TO_SELL_PATH + '">Where to sell sports memorabilia: eBay, auction houses, Facebook and Credabilia compared</a> · <a href="/help#faq">Fees and payment protection</a></p></section>' +
     (cats ? '<h2>Browse by category</h2><ul>' + cats + '</ul>' : '') + (items ? '<h2>Latest collectibles</h2><ul>' + items + '</ul>' : '') + (stores ? '<h2>Storefronts</h2><ul>' + stores + '</ul>' : '') + NAV_LINKS + '</main>';
 }
 
@@ -272,7 +274,8 @@ async function buildMeta(pathname) {
     const faq = segments[0] === 'help';
     const faqItems = list => list.map(item => '<h3>' + escapeHtml(item.q) + '</h3><p>' + escapeHtml(item.a) + '</p>').join('');
     const faqHtml = faq ? '<section id="faq"><h2>Frequently asked questions</h2>' + faqItems(GENERAL_FAQ) + '</section><section id="memorabilia-faq"><h2>Buying and selling signed memorabilia</h2>' + faqItems(MEMORABILIA_FAQ) + '</section>' : '';
-    return { title: page.title, description: page.description, image: DEFAULT_IMAGE, robots: page.robots, body: '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.text) + '</p>' + faqHtml + NAV_LINKS + '</main>', ...(faq ? { jsonLd: [faqJsonLd()] } : {}) };
+    const extra = (page.paragraphs || []).map(p => '<p>' + escapeHtml(p).replace(/(^|\s)(\/sell\/[a-z0-9-]+)/g, '$1<a href="$2">credabilia.com$2</a>') + '</p>').join('');
+    return { title: page.title, description: page.description, image: DEFAULT_IMAGE, robots: page.robots, body: '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.text) + '</p>' + extra + faqHtml + NAV_LINKS + '</main>', ...(faq ? { jsonLd: [faqJsonLd()] } : {}) };
   }
   if (segments.length === 1 && !RESERVED_SLUGS.has(segments[0])) {
     const { ok, data: store } = await callRpcChecked('get_storefront', { p_slug: segments[0] });
@@ -298,7 +301,7 @@ async function buildMeta(pathname) {
 // ---- Sitemaps ----------------------------------------------------------------------------------------------------------------------------------------------------------
 // Public means an active listing from a member in good standing (see sitemap_entries): a new public listing is in the next sitemap, and one that is sold, archived, removed or
 // made private is gone from it. lastmod is only written when the database has a real date for the page; home and the information pages have none, so they carry none.
-const STATIC_URLS = ['/', '/help', '/terms', '/privacy', '/certificate', '/sell', '/giveaway-rules', '/podcast'];
+const STATIC_URLS = ['/', '/help', '/terms', '/privacy', '/certificate', '/sell', WHERE_TO_SELL_PATH, '/sell-for-me', '/giveaway-rules', '/podcast'];
 const day = value => (value ? String(value).slice(0, 10) : '');
 
 export function sitemapUrls(data, origin = SITE_ORIGIN) {

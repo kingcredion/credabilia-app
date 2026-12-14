@@ -101,7 +101,7 @@ export function SellPage() {
 
     <footer className="sell-footer">
       <span>© {new Date().getFullYear()} Credabilia LLC</span>
-      <span className="sell-footer-links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/help">Help</a></span>
+      <span className="sell-footer-links"><a href="/sell/where-to-sell-sports-memorabilia">Where to sell memorabilia</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/help">Help</a></span>
     </footer>
   </div>;
 }
