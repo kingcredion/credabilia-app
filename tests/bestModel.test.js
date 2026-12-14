@@ -31,10 +31,13 @@ test('if it is refused, errors, times out or gives no answer, the everyday model
   }
 });
 
-test('the model can be changed with a setting, and both functions carry the same file and use it', async () => {
+test('the model can be changed with a setting, and every AI feature carries the same file and uses it', async () => {
   const w = run([Response.json(answer)], name => name === 'BEST_AI_MODEL' ? 'another-model' : undefined);
   await w.ask(); assert.equal(w.sent[0].model, 'another-model');
   const read = async path => (await readFile(new URL('../supabase/functions/' + path, import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
-  assert.equal(await read('draft-listing/bestModel.js'), await read('analyze-signature/bestModel.js'));
-  for (const fn of ['draft-listing', 'analyze-signature']) assert.match(await read(fn + '/index.ts'), /fetcher: bestModelFetcher\(\{ env \}\)/);
+  const shared = await read('analyze-signature/bestModel.js');
+  for (const fn of ['analyze-signature', 'draft-listing', 'extract-certificate', 'check-listing-fit', 'generate-trivia', 'support-chat']) {
+    assert.equal(await read(fn + '/bestModel.js'), shared, fn);
+    assert.match(await read(fn + '/index.ts'), /fetcher: bestModelFetcher\(\{ env \}\)/, fn);
+  }
 });
