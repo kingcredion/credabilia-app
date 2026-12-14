@@ -19,15 +19,15 @@ export function pickFeatured(items, { locked = () => false, skipId = null, now =
   return [...usable.filter(item => item.king_collection), ...usable.filter(item => !item.king_collection)].slice(0, FEATURED);
 }
 
-// `landing` is the signed-out website visitor's first look: what you can do here (buy, bid, sell) in the headline, and why it is safe in the line under it.
+// Lead with selling on the public landing page so collectors know where to list their items.
 export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell, onShare, landing = false }) {
   const allKings = featured.length > 0 && featured.every(item => item.king_collection);
   return <section className="discover-hero">
     <div className="discover-copy">
       <div>
       {landing ? <>
-        <h1>Sell, buy and bid on <em>signed memorabilia</em>.</h1>
-        <p>Explore item photos, plus certificate details and community reviews when available. Your payment is held through delivery.</p>
+        <h1>Sell, buy and bid on <em className="discover-collectibles">collectibles</em>.</h1>
+        <p>Discover signed and unsigned memorabilia. Explore item photos, certificate details and community reviews when available. Your payment is held through delivery.</p>
       </> : <>
         <h1>See the <em>evidence</em> before you buy.</h1>
         <p>Memorabilia with photos, certificate details when provided, and community audits.</p>

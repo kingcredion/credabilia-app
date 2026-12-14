@@ -23,6 +23,16 @@
 .quill-trails g:last-child { filter: drop-shadow(0 0 4px currentColor); }
 .discover-copy h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; color: var(--text); }
 .discover-copy h1 em { font-style: normal; color: var(--green); }
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .discover-copy h1 .discover-collectibles {
+      background: linear-gradient(105deg, var(--green), var(--ai-accent) 55%, var(--brand-teal));
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 16px color-mix(in srgb, var(--kingdom-light) 16%, transparent);
+    }
+  }
+}
 .discover-copy p { margin: 12px 0 0; max-width: 34em; font-size: 16px; line-height: 1.5; color: var(--kingdom-ink); }
 .discover-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .discover-actions button { flex: 0 1 170px; justify-content: center; min-height: 48px; margin: 0; }
