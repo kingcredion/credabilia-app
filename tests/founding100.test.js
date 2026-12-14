@@ -97,6 +97,26 @@ test('email matching ignores case, +tags and Gmail dots, and nothing else', asyn
   assert.equal(await norm(null), '');
 });
 
+test('retired application actions and automatic seller tasks have no direct client grants', async () => {
+  const {db} = await freshDb();
+  try {
+    const retired = ['founding_open_info()', 'submit_founding_request(text,text,text,text,text,text,text,text)'];
+    const tasks = ['lock_auction_fields()', 'block_requests_to_unpaid_sellers()', 'notify_payout_setup_needed()', 'unlock_seller_listings()'];
+    for (const name of [...retired, ...tasks]) {
+      const {rows: [access]} = await db.query(`
+        select has_function_privilege('anon', oid, 'EXECUTE') as guest,
+               has_function_privilege('authenticated', oid, 'EXECUTE') as member,
+               has_function_privilege('service_role', oid, 'EXECUTE') as backend,
+               exists(select from pg_trigger t where t.tgfoid=p.oid and t.tgenabled in ('O','A')) as enabled
+        from pg_proc p where p.oid=$1::regprocedure`, ['public.' + name]);
+      const task = tasks.includes(name);
+      assert.deepEqual(access, {guest: false, member: false, backend: task, enabled: task}, name);
+    }
+  } finally {
+    await db.close();
+  }
+});
+
 test('the invitation list is private: no table access for anyone, and the staff functions are for operators only', async () => {
   const w = await world(); const {db, as} = w;
   const tables = ['founding_campaign', 'founding_invitations', 'founding_members'];
