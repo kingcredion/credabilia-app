@@ -13,7 +13,7 @@ export function ScanCard() {
   }, []);
   return <div className="scan-card" role="status">
     <img src="/brand/king-credion-listing-photo-scan-v1-480.webp" srcSet="/brand/king-credion-listing-photo-scan-v1-240.webp 240w, /brand/king-credion-listing-photo-scan-v1-480.webp 480w" sizes="200px" width="480" height="480" alt=""/>
-    <strong>King Credion is reading your item</strong>
+    <strong>King Credion is scanning your item</strong>
     <div className="scan-bar" aria-hidden="true"><span/></div>
     <p>{scanStep(seconds)}…</p>
   </div>;
