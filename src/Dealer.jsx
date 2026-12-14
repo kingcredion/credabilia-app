@@ -567,7 +567,30 @@ export function DealerAdmin({ service }) {
       } catch (err) { setLabelNote({ id: sale.purchase_id, error: true, text: 'Not bought: ' + err.message }); throw err; }
     });
   };
-  const labelLink = (sale, send) => run(async () => { const result = await service.adminDealerAction({ action: 'label_link', purchase_id: sale.purchase_id, send }); setLink({ name: sale.business_name, url: result.label_page_url, kind: 'label' }); await loadSales(); });
+  // Everything about a sold order happens on its own card: the result is written there, not in the box at the top of the page.
+  const [confirmText, setConfirmText] = useState(null);
+  const onCard = (sale, note) => setLabelNote({ id: sale.purchase_id, ...note });
+  const labelAction = (sale, work) => run(async () => { try { await work(); } catch (err) { onCard(sale, { error: true, text: err.message }); } });
+  const copyLabelLink = sale => labelAction(sale, async () => {
+    const url = service.adminDealerAction({ action: 'label_link', purchase_id: sale.purchase_id, send: false }).then(result => result.label_page_url);
+    // The clipboard has to be asked for while the tap is still fresh, so hand it the link as a promise (Safari refuses a later write).
+    let done = false;
+    try {
+      if (window.ClipboardItem && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': url.then(u => new Blob([u], { type: 'text/plain' })) })]);
+      else await navigator.clipboard.writeText(await url);
+      done = true;
+    } catch { /* the link is shown below to copy by hand */ }
+    onCard(sale, { text: done ? 'Label link copied.' : 'Press and hold the link below to copy it.', url: await url });
+  });
+  const textLabel = sale => labelAction(sale, async () => {
+    onCard(sale, { text: 'Sending the text…' });
+    await service.adminDealerAction({ action: 'text_label', purchase_id: sale.purchase_id });
+    onCard(sale, { text: `Label link texted to ${sale.contact_phone}.` });
+  });
+  const emailLabel = (sale, to) => labelAction(sale, async () => {
+    await service.adminDealerAction({ action: 'label_link', purchase_id: sale.purchase_id, send: true });
+    onCard(sale, { text: `Label emailed again to ${to || 'the dealer'}.` });
+  });
   const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
   const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, url: result.upload_url }); await load(); });
   const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); return; } setUploads(await service.adminDealerUploads(dealer.user_id) || []); setOpen(dealer.user_id); });
@@ -606,7 +629,7 @@ export function DealerAdmin({ service }) {
     {link && <div className="dealer-link-box" role="status">
       <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : link.kind === 'label' ? 'label page link' : 'upload link'}</strong>
       <code>{link.url}</code>
-      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}This link is shown only now. If you lose it, make a new one (that cancels the old one).</span>
+      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}{link.kind === 'label' ? '' : 'This link is shown only now. If you lose it, make a new one (that cancels the old one).'}</span>
       <p className="dealer-text-preview"><span className="field-note">Ready to send:</span> {linkMessage(link)}</p>
       <div><button type="button" className="primary" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> {link.kind === 'payout' && link.dealerId && <button type="button" className="text-button" disabled={busy || emailedLink} onClick={() => run(async () => { await service.adminDealerAction({ action: 'email_payout_link', dealer_id: link.dealerId, url: link.url }); setEmailedLink(true); })}>{emailedLink ? `Emailed to ${link.email || 'the dealer'}` : `Email it to ${link.email || 'the dealer'}`}</button>} <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
@@ -619,13 +642,17 @@ export function DealerAdmin({ service }) {
           <td>{sales.filter(sale => sale.dealer_id === d.user_id).map(sale => <div key={sale.purchase_id} className="dealer-requests dealer-sales dealer-order">
             <div><strong>{sale.shipped_at ? 'Sold, label bought' : 'Sold: buy the label'}</strong><br/><span>{sale.title} · {usd(sale.price_cents)}</span><br/><span className="field-note">sold {when(sale.created_at)}{sale.service ? ` · ${sale.service}` : ''}{sale.shipped_at ? ` · label bought ${when(sale.shipped_at)}${sale.tracking_number ? ' · ' + sale.tracking_number : ''}` : ''}{sale.refund_open ? ' · REFUND OPEN, wait' : ''}{!sale.has_ship_from && !sale.shipped_at ? ' · No ship-from address yet. The dealer adds it from their Yes link, or add it with the Add ship-from button.' : ''}</span></div>
             <div className="dealer-actions">
-              {sale.shipped_at ? <><button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, false)}>Copy label link</button> <button type="button" className="text-button" disabled={busy} onClick={() => labelLink(sale, true)}>Email again</button></>
+              {sale.shipped_at ? confirmText === sale.purchase_id
+                  ? <><p className="field-note">Text the label link to {sale.contact_phone}?</p>
+                    <button type="button" className="primary" disabled={busy} onClick={() => { setConfirmText(null); textLabel(sale); }}>Yes, send the text</button> <button type="button" className="text-button" disabled={busy} onClick={() => setConfirmText(null)}>Cancel</button></>
+                  : <>{sale.contact_phone ? <button type="button" className="primary" disabled={busy} onClick={() => setConfirmText(sale.purchase_id)}>Text label to dealer</button> : <span className="field-note">No phone number. Add one with Edit to text it.</span>} <button type="button" className="text-button" disabled={busy} onClick={() => copyLabelLink(sale)}>Copy label link</button> <button type="button" className="text-button" disabled={busy} onClick={() => emailLabel(sale, d.contact_email)}>Email again</button></>
                 : confirmSale === sale.purchase_id
                   ? <><p className="field-note">This buys the real shipping label and emails it to {d.contact_email}. Their email is already saved, nothing to type.</p>
                     <button type="button" className="primary" disabled={busy} onClick={() => buyLabel(sale)}>Yes, buy it and email</button> <button type="button" className="text-button" disabled={busy} onClick={() => setConfirmSale(null)}>Cancel</button></>
                   : <button type="button" className="primary" disabled={busy || !sale.has_ship_from || sale.refund_open} onClick={() => setConfirmSale(sale.purchase_id)}>Buy label and email</button>}
             </div>
             {labelNote?.id === sale.purchase_id && <p role="status" className={labelNote.error ? 'field-note error' : 'field-note'}><strong>{labelNote.text}</strong></p>}
+            {labelNote?.id === sale.purchase_id && labelNote.url && <code className="dealer-order-link">{labelNote.url}</code>}
           </div>)}<div className="founding-actions">
             <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => newLink(d)}>{d.has_active_link ? 'New upload link' : 'Upload link'}</button>
             {d.payouts_submitted ? <span className="field-note">Payouts set up</span> : <button type="button" className="text-button" disabled={busy || !d.active} onClick={() => payoutLink(d)}>{d.has_payout_link ? 'New get-paid link' : 'Get-paid link'}</button>}

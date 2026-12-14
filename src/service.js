@@ -584,7 +584,7 @@ export function makeService() {
       return data;
     },
     async adminDealerAction(body) {
-      const {data,error}=await invokeFn('dealer-admin',{body});
+      const {data,error}=await invokeFn(body?.action==='text_label'?'dealer-text':'dealer-admin',{body});
       if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not do that. Try again.'); }
       return data;
     },

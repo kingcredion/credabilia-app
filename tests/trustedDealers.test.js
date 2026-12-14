@@ -552,6 +552,10 @@ test('DEALER SALES: the operator list shows paid dealer orders, ship-from state 
   await w.as(OP); list = (await w.db.query('select public.admin_dealer_sales() as r')).rows[0].r;
   assert.equal(list[0].has_ship_from, false);
   assert.ok((await w.db.query('select public.admin_dealers() as r')).rows[0].r[0].ship_from === null);
+  // the number for "Text label to dealer": their contact phone, or else the one on their account
+  await w.raw("update public.dealer_profiles set contact_phone=null where user_id=$1", [S]);
+  await w.raw("update public.profiles set phone_number='+17025550177' where id=$1", [S]);
+  await w.as(OP); assert.equal((await w.db.query('select public.admin_dealer_sales() as r')).rows[0].r[0].contact_phone, '+17025550177');
 });
 
 test('DEALER ORDER ALERTS: a paid dealer order pushes and texts the operator and sits in their bell until the label is bought; ordinary sales and test orders do not', async () => {

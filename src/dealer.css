@@ -141,6 +141,7 @@
   .admin-founding.admin-dealers td[colspan] { padding: 0; }
 }
 .dealer-order { display: grid; gap: 8px; margin: 0 0 10px; }
+.dealer-order-link { display: block; font-size: 12px; overflow-wrap: anywhere; user-select: all; }
 .dealer-order .dealer-actions { justify-content: flex-start; }
 .dealer-order .primary { min-height: 48px; }
 .dealer-sales-note { margin: 4px 0; }

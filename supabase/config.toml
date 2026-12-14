@@ -79,3 +79,7 @@ verify_jwt = false
 [functions.dealer-admin]
 # The handler validates the caller's JWT through auth.getUser() and requires an operator.
 verify_jwt = false
+
+[functions.dealer-text]
+# The handler validates the operator's token itself, like dealer-admin.
+verify_jwt = false
