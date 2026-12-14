@@ -27,7 +27,7 @@ export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell, onSh
       <div>
       {landing ? <>
         <h1>Sell, buy and bid on <em>signed memorabilia</em>.</h1>
-        <p>See the evidence before you buy: photos, certificate details and community audits on every item. Your payment is held through delivery, not sent straight to the seller.</p>
+        <p>Explore item photos, plus certificate details and community reviews when available. Your payment is held through delivery.</p>
       </> : <>
         <h1>See the <em>evidence</em> before you buy.</h1>
         <p>Memorabilia with photos, certificate details when provided, and community audits.</p>
@@ -37,18 +37,35 @@ export function DiscoverHero({ featured, loading, onOpen, onBrowse, onSell, onSh
         <button type="button" className="discover-sell" onClick={onSell}>Sell an item</button>
       </div>
       </div>
-      <img className="discover-kingdom-art" src="/brand/the-memorabilia-kingdom-gold-quill-v1-optimized.webp" width="2172" height="724" alt="The Memorabilia Kingdom"/>
+      <div className="discover-signature">
+        <img className="discover-kingdom-art" src="/brand/the-memorabilia-kingdom-gold-quill-v1-optimized.webp" width="2172" height="724" alt="The Memorabilia Kingdom"/>
+        {/* Fine trails follow the quill below the wordmark. Static even on hover. */}
+        <svg className="quill-trails" viewBox="0 0 500 160" fill="none" aria-hidden="true">
+          <g stroke="currentColor" strokeWidth=".85">
+            <path d="M-12 144C168 75 270 177 524 86"/>
+            <path d="M-12 150C165 70 288 193 524 80" opacity=".42"/>
+            <path d="M-12 138C192 87 342 165 524 74" opacity=".35"/>
+            <path d="M-12 148C225 60 360 215 524 94" opacity=".18"/>
+          </g>
+          <g fill="currentColor">
+            <path d="M409 110q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M85 32q.6 6 6 7-5.4.8-6 7-.8-6.2-6-7 5.2-1 6-7"/>
+            <circle cx="101" cy="30" r="1.6"/><circle cx="392" cy="129" r="1.4"/>
+          </g>
+        </svg>
+      </div>
     </div>
     {(loading || featured.length > 0) && <div className="discover-featured">
       <h2>{loading && !featured.length ? 'Loading items…' : allKings ? 'From the King’s Collection' : 'On Credabilia now'}</h2>
       <div className="discover-grid">
-        {featured.length ? featured.map(item => <a key={item.id} className={item.king_collection ? 'discover-card is-kings' : 'discover-card'} href={`/item/${item.id}`}
+        {featured.length ? featured.map(item => <div className="discover-entry" key={item.id}>
+          <a className={item.king_collection ? 'discover-card is-kings' : 'discover-card'} href={`/item/${item.id}`}
           onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); onOpen(item.id); }}>
           <span className="discover-photo"><ItemArt kind={item.artwork} category={item.category} photo={photoOf(item)} thumbId={item.id} eager/></span>
-          {onShare && <span role="button" tabIndex={0} className="discover-share" aria-label={`Share ${item.title}`} onClick={event => { event.preventDefault(); event.stopPropagation(); onShare(item); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onShare(item); } }}><Share2 size={16}/></span>}
           <span className="discover-title">{item.title}</span>
           <span className="discover-price">{item.listing_type === 'auction' ? <><small>Auction · from </small>{dollars(item.price_cents)}</> : dollars(item.price_cents)}</span>
-        </a>)
+          </a>
+          {onShare && <button type="button" className="discover-share" aria-label={`Share ${item.title}`} onClick={()=>onShare(item)}><Share2 size={16}/></button>}
+        </div>)
           // Boxes the size of the cards while the items load, so the page does not jump.
           : Array.from({ length: FEATURED }, (_, i) => <span key={i} className="discover-card discover-waiting" aria-hidden="true"><span className="discover-photo"/><span className="discover-title"/><span className="discover-price"/></span>)}
       </div>
@@ -102,7 +119,7 @@ export function LandingWays({ liveAuctions = 0, onShop, onBid, onSell }) {
         <p>Snap a few photos and King Credion's AI drafts the listing for you. Listing is free; you pay a fee only when it sells, and you are paid through Stripe.</p>
         <button type="button" className="primary" onClick={onSell}>Sell an item</button></article>
       <article><ShoppingBag size={22} aria-hidden="true"/><h3>Buy</h3>
-        <p>Shop fixed-price items and check out in a minute. Every listing shows its photos, certificate details and seller rating, and you can request a refund.</p>
+        <p>Shop fixed-price items. Look through the photos and check certificate details and seller ratings when available.</p>
         <button type="button" className="discover-sell" onClick={onShop}>Shop items</button></article>
       <article><Gavel size={22} aria-hidden="true"/><h3>Bid</h3>
         <p>Auctions run 3, 5 or 7 days. Enter the most you would pay and we bid for you, only as high as needed. A bid in the final minutes adds time, so nobody wins by sniping.</p>

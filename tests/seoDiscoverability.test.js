@@ -85,7 +85,8 @@ test('item cards, category filters and the Kings Collection are real links, and 
   assert.match(app, /const isPlainClick = event => event\.button === 0 && !event\.metaKey && !event\.ctrlKey && !event\.shiftKey && !event\.altKey;/);
   assert.match(app, /event\.preventDefault\(\); event\.stopPropagation\(\); toggleFavorite\(item\.id\)/, 'the heart inside a link must not follow the link');
   assert.match(app, /event\.preventDefault\(\); event\.stopPropagation\(\); messageSeller\(item\.id\)/);
-  assert.match(hero, /<a key=\{item\.id\} className=\{item\.king_collection \? 'discover-card is-kings' : 'discover-card'\} href=\{`\/item\/\$\{item\.id\}`\}/);
+  assert.match(hero, /<a className=\{item\.king_collection \? 'discover-card is-kings' : 'discover-card'\} href=\{`\/item\/\$\{item\.id\}`\}/);
+  assert.match(hero, /<\/a>\s*\{onShare && <button type="button" className="discover-share"/, 'share is a separate control outside the listing link');
   assert.doesNotMatch(app, /KingsCollectionCarousel/, 'the home page shows the Kings Collection once, in the cards at the top');
 });
 

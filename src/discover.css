@@ -1,23 +1,41 @@
 /* The top of the Discover page: one line, two actions, real items. */
-.discover-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 30px 32px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: 0 16px 42px var(--showroom-shadow); }
 .discover-hero {
-  --discover-wash: radial-gradient(ellipse at 94% 0%, rgb(207 166 70 / 16%), transparent 48%),
-    linear-gradient(115deg, var(--surface) 4%, var(--surface-2) 54%, color-mix(in srgb, var(--hero-bg-end) 74%, #318668));
-  background-image: var(--discover-wash);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 30px 32px; margin-bottom: 18px;
+  --discover-wash:
+    radial-gradient(ellipse 39% 220px at 82% 0, color-mix(in srgb, var(--kingdom-light) 21%, transparent), transparent),
+    radial-gradient(ellipse 38% 220px at 100% 195px, rgb(231 186 83 / 12%), transparent),
+    linear-gradient(125deg, var(--surface), var(--hero-bg-end));
+  border: 1px solid var(--kingdom-line); border-radius: 24px;
+  background: var(--discover-wash); box-shadow: var(--kingdom-hero-shadow);
 }
 .discover-hero > * { min-width: 0; }
 .discover-copy { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; gap: 24px; }
-.discover-kingdom-art { display: block; width: 100%; max-width: 490px; height: auto; justify-self: center; }
-.discover-copy h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; letter-spacing: -.02em; color: var(--text); }
+.discover-signature { position: relative; width: 100%; max-width: 490px; justify-self: center; }
+.discover-kingdom-art {
+  display: block; width: 100%; height: auto;
+  filter: brightness(var(--kingdom-logo-light)) drop-shadow(0 0 14px rgb(222 172 60 / 23%));
+}
+.quill-trails {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  color: var(--brand-gold); mask-image: linear-gradient(90deg, transparent, black 20% 84%, transparent);
+}
+.quill-trails g:first-child { opacity: .65; }
+.quill-trails g:last-child { filter: drop-shadow(0 0 4px currentColor); }
+.discover-copy h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; color: var(--text); }
 .discover-copy h1 em { font-style: normal; color: var(--green); }
-.discover-copy p { margin: 12px 0 0; max-width: 34em; font-size: 16px; line-height: 1.5; color: var(--text-muted); }
+.discover-copy p { margin: 12px 0 0; max-width: 34em; font-size: 16px; line-height: 1.5; color: var(--kingdom-ink); }
 .discover-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .discover-actions button { flex: 0 1 170px; justify-content: center; min-height: 48px; margin: 0; }
+.discover-hero .discover-actions .discover-sell { font-size: 15px; background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.discover-hero .discover-actions .discover-sell:hover { background: var(--selected-bg); }
 .discover-hero .discover-sell { border: 1px solid var(--green); border-radius: 12px; background: var(--surface); color: var(--green); font: inherit; font-weight: 700; cursor: pointer; }
-.discover-featured h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-gold); }
+.discover-featured h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: color-mix(in srgb, var(--brand-gold) 86%, var(--text)); }
+.discover-featured h2::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, color-mix(in srgb, currentColor 42%, transparent), transparent); }
 .discover-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .discover-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); text-decoration: none; }
-.discover-photo { display: block; height: 200px; overflow: hidden; background: #efece5; }
+.discover-entry { position: relative; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); }
+.discover-photo { display: block; aspect-ratio: 1; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #ffffff26, transparent 72%), var(--photo-mat); }
+.discover-photo > .listing-cover { background: transparent; }
 .discover-photo > * { width: 100%; height: 100%; }
 .discover-photo .item-art { min-height: 0; margin: 0; border: 0; border-radius: 0; background: transparent; }
 .discover-photo img { width: 100%; height: 100%; object-fit: contain; }
@@ -28,15 +46,15 @@
 .discover-waiting .discover-price { width: 40%; height: 14px; border-radius: 6px; background: var(--border); }
 @media (max-width: 720px) {
   .discover-copy { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .discover-kingdom-art { max-width: 360px; }
+  .discover-signature { max-width: 340px; margin-block: -3% -4%; }
   .discover-hero { gap: 16px; padding: 0; border: 0; background: transparent; box-shadow: none; }
-  .discover-hero .discover-copy { padding: 20px 16px; border-radius: 18px; background-color: var(--surface); background-image: var(--discover-wash); }
+  .discover-hero .discover-copy { padding: 20px 16px 12px; border: 1px solid var(--kingdom-line); border-radius: 18px; background: var(--discover-wash); box-shadow: var(--kingdom-hero-shadow); }
   .discover-copy h1 { font-size: clamp(28px, 8vw, 34px); }
   .discover-copy p { margin-top: 8px; font-size: 14.5px; }
-  .discover-actions { margin-top: 12px; flex-wrap: nowrap; }
-  .discover-actions button { flex: 1 1 0; }
+  .discover-actions { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discover-actions button { padding-inline: 6px; }
   .discover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .discover-photo { height: 116px; }
+  .discover-photo { aspect-ratio: 4 / 3; }
 }
 
 /* The giveaway, as a banner under the items. */
@@ -81,16 +99,15 @@
 
 /* King's Collection items stand on their own display: the green spotlight and gold stand used in the King's Collection carousel. Other sellers' items keep the plain mat. */
 .discover-card.is-kings { border-color: #ad9156; }
-.discover-card.is-kings .discover-photo { position: relative; height: auto; aspect-ratio: 1; background: radial-gradient(ellipse 44% 42% at 50% 44%, #e8f5dc66, #e8f5dc26 55%, transparent 75%), #123c2c url('/brand/kings-collection-display-background-v1.webp') center / 100% 100% no-repeat; }
+.discover-card.is-kings .discover-photo { position: relative; background: radial-gradient(ellipse 44% 42% at 50% 44%, #e8f5dc66, #e8f5dc26 55%, transparent 75%), #123c2c url('/brand/kings-collection-display-background-v1.webp') center / 100% 100% no-repeat; }
 /* The item floats just above the stand and never covers it: the stand's top surface starts 77% of the way down the background (which is stretched to the
    box, so that holds on every screen size), so the item stays inside the space above it. It is shown full size on its own page. */
 .discover-card.is-kings .discover-photo > * { position: absolute; left: 11%; top: 5%; width: 78%; height: 71%; min-height: 0; background: transparent; }
 .discover-card.is-kings .discover-photo img { object-fit: contain; object-position: center bottom; }
-/* A little shorter on phones, so the four items still fit on the first screen. */
-@media (max-width: 720px) { .discover-card.is-kings .discover-photo { height: auto; aspect-ratio: 4 / 3; } }
-.discover-card { position: relative; }
-.discover-share { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #ffffffd9; color: #0d3b2c; box-shadow: 0 1px 6px #0000002e; cursor: pointer; }
-.discover-share:hover, .discover-share:focus-visible { background: #fff; }
+.discover-share { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 5px solid transparent; background: #ffffffed; background-clip: padding-box; color: #0d3b2c; cursor: pointer; }
+.discover-card:focus-visible, .discover-share:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.discover-entry:hover .discover-card, .discover-entry:focus-within .discover-card { box-shadow: 0 5px 20px color-mix(in srgb, var(--kingdom-light) 22%, transparent); }
+.discover-share:hover, .discover-share:focus-visible { background-color: #fff; }
 
 /* Signed-out website visitors: why it is safe, then the three ways to use Credabilia. */
 .landing-trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
