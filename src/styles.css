@@ -297,6 +297,9 @@ dialog{max-height:calc(100% - 2 * max(20px, calc(var(--safe-top) + 12px)))}
 @media(max-width:700px){.audit-queue .form-row{grid-template-columns:minmax(0,1fr)}}
 /* A solid strip behind the phone's status bar, so scrolled content stops under the clock instead of printing through it. Zero height (invisible) wherever there is no notch. */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-top);background:var(--surface);z-index:70;pointer-events:none}
+/* That strip covers the top of every page in the phone apps, so pages outside the main screens start below it too. Zero in a browser. */
+body:has(.sell-page,.dealer-page,.legal-page){padding-top:var(--safe-top)}
+.handled-ask{scroll-margin-top:var(--safe-top)}
 /* Messages list: slim rows (small photo, name, item, last message on single lines) instead of full item cards. */
 .items-grid.conversation-list{grid-template-columns:minmax(0,1fr);gap:8px;max-width:760px}
 .conversation-row{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;column-gap:12px;padding:10px 44px 10px 10px;text-align:left}
