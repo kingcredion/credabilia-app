@@ -4,6 +4,7 @@
 // `issuers` are the certificate guides to link. Prices are what each source reported; premiums are noted only where the source says so.
 import { MORE_SIGNERS } from './signerGuidesMore.js';
 import { BATCH3_SIGNERS } from './signerGuidesBatch3.js';
+import { BATCH4_SIGNERS } from './signerGuidesBatch4.js';
 
 export const signerPath = slug => `/autograph/${slug}`;
 
@@ -425,4 +426,4 @@ const FIRST_FIVE = [
 ];
 
 // The first five are above; the rest are in signerGuidesMore.js and signerGuidesBatch3.js.
-export const SIGNERS = [...FIRST_FIVE, ...MORE_SIGNERS, ...BATCH3_SIGNERS];
+export const SIGNERS = [...FIRST_FIVE, ...MORE_SIGNERS, ...BATCH3_SIGNERS, ...BATCH4_SIGNERS];

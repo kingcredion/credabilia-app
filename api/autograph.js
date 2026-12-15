@@ -81,7 +81,7 @@ export function signersIndexPage() {
   const description = 'What famous autographs sell for, why some are rare, and how to check one is real: guides for Babe Ruth, Michael Jordan, Elvis Presley, the Beatles and more, with real sale prices.';
   const body = `<h1>Autograph guides</h1>
 <p>What famous autographs really sell for, why some are rare, what moves the price, and how to check one before you buy. Every price is a real sale, with its source.</p>
-${['Sports', 'Music', 'Movies and TV'].map(group => `<h2>${group}</h2><ul>${SIGNERS.filter(s => (s.group || 'Sports') === group).map(s => `<li><a href="${signerPath(s.slug)}"><strong>${escapeHtml(s.name)}</strong></a>: ${escapeHtml(s.teaser)}</li>`).join('')}</ul>`).join('')}
+${['Sports', 'Music', 'Movies and TV', 'Books and art'].map(group => ({ group, list: SIGNERS.filter(s => (s.group || 'Sports') === group) })).filter(x => x.list.length).map(({ group, list }) => `<h2>${group}</h2><ul>${list.map(s => `<li><a href="${signerPath(s.slug)}"><strong>${escapeHtml(s.name)}</strong></a>: ${escapeHtml(s.teaser)}</li>`).join('')}</ul>`).join('')}
 <p>Checking a certificate? See <a href="/certificate/guides">how to verify a certificate from PSA/DNA, JSA, Beckett and other companies</a>.</p>
 <p><a class="cta" href="/">Browse the marketplace</a><a class="cta" href="/sell">Sell your memorabilia</a></p>`;
   return page({ title, description, path: '/autograph', body, jsonLd: [breadcrumb([['Home', SITE + '/'], ['Autograph guides', SITE + '/autograph']])] });
