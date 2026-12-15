@@ -89,7 +89,7 @@ ${PHONE_STYLE}<table class="compare"><thead><tr><th scope="col">Where</th><th sc
 <li><strong>Under $100:</strong> a marketplace or a local sale. Fees on an auction house would eat the whole price, and most houses will not take it.</li>
 <li><strong>$100 to $5,000:</strong> a marketplace. eBay gives the most buyers; Credabilia gives a clear fee, payment held until delivery and certificate details shown up front. Listing on more than one is fine as long as you remove the item everywhere the moment it sells.</li>
 <li><strong>$5,000 and up, or a rare piece:</strong> talk to Goldin, Heritage, Lelands or another auction house. The buyer's premium and the wait are the price of reaching the bidders who pay the most. A dealer offer is the fast alternative, at a lower price.</li>
-<li><strong>A whole collection:</strong> a dealer, a show, or Credabilia's <a href="/sell-for-me">managed listing service</a>, which lists and sells the items for you.</li>
+<li><strong>A whole collection:</strong> a dealer, a show, or Credabilia's <a href="/sell-for-me">managed listing service</a>, where you send photos, Credabilia writes the listings and handles buyers, and you keep the items and ship when they sell.</li>
 </ul>
 <h2>Before you sell anywhere</h2>
 <ol class="steps">${BEFORE_YOU_SELL.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>

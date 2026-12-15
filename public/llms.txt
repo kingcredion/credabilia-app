@@ -13,7 +13,7 @@ Credabilia does not authenticate or appraise items itself. Its certificate looku
 - [Certificate lookup](https://credabilia.com/certificate): check whether a PSA/DNA, JSA, Beckett or other certificate number appears on more than one listing.
 - [Certificate guides](https://credabilia.com/certificate/guides): how to verify a memorabilia certificate, one guide per authentication company.
 - [Autograph guides](https://credabilia.com/autograph): what famous autographs sell for, with sourced real sales, and how to check them.
-- [Managed by Credabilia](https://credabilia.com/sell-for-me): Credabilia lists and sells a collection for you; 15% only when something sells.
+- [Managed by Credabilia](https://credabilia.com/sell-for-me): send photos and Credabilia writes the listings, answers buyers and takes payment; you keep the items at home and ship when something sells; 15% only on sales.
 - [The Memorabilia Kingdom](https://credabilia.com/kingdom): daily stories about memorabilia and collecting.
 - [Podcast](https://credabilia.com/podcast): episodes about collecting and authentication.
 - [Terms of Service](https://credabilia.com/terms) and [Privacy Policy](https://credabilia.com/privacy).
