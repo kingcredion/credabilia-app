@@ -7,13 +7,14 @@ import { BATCH3_SIGNERS } from './signerGuidesBatch3.js';
 
 export const signerPath = slug => `/autograph/${slug}`;
 
-const sale = ([item, price, when, where, url]) => ({ item, price, when, where, url });
+const sale = ([item, price, when, where, url, group]) => ({ item, price, when, where, url, ...(group ? { group } : {}) });
 const pt = ([text, url]) => ({ text, url });
 const rng = ([type, range, basis, url]) => ({ type, range, basis, url });
 
 const FIRST_FIVE = [
   {
     slug: 'babe-ruth', name: 'Babe Ruth', match: ['Babe Ruth'], issuers: ['psa', 'jsa', 'bas'], reviewed: '2026-12-08',
+    related: [{ slug: 'mickey-mantle', text: 'Mickey Mantle autograph values' }],
     wikipedia: 'https://en.wikipedia.org/wiki/Babe_Ruth',
     teaser: 'the most prolific signer of his era, and one of the most forged names in sports.',
     description: 'What a Babe Ruth autograph sells for ($1,600 to $623,369 in recent auctions), why it is both common and scarce, what moves the price, and how to check one.',
@@ -173,22 +174,31 @@ const FIRST_FIVE = [
     slug: 'muhammad-ali', name: 'Muhammad Ali', match: ['Muhammad Ali', 'Cassius Clay'], issuers: ['psa', 'jsa', 'bas'], reviewed: '2026-12-08',
     wikipedia: 'https://en.wikipedia.org/wiki/Muhammad_Ali',
     teaser: 'a common signature that turns rare if it says "Cassius Clay" and dates from before 1964.',
-    description: 'What a Muhammad Ali autograph sells for ($405 to $6.18 million in recent sales), why "Cassius Clay" signatures are rarer, what moves the price, and how to check one.',
+    title: 'Muhammad Ali Signed Glove Value and Autograph Guide',
+    description: 'What Muhammad Ali signed gloves and photos sell for ($405 to $1,086 at auction in 2024 to 2026), why gloves worn in famous fights bring $388,375 and up, and how to check a signature.',
+    answer: {
+      heading: 'How much is a Muhammad Ali signed glove worth?',
+      points: [
+        ['An ordinary signed glove, one Ali signed but never wore, sold for $1,086 in May 2024 and $723 in June 2025 at RR Auction, both PSA/DNA pre-certified. Before his death in 2016, ESPN reported a signed glove at about $2,000. A plain signed 8x10 photo sold for $405 in 2026, and one with a dated poem inscription for $1,078 in 2025.', 'https://www.rrauction.com/auctions/lot-detail/348736806920808-muhammad-ali-signed-boxing-glove/'],
+        ['Gloves he wore in famous fights are a separate market. Three Heritage results from 2014 and 2015 ran from $388,375 to $956,000, and the gloves from his 1971 fight with Joe Frazier resold for $606,375 in 2016. Those prices rest on the fight and the provenance, not the signature, so compare a signed glove only with other signed gloves.', 'https://www.ksl.com/article/33555591/ali-liston-gloves-shoeless-joe-photo-fetch-11m-in-nyc'],
+      ].map(pt),
+    },
+    related: [{ slug: 'mike-tyson', text: 'Mike Tyson signed gloves and autograph values' }],
     who: 'Muhammad Ali was born Cassius Marcellus Clay Jr. in Louisville, Kentucky, in 1942. He won light-heavyweight gold at the 1960 Olympics, took the name Muhammad Ali after beating Sonny Liston in 1964, became a three-time world heavyweight champion, and died in 2016.',
     whoUrl: 'https://www.pbs.org/newshour/nation/edited-boxing-legend-muhammad-ali-dies-at-74',
     summary: 'A plain signed photo or glove sold for roughly $400 to $1,100 at a major autograph auction in 2024 to 2026. Items he wore in famous fights sold for $388,375 to over $6 million, and a "Cassius Clay" signature from before 1964 is rarer than his later ones.',
     sales: [
-      ['WBC championship belt from the 1974 "Rumble in the Jungle" against George Foreman', '$6,180,000', 'July 2022', 'Heritage Auctions (the report does not say if this includes premium)', 'https://www.nbclosangeles.com/news/sports/muhammad-alis-rumble-in-the-jungle-belt-sells-for-6-1-million-at-auction/2947974/'],
-      ['Everlast trunks worn in the 1975 "Thrilla in Manila" and signed on the right leg (estimate was $4 to $6 million)', '$1,200,000', 'February 2025', 'Sotheby\'s (includes premium)', 'https://bleacherreport.com/articles/10153991-muhammad-alis-trunks-from-thrilla-in-manila-fight-sell-for-12m-at-auction'],
-      ['Both pairs of gloves (Ali\'s and Liston\'s) from the 1965 rematch in Lewiston, Maine', '$956,000', 'February 2015', 'Heritage Auctions', 'https://www.ksl.com/article/33555591/ali-liston-gloves-shoeless-joe-photo-fetch-11m-in-nyc'],
-      ['Gloves worn when he first won the heavyweight title in 1964, as Cassius Clay', '$836,500', 'February 2014', 'Heritage Auctions (includes premium)', 'https://abcnews.com/Sports/muhammad-ali-gloves-837k/story?id=22635921'],
-      ['Gloves from the 1971 "Fight of the Century" against Joe Frazier, resold (they brought $388,375 in 2014)', '$606,375', 'August 2016', 'Goldin Auctions', 'https://abc7.com/post/muhammad-ali-gloves-fetch-$606375-in-auction/1469280/'],
-      ['Fountain-pen "Cassius Clay" signature on a 5 x 3 card, PSA/DNA Mint 9', '$2,440', 'September 2023', 'RR Auction (includes premium)', 'https://rrauction.com/auctions/lot-detail/347552106740895-muhammad-ali-signature-psa-mint-9'],
-      ['"Cassius Clay, 3-5-64" signed on an Associated Press film envelope, PSA/DNA pre-certified', '$1,842', 'September 2016', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/33639560483973/cat/0/SortOrder/hp'],
-      ['Red Everlast right-hand glove signed in black felt tip, PSA/DNA pre-certified', '$1,086', 'May 2024', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/348736806920808-muhammad-ali-signed-boxing-glove/'],
-      ['8x10 photo signed and inscribed with a dated line of poetry and a drawn heart, JSA letter', '$1,078', 'January 2025', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/349554007080891-muhammad-ali-signed-photograph/'],
-      ['Red Everlast left-hand glove signed in black felt tip, PSA/DNA pre-certified', '$723', 'June 2025', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/350176007190943-muhaddmad-ali-signed-boxing-glove/?cat=12'],
-      ['Plain 8x10 color photo signed "Muhammad Ali" in blue felt tip, PSA/DNA encapsulated', '$405', 'May 2026', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/351345207410680-muhammad-ali-signed-photograph/'],
+      ['WBC championship belt from the 1974 "Rumble in the Jungle" against George Foreman', '$6,180,000', 'July 2022', 'Heritage Auctions (the report does not say if this includes premium)', 'https://www.nbclosangeles.com/news/sports/muhammad-alis-rumble-in-the-jungle-belt-sells-for-6-1-million-at-auction/2947974/', 'Worn or used in famous fights'],
+      ['Everlast trunks worn in the 1975 "Thrilla in Manila" and signed on the right leg (estimate was $4 to $6 million)', '$1,200,000', 'February 2025', 'Sotheby\'s (includes premium)', 'https://bleacherreport.com/articles/10153991-muhammad-alis-trunks-from-thrilla-in-manila-fight-sell-for-12m-at-auction', 'Worn or used in famous fights'],
+      ['Both pairs of gloves (Ali\'s and Liston\'s) from the 1965 rematch in Lewiston, Maine', '$956,000', 'February 2015', 'Heritage Auctions', 'https://www.ksl.com/article/33555591/ali-liston-gloves-shoeless-joe-photo-fetch-11m-in-nyc', 'Worn or used in famous fights'],
+      ['Gloves worn when he first won the heavyweight title in 1964, as Cassius Clay', '$836,500', 'February 2014', 'Heritage Auctions (includes premium)', 'https://abcnews.com/Sports/muhammad-ali-gloves-837k/story?id=22635921', 'Worn or used in famous fights'],
+      ['Gloves from the 1971 "Fight of the Century" against Joe Frazier, resold (they brought $388,375 in 2014)', '$606,375', 'August 2016', 'Goldin Auctions', 'https://abc7.com/post/muhammad-ali-gloves-fetch-$606375-in-auction/1469280/', 'Worn or used in famous fights'],
+      ['Fountain-pen "Cassius Clay" signature on a 5 x 3 card, PSA/DNA Mint 9', '$2,440', 'September 2023', 'RR Auction (includes premium)', 'https://rrauction.com/auctions/lot-detail/347552106740895-muhammad-ali-signature-psa-mint-9', 'Signed, not worn'],
+      ['"Cassius Clay, 3-5-64" signed on an Associated Press film envelope, PSA/DNA pre-certified', '$1,842', 'September 2016', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/33639560483973/cat/0/SortOrder/hp', 'Signed, not worn'],
+      ['Red Everlast right-hand glove signed in black felt tip, PSA/DNA pre-certified', '$1,086', 'May 2024', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/348736806920808-muhammad-ali-signed-boxing-glove/', 'Signed, not worn'],
+      ['8x10 photo signed and inscribed with a dated line of poetry and a drawn heart, JSA letter', '$1,078', 'January 2025', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/349554007080891-muhammad-ali-signed-photograph/', 'Signed, not worn'],
+      ['Red Everlast left-hand glove signed in black felt tip, PSA/DNA pre-certified', '$723', 'June 2025', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/350176007190943-muhaddmad-ali-signed-boxing-glove/?cat=12', 'Signed, not worn'],
+      ['Plain 8x10 color photo signed "Muhammad Ali" in blue felt tip, PSA/DNA encapsulated', '$405', 'May 2026', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/351345207410680-muhammad-ali-signed-photograph/', 'Signed, not worn'],
     ].map(sale),
     ranges: [
       ['Signed glove, PSA/DNA pre-certified', '$723 to $1,086', 'Two RR Auction results (2024 and 2025). Not a broad survey.', 'https://www.rrauction.com/auctions/lot-detail/348736806920808-muhammad-ali-signed-boxing-glove/'],
@@ -252,20 +262,29 @@ const FIRST_FIVE = [
     slug: 'mike-tyson', name: 'Mike Tyson', match: ['Mike Tyson'], issuers: ['fiterman', 'uda', 'psa', 'jsa'], reviewed: '2026-12-08',
     wikipedia: 'https://en.wikipedia.org/wiki/Mike_Tyson',
     teaser: 'signs often, so a signed glove is affordable; worn items and 1985 originals are not.',
-    description: 'What a Mike Tyson autograph sells for ($123 to $71,980 in recent sales), why modern signed items are common, what moves the price, and how to check one.',
+    title: 'Mike Tyson Autograph Value for Gloves, Photos and Trunks',
+    description: 'What Mike Tyson signed gloves, photos and trunks have sold for ($123 to $1,029 at auction), why gear he wore in his 1985 professional debut sells for far more ($9,760 to $71,980), and how to check a signature.',
+    answer: {
+      heading: 'How much is a Mike Tyson autograph worth?',
+      points: [
+        ['For an item he signed but never used, recent auction results are modest. Signed Everlast gloves sold for $368 in 2025 and $1,029 in 2012 at RR Auction, signed 8x10 photos for $250 and $395, and signed trunks for $123 to $368. He has signed through an exclusive deal with Fiterman Sports since 2014, so the supply of modern signed items is steady.', 'https://www.rrauction.com/auctions/lot-detail/li/349596707080915/cat/0'],
+        ['Gear from his 1985 professional debut is a different range. The trunks he wore in that fight sold for $71,980 at Goldin in 2023, and two original photos from around the debut sold for $9,760 and $20,745. Those prices come from what he did in the item, not the signature on it, so compare a signed glove or photo only with other signed ones.', 'https://sportscollectorsdigest.com/news/mike-tyson-michael-jordan-magic-johnson-type-1-photos-goldin-co'],
+      ].map(pt),
+    },
+    related: [{ slug: 'muhammad-ali', text: 'Muhammad Ali signed glove values' }],
     who: 'Mike Tyson turned pro in 1985, became the heavyweight champion, and entered the International Boxing Hall of Fame in 2011. Upper Deck says 44 of his 50 pro wins came by knockout.',
     whoUrl: 'https://www.cardboardconnection.com/mike-tyson-signs-autograph-card-memorabilia-upper-deck',
     summary: 'A signed boxing glove, photo or pair of trunks brought roughly $120 to $1,030 at a major autograph auction. Gear he wore in his 1985 debut brought $71,980, so what he did with the item matters far more than the signature.',
     sales: [
-      ['Match-worn white trunks from Tyson\'s first pro fight (1985)', '$71,980', 'September 2023', 'Goldin', 'https://sportscollectorsdigest.com/news/mike-tyson-michael-jordan-magic-johnson-type-1-photos-goldin-co'],
-      ['Original Type 1 action photo from the 1985 debut, the only PSA-certified Type 1 shot of that bout (a record for a Tyson Type 1 photo)', '$20,745', 'September 2023', 'Goldin', 'https://sportscollectorsdigest.com/news/mike-tyson-michael-jordan-magic-johnson-type-1-photos-goldin-co'],
-      ['Original Type 1 photo of Tyson with trainer Cus D\'Amato in the locker room, circa 1985', '$9,760', 'September 2023', 'Goldin', 'https://sportscollectorsdigest.com/news/mike-tyson-michael-jordan-magic-johnson-type-1-photos-goldin-co'],
-      ['Signed Everlast 16 oz boxing glove with a PSA/DNA label and certificate', '$1,029', 'January 2012', 'RR Auction', 'https://www.rrauction.com/auctions/lot-detail/li/325334203811646/cat/0'],
-      ['Signed 8x10 photo of Tyson in the ring with D\'Amato, PSA/DNA label and certificate', '$395', 'May 2012', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/326250503871808-mike-tyson-signed-photograph/'],
-      ['Signed red right-hand Everlast glove, pre-certified by PSA/DNA', '$368', 'January 2025', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/349596707080915/cat/0'],
-      ['Signed black trunks with "Tyson" and "Iron Mike" patches, JSA label', '$368', 'May 2023', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/347464406650750-mike-tyson-signed-boxing-trunks/'],
-      ['Signed 8x10 photo in Everlast gear, pre-certified by PSA/DNA', '$250', 'September 2019', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/34167070565826-mike-tyson/'],
-      ['Signed black Hall of Fame commemorative trunks, JSA label and certificate', '$123', 'May 2013', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/329202704081549/cat/0'],
+      ['Match-worn white trunks from Tyson\'s first pro fight (1985)', '$71,980', 'September 2023', 'Goldin', 'https://sportscollectorsdigest.com/news/mike-tyson-michael-jordan-magic-johnson-type-1-photos-goldin-co', 'Worn in his 1985 debut, and original photos from it'],
+      ['Original Type 1 action photo from the 1985 debut, the only PSA-certified Type 1 shot of that bout (a record for a Tyson Type 1 photo)', '$20,745', 'September 2023', 'Goldin', 'https://sportscollectorsdigest.com/news/mike-tyson-michael-jordan-magic-johnson-type-1-photos-goldin-co', 'Worn in his 1985 debut, and original photos from it'],
+      ['Original Type 1 photo of Tyson with trainer Cus D\'Amato in the locker room, circa 1985', '$9,760', 'September 2023', 'Goldin', 'https://sportscollectorsdigest.com/news/mike-tyson-michael-jordan-magic-johnson-type-1-photos-goldin-co', 'Worn in his 1985 debut, and original photos from it'],
+      ['Signed Everlast 16 oz boxing glove with a PSA/DNA label and certificate', '$1,029', 'January 2012', 'RR Auction', 'https://www.rrauction.com/auctions/lot-detail/li/325334203811646/cat/0', 'Signed, not worn'],
+      ['Signed 8x10 photo of Tyson in the ring with D\'Amato, PSA/DNA label and certificate', '$395', 'May 2012', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/326250503871808-mike-tyson-signed-photograph/', 'Signed, not worn'],
+      ['Signed red right-hand Everlast glove, pre-certified by PSA/DNA', '$368', 'January 2025', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/349596707080915/cat/0', 'Signed, not worn'],
+      ['Signed black trunks with "Tyson" and "Iron Mike" patches, JSA label', '$368', 'May 2023', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/347464406650750-mike-tyson-signed-boxing-trunks/', 'Signed, not worn'],
+      ['Signed 8x10 photo in Everlast gear, pre-certified by PSA/DNA', '$250', 'September 2019', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/34167070565826-mike-tyson/', 'Signed, not worn'],
+      ['Signed black Hall of Fame commemorative trunks, JSA label and certificate', '$123', 'May 2013', 'RR Auction (includes premium)', 'https://www.rrauction.com/auctions/lot-detail/li/329202704081549/cat/0', 'Signed, not worn'],
     ].map(sale),
     ranges: [
       ['Signed boxing glove (signed, not worn)', '$267 to $1,029', 'Three RR Auction results (2012, 2013 and 2025). Not a market-wide survey.', 'https://www.rrauction.com/auctions/lot-detail/li/325334203811646/cat/0'],

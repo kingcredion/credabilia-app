@@ -49,6 +49,36 @@ test('a guide page: price table with sources, rarity, factors, checks, certifica
   assert.ok(!/<script>/.test(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')), 'no scripts but structured data');
 });
 
+test('a guide can open with the question searchers ask, split its sales into like-with-like groups, carry its own title and link related guides', () => {
+  const by = slug => SIGNERS.find(s => s.slug === slug);
+  const expect = {
+    'muhammad-ali': ['Muhammad Ali Signed Glove Value and Autograph Guide', 'How much is a Muhammad Ali signed glove worth?', ['Worn or used in famous fights', 'Signed, not worn'], 'mike-tyson'],
+    'mickey-mantle': ['Mickey Mantle Signed Baseball Card and Autograph Values', 'How much is a signed Mickey Mantle baseball card worth?', ['Signed 1951 Bowman rookie card', 'Other signed cards from his playing years', 'Signed baseballs and photos'], null],
+    'mike-tyson': ['Mike Tyson Autograph Value for Gloves, Photos and Trunks', 'How much is a Mike Tyson autograph worth?', ['Worn in his 1985 debut, and original photos from it', 'Signed, not worn'], 'muhammad-ali'],
+  };
+  for (const [slug, [title, heading, groups, link]] of Object.entries(expect)) {
+    const s = by(slug), html = signerPage(s);
+    assert.ok(html.includes(`<title>${title} | Credabilia</title>`), `${slug} title`);
+    assert.ok(html.includes(`<meta name="description" content="${s.description}">`), `${slug} description`);
+    // The question and its answer come first, before the biography and the sales table.
+    const question = html.indexOf(`<h2>${heading}</h2>`), bio = html.indexOf(s.who.slice(0, 40)), table = html.indexOf('<table>');
+    assert.ok(question > 0 && question < bio && bio < table, `${slug}: question, then biography, then sales`);
+    for (const p of s.answer.points) assert.ok(s.titles[p.url], `${slug}: answer source ${p.url} is in the source list`);
+    // Every sale sits under a group label, and the labels appear in order, each with its own table.
+    assert.ok(s.sales.every(x => groups.includes(x.group)), `${slug}: every sale has a known group`);
+    const at = groups.map(g => html.indexOf(`<h3>${g}</h3>`));
+    assert.ok(at.every((i, n) => i > 0 && (n === 0 || i > at[n - 1])), `${slug}: group headings in order`);
+    assert.equal((html.match(/<table>/g) || []).length, groups.length, `${slug}: one table per group`);
+    if (link) assert.ok(html.includes(`href="/autograph/${link}"`), `${slug} links ${link}`);
+  }
+  assert.ok(signerPage(by('babe-ruth')).includes('href="/autograph/mickey-mantle">Mickey Mantle autograph values</a>'));
+  // The answer paragraphs only restate prices that the sales and ranges already carry.
+  for (const slug of Object.keys(expect)) {
+    const s = by(slug), known = [...s.sales.map(x => x.price), ...s.ranges.map(x => x.range)].join(' ');
+    for (const price of s.answer.points.flatMap(p => p.text.match(/\$[\d,]*\d/g) || [])) assert.ok(known.includes(price), `${slug}: ${price} is not in the sales or ranges`);
+  }
+});
+
 test('the index lists every guide; the handler serves guides, 404s unknown ones and survives failed reads', async () => {
   const index = signersIndexPage();
   for (const s of SIGNERS) assert.ok(index.includes(`href="${signerPath(s.slug)}"`), s.slug);

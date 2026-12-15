@@ -15,12 +15,27 @@ export const MORE_SIGNERS = [
     "reviewed": "2026-12-08",
     "wikipedia": "https://en.wikipedia.org/wiki/Mickey_Mantle",
     "teaser": "signed at shows for decades and forged so often that one hobby expert says most offered are fake.",
-    "description": "What a Mickey Mantle autograph sells for ($480 to $451,400 in recent auctions), why forgeries are so common, what moves the price, and how to check one.",
+    "title": "Mickey Mantle Signed Baseball Card and Autograph Values",
+    "description": "What signed Mickey Mantle baseball cards and baseballs sell for ($480 to $451,400 at auction), why his signed 1951 Bowman rookie stands apart, and how to check a signature.",
+    "answer": {
+      "heading": "How much is a signed Mickey Mantle baseball card worth?",
+      "points": [
+        {
+          "text": "It depends on the card, its grade and when he signed it. Mid-grade cards issued while he was playing sold for $16,800 (a 1968 Topps, PSA 6, in 2023) and $18,000 (a 1954 Red Heart, PSA 6, in 2025) at Robert Edward Auctions, and a 1952 Topps signed in the mid-1970s with a Gem Mint 10 signature grade sold for $22,325 in 2011. A 2017 hobby guide put ordinary signed 1960s Topps cards at about $600 to $900 and mid-to-late 1950s Topps cards at about $1,000 to $2,000.",
+          "url": "https://sportscollectorsdigest.com/news/mickey-mantle-autographs-forgeries"
+        },
+        {
+          "text": "His signed 1951 Bowman rookie is its own market. A PSA 2 copy with a Mint 9 signature sold for $204,000 in 2024, and one signed early in his career with a PSA/DNA Auto 10 grade sold for $451,400 in February 2026. Compare a signed card only with the same card in a similar grade with the same kind of certificate, and remember that a signature from his playing days on a 1950s card earns the big prices, while a plain signed ball sold for $1,968 in 2026.",
+          "url": "https://www.si.com/collectibles/mantle-rookie-autograph-card-sets-record-after-historic-babe-ruth-card-sale"
+        }
+      ]
+    },
     "who": "Mickey Mantle played 18 seasons for the Yankees (1951 to 1968), hit 536 home runs, won three MVP awards and entered the Hall of Fame in 1974.",
     "whoUrl": "https://baseballhall.org/hall-of-famers/mantle-mickey",
     "summary": "Signed baseballs mostly sold for $480 to $2,000 at recent auctions. Signed cards from his playing days bring far more: $16,800 to $18,000 for mid-grade 1950s and 1960s cards, $204,000 in 2024 and $451,400 in 2026 for a signed 1951 Bowman rookie. The item, the era of the signature and the certificate decide the price.",
     "sales": [
       {
+        "group": "Signed 1951 Bowman rookie card",
         "item": "1951 Bowman rookie card signed by Mantle early in his career, PSA 2 with a PSA/DNA Auto 10 signature grade (reported as a record for a signed Mantle rookie)",
         "price": "$451,400",
         "when": "February 2026",
@@ -28,6 +43,7 @@ export const MORE_SIGNERS = [
         "url": "https://www.si.com/collectibles/mantle-rookie-autograph-card-sets-record-after-historic-babe-ruth-card-sale"
       },
       {
+        "group": "Signed 1951 Bowman rookie card",
         "item": "1951 Bowman #253 rookie card, PSA Good 2, signed in blue ballpoint on the front, PSA/DNA signature grade Mint 9",
         "price": "$204,000",
         "when": "Spring 2024",
@@ -35,6 +51,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2024/Spring/7/signed-1951-bowman-253-mickey-mantle-rookie-psa-good-2-with-mint-9-signature-newly-discovered"
       },
       {
+        "group": "Other signed cards from his playing years",
         "item": "1952 Topps #311 card signed in ballpoint in the mid-1970s, PSA/DNA signature grade Gem Mint 10",
         "price": "$22,325",
         "when": "Spring 2011",
@@ -42,6 +59,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2011/Spring/1093/autographed-1952-topps-311-mickey-mantle-psadna-gem-mint-10"
       },
       {
+        "group": "Other signed cards from his playing years",
         "item": "1954 Red Heart Dog Food card, PSA EX-MT 6, signed in black ink with a PSA/DNA Mint 9 signature grade",
         "price": "$18,000",
         "when": "Summer 2025",
@@ -49,6 +67,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2025/summer/1109/signed-1954-red-heart-dog-food-mickey-mantle-psa-ex-mt-6-with-mint-9-signature"
       },
       {
+        "group": "Other signed cards from his playing years",
         "item": "1968 Topps #280 card, PSA EX-MT 6, signed in blue marker, PSA/DNA Authentic",
         "price": "$16,800",
         "when": "September 2023",
@@ -56,6 +75,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2023/September/81/signed-1968-topps-280-mickey-mantle-psa-ex-mt-6"
       },
       {
+        "group": "Signed baseballs and photos",
         "item": "American League ball inscribed HOF 74 on the sweet spot, very lightly toned, PSA/DNA letter",
         "price": "$1,968",
         "when": "Spring 2026",
@@ -63,6 +83,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2026/Spring/2135/mickey-mantle-hof-74-single-signed-baseball-psadna"
       },
       {
+        "group": "Signed baseballs and photos",
         "item": "16 x 20 photo signed by Mantle and Joe DiMaggio, modern print, JSA letter and PSA/DNA sticker",
         "price": "$1,440",
         "when": "Spring 2025",
@@ -70,6 +91,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2025/Spring/2627/joe-dimaggio-and-mickey-mantle-signed-16-x-20-photograph-jsa-and-psadna"
       },
       {
+        "group": "Signed baseballs and photos",
         "item": "Ball inscribed Mickey Mantle No. 7 on the sweet spot, PSA/DNA signature grade 8.5",
         "price": "$1,260",
         "when": "Spring 2024",
@@ -77,6 +99,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2024/Spring/2465/mickey-mantle-no-7-single-signed-baseball-psadna-nm-mt-85"
       },
       {
+        "group": "Signed baseballs and photos",
         "item": "Single-signed ball with a sweet-spot ballpoint signature, PSA 9.5 (signature 10, ball 9), JSA letter",
         "price": "$1,528",
         "when": "Spring 2009",
@@ -84,6 +107,7 @@ export const MORE_SIGNERS = [
         "url": "https://collectrea.com/archives/2009/Spring/1043/mickey-mantle-single-signed-baseball-psa-95"
       },
       {
+        "group": "Signed baseballs and photos",
         "item": "Ball signed on the sweet spot with an Upper Deck certificate, original box and bag, plus an auction letter from PSA/DNA",
         "price": "$1,257",
         "when": "June 2008",
@@ -91,6 +115,7 @@ export const MORE_SIGNERS = [
         "url": "https://www.rrauction.com/auctions/lot-detail/li/316772103341432/cat/0"
       },
       {
+        "group": "Signed baseballs and photos",
         "item": "1957 Yankees team ball with 25 signatures, Mantle on the sweet spot, PSA/DNA letter",
         "price": "$480",
         "when": "Spring 2024",

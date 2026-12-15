@@ -16,27 +16,39 @@ const money = cents => '$' + (cents / 100).toLocaleString('en-US', { minimumFrac
 
 // Every source a guide cites, once each and in the order it first appears, labelled from the guide's own titles.
 export function sourcesOf(s) {
-  const urls = [s.whoUrl, ...s.sales.map(x => x.url), ...s.ranges.map(x => x.url), ...['rarity', 'factors', 'checks'].flatMap(k => s[k].map(x => x.url))];
+  const urls = [s.whoUrl, ...(s.answer?.points || []).map(x => x.url), ...s.sales.map(x => x.url), ...s.ranges.map(x => x.url), ...['rarity', 'factors', 'checks'].flatMap(k => s[k].map(x => x.url))];
   return [...new Set(urls.filter(Boolean))].map(url => ({ url, title: s.titles?.[url] || host(url) }));
 }
+
+// The sales table. When sales carry a `group` label (worn in a fight, signed but not worn, a particular card), each group gets its own table under its
+// label, in the order the groups first appear, so readers compare like with like.
+const salesTables = sales => {
+  const groups = [];
+  for (const x of sales) { const label = x.group || ''; let g = groups.find(g => g.label === label); if (!g) groups.push(g = { label, rows: [] }); g.rows.push(x); }
+  const table = rows => `<table><thead><tr><th>Item</th><th>Price</th><th>Sold</th></tr></thead><tbody>${rows.map(x => `<tr><td>${escapeHtml(x.item)}</td><td class="price">${escapeHtml(x.price)}</td><td>${escapeHtml(x.when)}${x.where ? `, ${escapeHtml(x.where)}` : ''}${cite(x.url)}</td></tr>`).join('')}</tbody></table>`;
+  return groups.map(g => `${g.label ? `<h3>${escapeHtml(g.label)}</h3>` : ''}${table(g.rows)}`).join('');
+};
 
 export function signerPage(s, { listings = [], stories = [], videos = [] } = {}) {
   const path = signerPath(s.slug);
   // "an Elvis Presley autograph", "a Beatles autograph".
   const short = s.name.replace(/^The /, ''), one = `${/^[AEIOU]/.test(short) ? 'an' : 'a'} ${escapeHtml(short)}`;
-  const title = `${s.name} Autograph Value: What It's Worth & How to Check It | Credabilia`;
+  const title = `${s.title || `${s.name} Autograph Value: What It's Worth & How to Check It`} | Credabilia`;
   const description = s.description || `What ${/^[AEIOU]/.test(short) ? 'an' : 'a'} ${short} autograph sells for, why, what makes one worth more, and how to check one is real, with real sale prices and sources.`;
   const items = listings.filter(l => LISTING_ID.test(l?.id || '') && l.title).slice(0, 8);
   const tales = stories.filter(k => STORY_SLUG.test(k?.slug || '') && k.title).slice(0, 5);
   const clips = videos.filter(v => VIDEO_ID.test(v?.video_id || '') && v.title).slice(0, 4);
   const issuers = (s.issuers || []).map(id => ({ issuer: ISSUERS.find(i => i.id === id), path: guideFor(id) })).filter(x => x.issuer && x.path);
+  const related = (s.related || []).map(r => ({ ...r, signer: SIGNERS.find(x => x.slug === r.slug) })).filter(r => r.signer && r.text);
+  const who = `<p>${escapeHtml(s.who)}${cite(s.whoUrl)}</p>`, summary = s.summary ? `<div class="box">${escapeHtml(s.summary)}</div>` : '';
+  // A guide can open with the question searchers ask ("How much is a signed glove worth?"), answered from the sales below, before the biography.
+  const opening = s.answer ? `<h2>${escapeHtml(s.answer.heading)}</h2>${s.answer.points.map(p => `<p>${escapeHtml(p.text)}${cite(p.url)}</p>`).join('')}${summary}${who}` : `${who}${summary}`;
   const body = `<small><a href="/autograph">Autograph guides</a></small>
 <h1>${escapeHtml(s.name)} autographs: what they're worth and how to check one</h1>
-<p>${escapeHtml(s.who)}${cite(s.whoUrl)}</p>
-${s.summary ? `<div class="box">${escapeHtml(s.summary)}</div>` : ''}
+${opening}
 <h2>What ${one} autograph sells for</h2>
 <p>Real sales, from everyday pieces to records. Prices include the buyer's premium where the source says so.</p>
-<table><thead><tr><th>Item</th><th>Price</th><th>Sold</th></tr></thead><tbody>${s.sales.map(x => `<tr><td>${escapeHtml(x.item)}</td><td class="price">${escapeHtml(x.price)}</td><td>${escapeHtml(x.when)}${x.where ? `, ${escapeHtml(x.where)}` : ''}${cite(x.url)}</td></tr>`).join('')}</tbody></table>
+${salesTables(s.sales)}
 ${s.ranges?.length ? `<h2>Typical prices by item</h2><ul>${s.ranges.map(r => `<li><strong>${escapeHtml(r.type)}:</strong> ${escapeHtml(r.range)}. ${escapeHtml(r.basis)}${cite(r.url)}</li>`).join('')}</ul>` : ''}
 <p class="note">These are past sales and published prices, not an appraisal. What one item is worth depends on the item itself, its condition and its authentication.</p>
 <h2>Why: how rare they are</h2>
@@ -46,6 +58,7 @@ ${points(s.factors)}
 <h2>How to check ${one} autograph</h2>
 ${points(s.checks)}
 ${issuers.length ? `<p>Certificates you will often see on ${escapeHtml(s.name)} items, and how to check each one: ${issuers.map(x => `<a href="${x.path}">${escapeHtml(x.issuer.name)}</a>`).join(', ')}.</p>` : ''}
+${related.length ? `<p>Related guides: ${related.map(r => `<a href="${signerPath(r.signer.slug)}">${escapeHtml(r.text)}</a>`).join(', ')}.</p>` : ''}
 <div class="box"><strong>No certificate is a guarantee.</strong> A certificate that checks out shows who gave the opinion, not that the item in your hands is the one they examined. Credabilia does not authenticate items.</div>
 ${items.length ? `<h2>${escapeHtml(s.name)} items on Credabilia</h2><ul>${items.map(l => `<li><a href="/item/${escapeHtml(l.id)}">${escapeHtml(l.title)}</a>${Number.isInteger(l.price_cents) && l.price_cents > 0 ? ` · ${money(l.price_cents)}` : ''}</li>`).join('')}</ul>` : ''}
 ${tales.length || clips.length ? `<h2>${escapeHtml(s.name)} in the Memorabilia Kingdom</h2><ul>${tales.map(k => `<li><a href="/kingdom/${k.slug}">${escapeHtml(k.title)}</a></li>`).join('')}${clips.map(v => `<li>Video: <a href="https://www.youtube.com/watch?v=${v.video_id}" rel="noopener">${escapeHtml(v.title)}</a></li>`).join('')}</ul>` : ''}

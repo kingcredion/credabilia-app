@@ -26,7 +26,7 @@ test('the actual autograph template supplies existing metadata and preserves the
   assert.deepEqual(Object.keys(opts.headers).sort(), ['Accept', 'User-Agent']);
   const { title, description, headings, excerpt, links, ...evidence } = result;
   assert.deepEqual(evidence, row);
-  assert.match(title, /Muhammad Ali.* & /);
+  assert.equal(title, ali.title + ' | Credabilia');
   assert.equal(description, ali.description);
   assert.match(headings[0], /Muhammad Ali autographs/);
   assert.ok(excerpt.includes('Muhammad Ali') && excerpt.length <= 700);
