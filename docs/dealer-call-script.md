@@ -16,7 +16,7 @@ Plain words, short. Use your own voice. Everything below matches how the program
 - "You send us photos from your phone. We make the listings, answer the buyers, and take the payment."
 - "When something sells, we keep 15% and that's it. Processing is included."
 - "We email you a prepaid shipping label. You don't pay for shipping. You just pack it and drop it off."
-- "You get paid to your bank through Stripe after the buyer receives the item and accepts it."
+- "You get paid as soon as tracking shows it was delivered. Regular new sellers wait 3 to 7 days after that. You don't."
 - "Your items show a Managed by Credabilia badge."
 
 **What they do**
@@ -29,7 +29,7 @@ Plain words, short. Use your own voice. Everything below matches how the program
 - *"Why 15%?"* "It covers payment processing and handling the buyers and the shipping label for you. Nothing else is added."
 - *"Do I talk to buyers?"* "No. We handle them for you. You only answer yes or no on availability."
 - *"What if it doesn't sell?"* "Then you pay nothing."
-- *"When do I get paid?"* "After the buyer receives it and accepts it, or when the short review period ends. A larger sale can be held a little longer."
+- *"When do I get paid?"* "We send it to your Stripe account as soon as tracking shows it was delivered, and Stripe sends it to your bank. Over $1,000 it can take up to 3 more days."
 - *"Can I stop?"* "Yes. You can switch to selling on your own as soon as you have no open orders."
 - *"Does this cover items I list myself?"* "Yes. While you are in, it covers everything you sell with us."
 
@@ -87,7 +87,7 @@ The program is called **Managed by Credabilia**. Anyone can also ask for it at c
 - You get alerts by text, bell and push. You answer buyer messages. A signed-in seller can read them but can't reply.
 
 **6. Getting paid**
-- Money is held until the buyer receives the item and accepts it. Then the dealer is paid through Stripe, minus our 15%.
+- Money is held until tracking shows delivery. Then the dealer is paid through Stripe, minus our 15%. Over $1,000 we wait up to 3 more days, or until the buyer accepts it.
 
 **7. If something goes wrong**
 - Refund: the item returns to the dealer and that sale isn't paid out.

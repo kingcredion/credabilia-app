@@ -1421,7 +1421,7 @@ function PurchasedItemFulfillment({ item, payout, onOpenMessages }) {
     {status && <p>{status}</p>}
     {payoutLine && <p className="field-note">{payoutLine}</p>}
     {canOpen && status && <button type="button" className="text-button" onClick={() => onOpenMessages(item.conversation_id)}><MessageCircle size={16}/>Open in messages</button>}
-    <p className="field-note">{released ? 'Payment released to the seller' : pickup ? 'We hold your payment until the handoff is complete' : 'We hold your payment until you have had time to check the item'}{item.insured ? ' · Insured' : ''}</p></div>;
+    <p className="field-note">{released ? 'Payment released to the seller' : pickup ? 'We hold your payment until the handoff is complete' : 'We hold your payment until delivery is confirmed'}{item.insured ? ' · Insured' : ''}</p></div>;
 }
 
 function SoldItemCard({ sale, payout, session, onShipped, onRefundChanged, focusConversationId, onFocused, onOpenMessages }) {
@@ -1435,7 +1435,7 @@ function SoldItemCard({ sale, payout, session, onShipped, onRefundChanged, focus
     : payout?.under_review ? 'Your payout is being reviewed by our team'
     : payout?.release_after ? `Payout available ${payoutDate(payout.release_after)}`
     : sale.fulfillment_method === 'pickup' ? 'Payment is held until you complete the handoff'
-    : sale.shipped_at ? 'Payment is held until delivery is confirmed, then released after a short inspection period' : null;
+    : sale.shipped_at ? 'Payment is held until delivery is confirmed. Your payout date shows here after that' : null;
   // The listing already has package dimensions from when it was created, so this usually skips
   // straight to real rates — the manual form only appears as a fallback for older listings that
   // predate that requirement.

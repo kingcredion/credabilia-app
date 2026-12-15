@@ -133,6 +133,8 @@ export function createHandler({createClient,env,fetchImpl=fetch}) {
           ...(stripeTags?{metadata:stripeTags,payment_intent_data:{metadata:stripeTags,description:('Credabilia order '+checkoutSessionId).slice(0,200)}}:{}),
           // Pricey or risky orders ask the buyer's bank to confirm the card holder (3D Secure), which moves fraud-chargeback liability to the bank.
           ...(risk?.require_3ds?{payment_method_options:{card:{request_three_d_secure:'any'}}}:{}),
+          // This seller is paid when tracking shows delivery, with no inspection period. The buyer is told on the payment page itself, which every app version opens.
+          ...(stripeTags?.paid_on_delivery==='true'?{custom_text:{submit:{message:'Sold by a Managed by Credabilia seller. We hold your payment until '+(fulfillmentMethod==='pickup'?'the pickup handoff is complete':'tracking shows your item was delivered')+', then pay the seller. You can still request a refund after that.'}}}:{}),
           line_items:lineItems,
           expires_at:Math.floor(Date.now()/1000)+1800,
           success_url:`${env('APP_URL')}/?checkout=success&session={CHECKOUT_SESSION_ID}`,

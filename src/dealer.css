@@ -270,3 +270,7 @@
 .dealer-top-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
 .dealer-top-actions > * { min-height: 48px; }
 a.dealer-intro { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; }
+
+.handled-fast { text-align: center; }
+.handled-fast p { max-width: 560px; margin-inline: auto; }
+.handled-fast .handled-fast-note { font-size: .9rem; opacity: .8; }

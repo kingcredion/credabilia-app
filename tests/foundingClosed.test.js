@@ -29,7 +29,7 @@ test('nothing on the site offers, badges or explains Founding 100 any more', asy
     assert.doesNotMatch(text, /founding (100|seller|spot|invitation)|FoundingChip|FoundingPage|AdminFounding|claim_founding|founding_status|founding_request/i, file);
   }
   const legal = await read('src/Legal.jsx');
-  assert.match(legal, /const TERMS_UPDATED = 'November 27, 2026';/);
+  assert.match(legal, /const TERMS_UPDATED = 'December 15, 2026';/);
   assert.match(legal, /import '\.\/founding\.css';/, 'the podcast player box keeps its frame');
 });
 

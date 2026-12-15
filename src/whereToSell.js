@@ -14,7 +14,7 @@ export const OPTIONS = [
   {
     name: 'Credabilia', url: 'https://credabilia.com/sell', self: true,
     fee: 'About 13.6% of the sale price plus $0.30 (orders $10 or under) or $0.40 (orders over $10). Free to list. The exact fee is shown before you publish.',
-    payout: 'Paid through Stripe after delivery is confirmed and a short protection period (48 hours to 7 days).',
+    payout: 'Paid through Stripe after delivery is confirmed and a short protection period (48 hours to 7 days). Managed by Credabilia sellers (15% fee) are paid when tracking shows delivery, or up to 3 days later over $1,000.',
     buyers: 'A smaller, newer marketplace for collectors, with iPhone and Android apps. Fewer buyers than eBay today.',
     protection: 'Payment is held until the buyer receives the item. Listings show certificate details, a certificate lookup and community assessments, which cuts down on "it\'s fake" disputes. Refund requests are reviewed by Credabilia when a seller contests them.',
     best: 'Signed and unsigned memorabilia from about $20 to a few thousand dollars, sellers who want a clear fee and payment protection, and local pickup with a handoff code.',

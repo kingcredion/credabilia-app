@@ -25,7 +25,7 @@ const PROFILE={price_cents:12000,certificate_state:'none',signed:false,seller_ti
   requires_disclosure:true,disclosure_version:'cert-2026-10-08',signature_required:false,require_3ds:false};
 const TAGS={order_ref:CHECKOUT,listing_id:LISTING,risk_level:'elevated',risk_flags:'no_certificate,new_seller',certificate_state:'none',disclosure_acknowledged:'true'};
 
-function harness({profile=PROFILE,profileFails=false,price=12000,noSignatureRates=false}={}) {
+function harness({tags=TAGS,profile=PROFILE,profileFails=false,price=12000,noSignatureRates=false}={}) {
   const stripeCalls=[],rpcCalls=[],shippoBodies=[];
   const Stripe=class{
     static createFetchHttpClient(){}
@@ -38,7 +38,7 @@ function harness({profile=PROFILE,profileFails=false,price=12000,noSignatureRate
       if(name==='shipping_quote_inputs') return {data:{seller_id:'seller-1',status:'active',title:'Signed Ball',price_cents:price,free_shipping:false,is_king:false,seller_shipping_address:{name:'Sam',street1:'1 Seller Way',city:'Austin',state:'TX',zip:'78701',country:'US'},parcel:{weight_oz:12,length_in:10,width_in:8,height_in:4}},error:null};
       if(name==='reserve_listing_checkout') return {data:{checkout_session_id:CHECKOUT,price_cents:price,title:'Signed Ball',applied_credit_cents:0,free_shipping:false,seller_shipping_address:null,want_insurance:false},error:null};
       if(name==='checkout_risk_profile') { if(profileFails) throw new Error('database down'); return {data:profile,error:null}; }
-      if(name==='checkout_stripe_tags') return {data:TAGS,error:null};
+      if(name==='checkout_stripe_tags') return {data:tags,error:null};
       return {data:null,error:null};
     },
   });
@@ -63,6 +63,17 @@ test('a confirmed notice is recorded, and Stripe receives the risk tags on the p
   assert.deepEqual(call.payment_intent_data.metadata,TAGS);
   assert.match(call.payment_intent_data.description,/Credabilia order/);
   assert.equal(call.payment_method_options,undefined,'ordinary orders do not force 3D Secure');
+});
+
+test('a seller who is paid on delivery: the payment page tells the buyer so; nobody else\'s checkout changes', async () => {
+  const fast=harness({tags:{...TAGS,paid_on_delivery:'true'}});
+  assert.equal((await (await fast.build())(req({listing_id:LISTING,shipping_address:ADDRESS,want_insurance:false,disclosure_ack:true}))).status,200);
+  assert.match(fast.stripeCalls[0].custom_text.submit.message,/until tracking shows your item was delivered, then pay the seller\. You can still request a refund/);
+  assert.ok(fast.stripeCalls[0].custom_text.submit.message.length<=1200);
+  for(const tags of [TAGS,{...TAGS,paid_on_delivery:'false'}]) {
+    const usual=harness({tags}); await (await usual.build())(req({listing_id:LISTING,shipping_address:ADDRESS,want_insurance:false,disclosure_ack:true}));
+    assert.equal(usual.stripeCalls[0].custom_text,undefined);
+  }
 });
 
 test('a buyer who has not confirmed the notice cannot pay for an item that needs one; nothing is reserved', async () => {

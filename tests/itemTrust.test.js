@@ -11,6 +11,8 @@ test('the note under the buy button says only what the Terms say, and never prom
   assert.match(shown, /King's Collection: Credabilia has this item and ships it\./);
   assert.match(shown, /kings \? 'You can request a refund within 30 days of delivery\.' : 'You can request a refund from your purchase\.'/, '30 days is promised for King\'s Collection items only');
   assert.match(shown, /held through delivery or the pickup handoff and a short inspection period/);
+  assert.match(shown, /trusted_dealer && Number\(item\.price_cents\) <= 100000/, 'a seller who is paid on delivery never shows an inspection period');
+  assert.match(legal, /priced at \$1,000 or less, we release their payout as soon as carrier tracking confirms delivery/);
   assert.match(legal, /For King's Collection items, a buyer has 30 days from delivery to request a refund/);
   assert.match(legal, /Credabilia does not guarantee a 30-day window/);
   assert.match(legal, /the seller's payout is held for an inspection period/);

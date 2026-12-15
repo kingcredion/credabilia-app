@@ -102,7 +102,7 @@ export function TopStoreBadges() {
 // the checkout and the fee in faq.js); none promises authenticity.
 export function LandingTrust() {
   return <ul className="landing-trust" aria-label="Why buy and sell on Credabilia">
-    <li><ShieldCheck size={18} aria-hidden="true"/><span><strong>Payment held</strong> through delivery and a short inspection period</span></li>
+    <li><ShieldCheck size={18} aria-hidden="true"/><span><strong>Payment held</strong> until tracking shows your item was delivered</span></li>
     <li><Lock size={18} aria-hidden="true"/><span><strong>Secure checkout</strong> and seller payouts through Stripe</span></li>
     <li><BadgeDollarSign size={18} aria-hidden="true"/><span><strong>Free to join</strong>. Sellers pay a fee only when an item sells</span></li>
     <li><Star size={18} aria-hidden="true"/><span><strong>Seller ratings</strong> and public reviews from real buyers</span></li>

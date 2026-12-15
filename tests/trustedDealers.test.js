@@ -539,6 +539,53 @@ test('LABEL LINK: needs a bought label, is the same link every time, opens one o
   await assert.rejects(w.db.query('select public.issue_dealer_label_link($1)', [purchaseId]), /not from a managed account/);
 });
 
+test('DEALER PAYOUT: paid when tracking says delivered, 3 days over $1,000 or sooner if accepted, and everything that stops a payout still stops it', async () => {
+  const w = await world();
+  const CHECKS = JSON.stringify({certificate_matches: true, matches_photos: true, signature_ok: true});
+  const tier = async (cents, pickup = false) => (await w.raw('select public.seller_payout_tier($1,$2,$3) as t', [S, cents, pickup])).rows[0].t;
+  const due = async () => (await w.raw('select id from public.due_releases()')).rows.map(r => r.id);
+  let n = 0;
+  const deliver = async cents => {
+    await w.sale(B1, {cents});
+    const id = (await w.raw('select id from public.purchases where seller_id=$1 order by created_at desc limit 1', [S])).rows[0].id, track = 'FAST' + (++n);
+    await w.as(S, 'service_role');
+    await w.db.query('select public.record_shipment($1,$2,$3,$4,$5,$6)', [id, S, 'tx' + n, track, 'https://track.test/' + n, 'https://shippo.test/l.pdf']);
+    await w.db.query("select public.update_tracking_status($1,'TRANSIT')", [track]);
+    assert.equal((await due()).includes(id), false, 'never before delivery');
+    await w.as(S, 'service_role');
+    await w.db.query("select public.update_tracking_status($1,'DELIVERED')", [track]);
+    return id;
+  };
+  // the same seller before joining waits like anyone else
+  assert.equal((await tier(80000)).hold_hours, 168); assert.equal((await tier(80000)).managed, false);
+  const before = await deliver(80000);
+  assert.equal((await due()).includes(before), false);
+  await w.raw("update public.purchases set escrow_status='refunded' where id=$1", [before]);
+  await makeDealer(w);
+  assert.deepEqual(await tier(100000), {tier: 'new', hold_hours: 0, early_release: true, managed: true}, 'the tier still says new, so the checkout risk score does not change');
+  assert.equal((await tier(100001)).hold_hours, 72); assert.equal((await tier(250000, true)).hold_hours, 0, 'an inspected pickup is not held');
+  const small = await deliver(80000);
+  assert.deepEqual(await due(), [small], 'due at once');
+  await w.as(B1); await w.db.query("select public.request_refund($1,'Not as described')", [small]);
+  assert.deepEqual(await due(), [], 'an open refund request still pauses it');
+  await w.raw("update public.refund_requests set status='denied' where purchase_id=$1", [small]);
+  await w.raw('update public.profiles set payout_review=true where id=$1', [S]);
+  assert.deepEqual(await due(), []); assert.equal((await tier(5000)).tier, 'flagged');
+  await w.raw('update public.profiles set payout_review=false where id=$1', [S]);
+  await w.raw('update public.purchases set review_hold=true where id=$1', [small]);
+  assert.deepEqual(await due(), []);
+  await w.raw("update public.purchases set review_hold=false, escrow_status='released' where id=$1", [small]);
+  const large = await deliver(150000);
+  assert.deepEqual(await due(), [], 'a large sale waits');
+  await w.as(B1);
+  assert.equal((await w.db.query('select public.accept_delivery($1,$2) as r', [large, CHECKS])).rows[0].r.released_early, true);
+  assert.deepEqual(await due(), [large], 'unless the buyer accepts it');
+  // leaving the program goes back to the ordinary wait
+  await w.raw('update public.dealer_profiles set active=false where user_id=$1', [S]);
+  assert.equal((await tier(80000)).managed, false); assert.ok((await tier(80000)).hold_hours >= 72);
+  for (const role of ['anon', 'authenticated']) { await w.as(S, role); await assert.rejects(w.db.query('select public.seller_payout_tier($1,100)', [S]), /permission denied/); }
+});
+
 test('DEALER SALES: the operator list shows paid dealer orders, ship-from state and label link, and nobody else can read it', async () => {
   const w = await world();
   await makeDealer(w);

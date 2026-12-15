@@ -82,7 +82,7 @@ export function DealerAgreementPage() {
     <h2>Fees</h2>
     <ul><li>Listing is free. We keep 15% of the item price when it sells. Nothing is due until then.</li><li>The buyer pays shipping. You do not pay for the label.</li></ul>
     <h2>Getting paid</h2>
-    <ul><li>Buyers pay Credabilia. After the buyer receives the item and accepts it (or the review period ends), we send your share to your Stripe account.</li><li>You set up your Stripe payouts once, using the link we give you. Buyers cannot buy your items until that is done.</li><li>We may hold a payout longer on a larger sale or while a problem is being looked at.</li></ul>
+    <ul><li>Buyers pay Credabilia. As soon as carrier tracking shows the item was delivered, we send your share to your Stripe account. Stripe then sends it to your bank on its own schedule.</li><li>For an item over $1,000, we wait up to 3 days after delivery, or until the buyer accepts it if that is sooner.</li><li>You set up your Stripe payouts once, using the link we give you. Buyers cannot buy your items until that is done.</li><li>We may hold a payout while a refund request is open or a problem is being looked at. If a sale is refunded or a buyer's bank takes the payment back after you were paid, we can take that sale's payout back from your Stripe account.</li></ul>
     <h2>If something goes wrong</h2>
     <ul><li>If a buyer says the item never arrived or is not as described, we look at it fairly. A refund can be given, the item comes back to you, and that sale is not paid out.</li><li>We may remove an item or pause an account if there is a real problem with authenticity or honesty.</li></ul>
     <h2>Leaving</h2>

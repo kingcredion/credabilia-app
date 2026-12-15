@@ -189,7 +189,7 @@ function buildDisputeEvidence(p) {
   const evidence={
     product_description:cap('"'+p.title+'" — '+p.description),
     customer_name:cap(p.buyer_name,200),customer_email_address:cap(p.buyer_email,200),
-    refund_policy_disclosure:'Buyers can request a refund in the app during the inspection period after delivery. Payment is held until the buyer has had that time to inspect the item; see the Terms of Service, section 8.',
+    refund_policy_disclosure:'Buyers can request a refund in the app after delivery. Payment is held at least until delivery is confirmed by carrier tracking or the pickup handoff is complete; see the Terms of Service, section 8.',
     uncategorized_text:cap(lines.join('\n')),
   };
   if(p.fulfillment_method!=='pickup' && p.tracking_number) {
