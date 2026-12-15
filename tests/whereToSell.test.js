@@ -17,7 +17,8 @@ test('the comparison page is a complete, indexable HTML page with the five optio
   assert.match(html, /"@type":"FAQPage"/);
   assert.match(html, /"@type":"Article"/);
   assert.match(html, /"@type":"BreadcrumbList"/);
-  assert.ok(html.includes('<table>'), 'the side-by-side table AI answers quote');
+  assert.ok(html.includes('<table class="compare">'), 'the side-by-side table AI answers quote');
+  assert.ok(html.includes('data-label="Best for"') && html.includes('.compare td::before'), 'the table stacks into cards on a phone');
   assert.ok(html.includes('href="/sell"') && html.includes('href="/autograph"') && html.includes('href="/certificate/guides"'));
 });
 

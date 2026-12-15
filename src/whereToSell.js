@@ -70,7 +70,9 @@ const FAQ = [
   ['Can I sell sports memorabilia locally and still be protected?', 'On Credabilia a seller can offer local pickup: the buyer pays in the app, the two of you meet at a public spot, the buyer inspects the item and then gives you a handoff code that releases the payment. Cash sales at shops and shows are safe because you are paid on the spot; private meetups arranged through social media carry the most risk.'],
 ];
 
-const row = o => `<tr><th scope="row">${o.self ? '<strong>Credabilia</strong>' : o.url ? outLink(o.url, o.name) : escapeHtml(o.name)}</th><td>${escapeHtml(o.fee)}</td><td>${escapeHtml(o.protection)}</td><td>${escapeHtml(o.best)}</td></tr>`;
+const row = o => `<tr><th scope="row">${o.self ? '<strong>Credabilia</strong>' : o.url ? outLink(o.url, o.name) : escapeHtml(o.name)}</th><td data-label="What it costs you">${escapeHtml(o.fee)}</td><td data-label="Who protects you">${escapeHtml(o.protection)}</td><td data-label="Best for">${escapeHtml(o.best)}</td></tr>`;
+// On a phone the four columns are too narrow to read, so each row becomes a card with the column name above each cell.
+const PHONE_STYLE = '<style>@media(max-width:640px){.compare thead{display:none}.compare,.compare tbody,.compare tr,.compare th,.compare td{display:block;width:100%}.compare tr{border:1px solid #d6ccb0;border-radius:14px;background:#fff;padding:.6rem 1rem;margin:1rem 0}.compare th,.compare td{border:0;padding:.35rem 0}.compare th{font-size:1.15rem}.compare td::before{content:attr(data-label);display:block;font-weight:700;font-size:.8rem;color:#53665c;text-transform:uppercase;letter-spacing:.04em;margin-top:.4rem}}</style>';
 
 export function whereToSellPage() {
   const trail = [['Home', SITE + '/'], ['Sell', SITE + '/sell'], ['Where to sell sports memorabilia', SITE + WHERE_TO_SELL_PATH]];
@@ -81,7 +83,7 @@ export function whereToSellPage() {
 <p>Signed jerseys, balls, helmets, photos, cards and game-used pieces all sell, but not all in the same place. This page compares the five ways collectors actually sell, what each one costs, who protects you if something goes wrong, and which fits the item you have. It is written by Credabilia, a marketplace that is one of the options below, so read the Credabilia row the way you would read any company's description of itself.</p>
 <p class="note">Fees checked ${CHECKED}. Other companies change their fees; confirm the current rate on each company's own page before you list.</p>
 <h2>The five options, side by side</h2>
-<table><thead><tr><th scope="col">Where</th><th scope="col">What it costs you</th><th scope="col">Who protects you</th><th scope="col">Best for</th></tr></thead><tbody>${OPTIONS.map(row).join('')}</tbody></table>
+${PHONE_STYLE}<table class="compare"><thead><tr><th scope="col">Where</th><th scope="col">What it costs you</th><th scope="col">Who protects you</th><th scope="col">Best for</th></tr></thead><tbody>${OPTIONS.map(row).join('')}</tbody></table>
 <h2>Pick by what the item is worth</h2>
 <ul>
 <li><strong>Under $100:</strong> a marketplace or a local sale. Fees on an auction house would eat the whole price, and most houses will not take it.</li>
