@@ -71,6 +71,52 @@ test('SEARCH: finds members by name or link, shows only public details, leaves o
   } finally { await db.close(); }
 });
 
+test('COLLECTORS TAB: lists only members who set up a profile, sell or show a collection, with who you follow, and respects hidden, blocked and banned', async () => {
+  const {db, as, raw} = await setup();
+  try {
+    await raw("update public.profiles set display_name='Alice Cards', slug='alice-cards' where id=$1", [SELLER]);
+    await raw("update public.profiles set display_name='Bob Collector', slug='bobs-bin' where id=$1", [BUYER]);
+    const list = async () => (await db.query('select public.browse_collectors() as r')).rows[0].r;
+    const slugs = async () => (await list()).map(r => r.slug);
+    await as(null, 'anon');
+    assert.deepEqual(await list(), [], 'members who made nothing public are never listed');
+    await raw("insert into public.collection_items(id,owner_id,title,photo_path,show_on_profile,check_status) values($1,$2,'Signed ball',$3,false,'ok')", [ids.a, SELLER, photo(PHOTO)]);
+    assert.deepEqual(await slugs(), [], 'a private shelf does not count');
+    await raw('update public.collection_items set show_on_profile=true, check_status=\'pending\'');
+    assert.deepEqual(await slugs(), [], 'nor one that is still being checked');
+    await raw("update public.collection_items set check_status='ok'");
+    await as(null, 'anon');
+    const [alice] = await list();
+    assert.deepEqual(Object.keys(alice).sort(), ['avatar_path', 'bio', 'display_name', 'followers', 'id', 'is_following', 'items', 'push', 'rating_avg', 'rating_count', 'shown', 'slug', 'trusted_dealer'], 'public details only');
+    assert.equal(alice.shown, 1); assert.equal(alice.items, 0); assert.equal(alice.is_following, false);
+    await as(BUYER); await db.query('select public.follow_member($1)', [SELLER]);
+    assert.equal((await list())[0].is_following, true); assert.equal((await list())[0].followers, 1);
+    // a photo or a bio is enough, with nothing for sale; a blank bio is not
+    await raw("update public.profiles set bio='  ' where id=$1", [BUYER]);
+    await as(null, 'anon'); assert.deepEqual(await slugs(), ['alice-cards']);
+    await raw("update public.profiles set bio='Baseball first' where id=$1", [BUYER]);
+    await as(null, 'anon'); assert.deepEqual(await slugs(), ['alice-cards', 'bobs-bin']);
+    await raw('update public.profiles set bio=null, avatar_path=$2 where id=$1', [BUYER, BUYER + '/p.jpg']);
+    await as(null, 'anon'); assert.deepEqual(await slugs(), ['bobs-bin', 'alice-cards'], 'faces first');
+    await raw('update public.profiles set avatar_path=null where id=$1', [BUYER]);
+    await as(ADMIN); assert.equal((await list())[0].is_following, false, 'someone else\'s follow is not shown as yours');
+    await as(SELLER); assert.deepEqual(await slugs(), [], 'yourself is not listed');
+    await raw('insert into public.blocks(blocker_id,blocked_id) values($1,$2)', [SELLER, BUYER]);
+    await as(BUYER); assert.deepEqual(await slugs(), []);
+    await raw('delete from public.blocks'); await raw('update public.profiles set hide_from_search=true where id=$1', [SELLER]);
+    await as(BUYER); assert.deepEqual(await slugs(), []);
+    await raw('update public.profiles set hide_from_search=false, banned_at=now() where id=$1', [SELLER]);
+    await as(BUYER); assert.deepEqual(await slugs(), []);
+  } finally { await db.close(); }
+});
+
+test('COLLECTORS TAB: Discover has it for everyone, says what following does, and swaps out the item grid and filters', async () => {
+  const app = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8'), tab = await readFile(new URL('../src/Collectors.jsx', import.meta.url), 'utf8');
+  assert.match(app, /<UsersRound size=\{14\}\/> Collectors<\/button>\{session && <button aria-pressed=\{collectionFilter === 'saved'\}/, 'only Saved needs an account');
+  assert.match(app, /: showCollectors \? null : <>/);
+  assert.match(tab, /Follow someone and we will let you know when they list something new\./);
+});
+
 test('COLLECTION: private by default, shown only when the owner shows it and the check has passed, notes follow the bio rules, owners only', async () => {
   const {db, as, raw} = await setup();
   try {

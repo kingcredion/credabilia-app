@@ -174,6 +174,13 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
       return knownUserIds().filter(id=>id!==state.userId && !(state.hidden||{})[id] && !blockedBetween(id,state.userId)).map(id=>({id,display_name:nameOf(id),slug:slugOf(id),avatar_url:state.avatars[id]||null,rating_avg:sellerRatingStats(id).avg,rating_count:sellerRatingStats(id).count,trusted_dealer:false}))
         .filter(person=>person.display_name.toLowerCase().includes(text)||person.slug.toLowerCase().includes(text)).slice(0,8);
     },
+    async browseCollectors() {
+      const mine=id=>(state.follows||[]).find(x=>x.follower_id===state.userId && x.followed_id===id);
+      return knownUserIds().filter(id=>id!==state.userId && !(state.hidden||{})[id] && !blockedBetween(id,state.userId)).map(id=>({id,display_name:nameOf(id),slug:slugOf(id),avatar_url:state.avatars[id]||null,bio:(state.bios||{})[id]||null,followers:(state.follows||[]).filter(x=>x.followed_id===id).length,
+        items:state.listings.filter(l=>l.seller_id===id && l.status==='active').length,shown:(state.collection||[]).filter(c=>c.owner_id===id && c.show_on_profile).length,
+        rating_avg:sellerRatingStats(id).avg,rating_count:sellerRatingStats(id).count,trusted_dealer:false,is_following:!!mine(id),push:!!mine(id)?.push}))
+        .filter(person=>person.items>0 || person.shown>0 || person.avatar_url || person.bio).sort((a,b)=>!!b.avatar_url-!!a.avatar_url || b.followers-a.followers || b.items-a.items);
+    },
     async setHideFromSearch(hide) { requireUser(); state.hidden=state.hidden||{}; state.hidden[state.userId]=!!hide; save(); },
     async myCollection() { requireUser(); return (state.collection||[]).filter(item=>item.owner_id===state.userId).map(item=>({...item,photo_url:item.photo_path,check_status:'ok'})); },
     async addCollectionItem({title,note,blob,purchaseId}) {

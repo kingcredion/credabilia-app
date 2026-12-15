@@ -32,3 +32,23 @@
 @media (max-width: 600px) { .collection-card { flex-basis: 170px; } .collector-results ul { grid-template-columns: 1fr; } }
 .hide-from-search { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; min-height: 44px; }
 .hide-from-search input { margin-top: 4px; width: 20px; height: 20px; flex: 0 0 auto; }
+
+/* The Collectors tab on Discover. */
+.app .categories button:has(svg) { display: inline-flex; align-items: center; gap: 6px; }
+.app .listings-section .categories[aria-label="Browse"] { margin-top: 10px; }
+.collectors-lead { margin: 4px 0 14px; color: var(--text-muted); }
+.collectors-tab .search { max-width: 420px; }
+.collectors-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.collector-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 20px 14px 16px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); min-width: 0; }
+.collector-card-link { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-width: 0; color: inherit; text-decoration: none; }
+.collector-card-link strong { max-width: 100%; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.collector-card-link:hover strong, .collector-card-link:focus-visible strong { text-decoration: underline; }
+.collector-card-facts { font-size: .85rem; color: var(--text-muted); }
+.collector-card-bio { margin: 0; font-size: .88rem; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.collector-card > :is(.follow-controls, .follow-button) { margin-top: auto; }
+.collector-card .follow-button { min-height: 44px; }
+.collectors-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 18px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-2); }
+.collectors-invite div { flex: 1 1 240px; }
+.collectors-invite p { margin: 4px 0 0; font-size: .9rem; }
+.collectors-invite button { min-height: 44px; }
+@media (max-width: 600px) { .collectors-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .collector-card { padding: 16px 8px 14px; } .collector-card .follow-button { min-width: 100px; padding-inline: 12px; } }

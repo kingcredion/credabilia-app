@@ -363,6 +363,7 @@ export function makeService() {
       if (old) await client.storage.from('avatars').remove([old]).catch(() => {});
     },
     // Looking members up, and the private shelf on a profile (see 202612100210_collector_search_and_collection.sql).
+    async browseCollectors() { const list = unwrap(await client.rpc('browse_collectors')); return (list || []).map(person => ({ ...person, avatar_url: avatarPublicUrl(url, person.avatar_path) })); },
     async searchCollectors(query) { const list = unwrap(await client.rpc('search_collectors', { p_query: query })); return (list || []).map(person => ({ ...person, avatar_url: avatarPublicUrl(url, person.avatar_path) })); },
     async setHideFromSearch(hide) { unwrap(await client.rpc('set_hide_from_search', { p_hide: !!hide })); },
     async myCollection() { return (unwrap(await client.rpc('my_collection_items')) || []).map(item => ({ ...item, photo_url: collectionPhotoUrl(url, item.photo_path) })); },

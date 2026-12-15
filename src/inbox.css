@@ -3,7 +3,7 @@
   --subtle: color-mix(in srgb, var(--text) 76%, transparent);
   --tint: color-mix(in srgb, var(--surface), var(--green) 10%);
   --flat: color-mix(in srgb, var(--surface), var(--text) 4%);
-  --panel-height: clamp(530px, calc(100dvh - 270px), 820px);
+  --panel-height: clamp(530px, calc(100dvh - 318px), 820px);
   font: 14px/1.4 'Segoe UI', Arial, sans-serif;
   color: var(--text);
   min-width: 0;
@@ -15,13 +15,17 @@
   background: radial-gradient(ellipse at 85% 20%, #caa63e1f, transparent 45%), linear-gradient(114deg, var(--surface), var(--tint));
   border: 1px solid var(--stroke);
   border-radius: 21px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 144px;
   padding: 16px 26px;
   margin-bottom: 16px;
 }
 .inbox .messages-hero h1 { font: 700 33px/1.14 'Segoe UI', sans-serif; letter-spacing: -1.4px; margin: 0 0 5px; }
-.inbox .messages-hero span { display: block; color: var(--subtle); padding-right: 90px; }
+.inbox .messages-hero span { display: block; color: var(--subtle); padding-right: 190px; }
 .inbox .messages-hero strong { color: var(--green); }
-.inbox .hero-mural img { position: absolute; z-index: -1; height: 95%; width: auto; top: 2.5%; right: 2%; opacity: .78; }
+.inbox .hero-mural img { position: absolute; z-index: -1; height: 95%; width: auto; top: 2.5%; right: 2%; opacity: .92; }
 .inbox-shell, .inbox > .inbox-empty, .inbox-retry {
   background: var(--surface);
   border-radius: 20px;
@@ -113,10 +117,10 @@ a.inbox-person:hover strong { text-decoration: underline; }
   .inbox-shell { display: block; min-height: 0; border-radius: 17px; }
   .inbox-list { padding: 12px 0 0; border: 0; }
   .inbox-rows { max-height: none; overflow: visible; }
-  .inbox .messages-hero { border-radius: 17px; padding: 15px 16px; margin-bottom: 11px; }
+  .inbox .messages-hero { border-radius: 17px; min-height: 124px; padding: 15px 16px; margin-bottom: 11px; }
   .inbox .messages-hero h1 { font-size: 27px; }
-  .inbox .messages-hero span { font-size: 13px; padding-right: 74px; }
-  .inbox .hero-mural img { height: 96%; max-width: 32%; top: 2%; right: -1%; }
+  .inbox .messages-hero span { font-size: 13px; padding-right: 136px; }
+  .inbox .hero-mural img { height: 96%; top: 2%; right: -5%; }
   .inbox .inbox-search input { font-size: 16px; }
   .inbox-filters { padding: 2px 9px; }
   .inbox .inbox-row { gap: 10px; padding: 10px 12px; }

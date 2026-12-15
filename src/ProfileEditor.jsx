@@ -73,7 +73,7 @@ export function ProfileEditor({ service, profile, onChanged }) {
       <p className="field-note">Your name, photo and bio are public on your profile page{profile?.slug ? ` (credabilia.com/${profile.slug})` : ''}. Your email, address and phone are never shown.</p>
       <SaveButton saving={saving} saved={saved} disabled={!!problem || !name.trim() || (unchanged && !saved)}>Save profile</SaveButton>
     </form>
-    <label className="checkbox-row hide-from-search"><input type="checkbox" checked={hidden} onChange={toggleHidden}/> <span><strong>Don't show me in search.</strong> Other members won't find your profile by searching for your name. Anyone with your profile link can still open it.</span></label>
+    <label className="checkbox-row hide-from-search"><input type="checkbox" checked={hidden} onChange={toggleHidden}/> <span><strong>Don't show me in search.</strong> Other members won't see you on the Collectors page or find your profile by searching for your name. Anyone with your profile link can still open it.</span></label>
     {hideError && <p role="alert" className="error">{hideError}</p>}
   </div>;
 }
