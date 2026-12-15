@@ -737,3 +737,147 @@ test('HANDLED REQUEST: needs an account, uses the account email, keeps one open 
   assert.deepEqual((await w.db.query('select public.admin_handled_requests() as r')).rows[0].r, []);
 });
 
+test('HANDLED UPLOAD: a member can only upload into their own intake folder; the first recorded file opens the request, the operator sees the files, and approving moves them into the new managed account', async () => {
+  const w = await world();
+  await w.raw("select vault.create_secret('test-key','klaviyo_private_api_key')");
+  const mine = `intake/${B1}/abc-ball.jpg`, theirs = `intake/${B2}/x-ball.jpg`;
+  const put = name => w.db.query("insert into storage.objects(bucket_id,name) values('dealer-uploads',$1)", [name]);
+  const record = (path, name = 'ball.jpg', mime = 'image/jpeg') => w.db.query('select public.record_handled_intake_file($1,$2,$3,$4) as r', [path, name, mime, 1234]);
+  await w.as('', 'anon');
+  await assert.rejects(put(mine), /row-level security/);
+  await w.as(B1);
+  await assert.rejects(put(theirs), /row-level security/);                       // someone else's folder
+  await assert.rejects(put(`${B1}/op/evil.jpg`), /row-level security/);           // a dealer's own folder
+  await assert.rejects(record(mine), /did not arrive/);                           // recorded before it was uploaded
+  await put(mine);
+  await assert.rejects(record(theirs), /Invalid request/);
+  await assert.rejects(record(mine, 'ball.exe', 'application/x-msdownload'), /Photos, PDFs and spreadsheets only/);
+  const first = (await record(mine)).rows[0].r;
+  assert.equal(first.files, 1);
+  await put(`intake/${B1}/def-notes.txt`);
+  const second = (await record(`intake/${B1}/def-notes.txt`, 'notes.txt', 'text/plain')).rows[0].r;
+  assert.equal(second.request_id, first.request_id); assert.equal(second.files, 2);
+  const mine2 = (await w.db.query('select public.my_handled_request() as r')).rows[0].r;
+  assert.equal(mine2.status, 'new'); assert.equal(mine2.files, 2);
+  await assert.rejects(w.db.query('select * from public.handled_intake_files'), /permission denied/);
+  // The operator sees the files and cannot approve before the managed account exists.
+  await w.as(OP);
+  const list = (await w.db.query('select public.admin_handled_requests() as r')).rows[0].r;
+  assert.equal(list.length, 1); assert.equal(list[0].email, 'buyer1@example.test'); assert.equal(list[0].files.length, 2); assert.equal(list[0].files[0].storage_path, mine);
+  await assert.rejects(w.db.query('select public.admin_close_handled_request($1,$2)', [list[0].id, 'approved']), /Make the managed account first/);
+  await w.as(OP, 'service_role');
+  await w.db.query("select public.create_dealer($1,'Jamie Cards','buyer1@example.test',null,1500)", [B1]);
+  await w.as(OP);
+  await w.db.query('select public.admin_close_handled_request($1,$2)', [list[0].id, 'approved']);
+  const adopted = (await w.raw('select storage_path,file_name,mime_type,size_bytes,link_id from public.dealer_uploads where dealer_id=$1 order by created_at', [B1])).rows;
+  assert.deepEqual(adopted.map(r => r.storage_path), [mine, `intake/${B1}/def-notes.txt`]);
+  assert.equal(Number(adopted[0].size_bytes), 1234); assert.equal(adopted[0].link_id, null);
+  assert.deepEqual((await w.db.query('select public.admin_handled_requests() as r')).rows[0].r, []);
+  assert.ok((await sentEvents(w)).some(e => e.includes('Managed Approved') && e.includes('buyer1@example.test')));
+  // Now a managed account: the public uploader sends them to their own page instead.
+  await w.as(B1);
+  assert.equal((await w.db.query('select public.my_handled_request() as r')).rows[0].r.status, 'approved');
+  await put(`intake/${B1}/ghi-more.jpg`);
+  await assert.rejects(record(`intake/${B1}/ghi-more.jpg`), /already Managed/);
+  // The price link email goes to the dealer with the link, and is only for the server.
+  await assert.rejects(w.db.query("select public.email_dealer_price_link($1,'https://credabilia.com/dealer/prices/tok')", [B1]), /permission denied/);
+  await w.as(OP, 'service_role');
+  await w.db.query("select public.email_dealer_price_link($1,'https://credabilia.com/dealer/prices/tok')", [B1]);
+  assert.ok((await sentEvents(w)).some(e => e.includes('Dealer Price Link') && e.includes('/dealer/prices/tok')));
+});
+
+
+test('DEALER ITEMS: the sorter saves groups of a dealer\'s own photos with their certificates, the operator fixes them and makes a draft, the price page shows the certificate, and a wrong certificate goes back to the operator', async () => {
+  const w = await world();
+  await w.raw("insert into vault.secrets(name,secret) values('push_trigger_secret','push-secret') on conflict (name) do update set secret=excluded.secret");
+  await w.raw("insert into public.push_devices(user_id,platform,token) values($1,'ios','operator-device-token-0123456789abcdef0123')", [OP]);
+  await makeDealer(w);
+  await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_link($1,$2,365)', [S, await sha('t-items-' + 'x'.repeat(40))]);
+  const link = (await w.db.query('select public.use_dealer_link($1) as r', [await sha('t-items-' + 'x'.repeat(40))])).rows[0].r;
+  const up = async (name, mime = 'image/jpeg') => { await w.db.query('select public.record_dealer_upload($1,$2,$3,$4,$5)', [link.link_id, `${S}/${link.link_id}/${name}`, name, mime, 1000]); return (await w.raw('select id from public.dealer_uploads where file_name=$1', [name])).rows[0].id; };
+  const ball1 = await up('1-ball.jpg'), ball2 = await up('2-ball-back.jpg'), coa = await up('3-coa.jpg'), bat = await up('4-bat.jpg'), sheet = await up('5-list.csv', 'text/csv');
+  // someone else's upload can never be claimed into this dealer's item
+  await makeDealer(w, B1); await w.as(S, 'service_role');
+  await w.db.query('select public.issue_dealer_link($1,$2,365)', [B1, await sha('t-other-' + 'x'.repeat(40))]);
+  const otherLink = (await w.db.query('select public.use_dealer_link($1) as r', [await sha('t-other-' + 'x'.repeat(40))])).rows[0].r;
+  await w.db.query('select public.record_dealer_upload($1,$2,$3,$4,$5)', [otherLink.link_id, `${B1}/${otherLink.link_id}/x.jpg`, 'x.jpg', 'image/jpeg', 1000]);
+  const foreign = (await w.raw("select id from public.dealer_uploads where file_name='x.jpg'")).rows[0].id;
+
+  await w.as(S, 'service_role');
+  const forSort = (await w.db.query('select public.admin_dealer_items_for_sort($1) as r', [S])).rows[0].r;
+  assert.deepEqual(forSort.map(u => u.file_name), ['1-ball.jpg', '2-ball-back.jpg', '3-coa.jpg', '4-bat.jpg'], 'photos only, in order');
+  const saved = (await w.db.query('select public.save_dealer_items($1,$2) as r', [S, JSON.stringify([
+    {title: 'Signed baseball', description: 'A fictional signed baseball used only for testing.', category: 'Sports', signer: 'Test Player', issuer: 'psa', certificate_number: '0012345', photo_ids: [ball1, ball2, foreign, sheet], certificate_id: coa},
+    {title: 'Bat', photo_ids: [bat], certificate_id: null, category: 'Nope'},
+    {title: 'Nothing real', photo_ids: [foreign], certificate_id: foreign},
+  ])])).rows[0].r;
+  assert.deepEqual(saved, {saved: 2}, 'a group made only of someone else\'s photos is dropped');
+  await w.as(OP);
+  let view = (await w.db.query('select public.admin_dealer_items($1) as r', [S])).rows[0].r;
+  assert.equal(view.items.length, 2); assert.deepEqual(view.unassigned, []);
+  const first = view.items[0];
+  assert.deepEqual(first.photos.map(p => p.id), [ball1, ball2], 'the foreign photo and the spreadsheet were dropped');
+  assert.equal(first.certificate.id, coa); assert.equal(first.certificate_number, '0012345'); assert.equal(first.issuer, 'psa');
+  assert.equal(view.items[1].category, null, 'an unknown category is left blank');
+  assert.equal((await w.raw('select count(*)::int as n from public.dealer_items where dealer_id=$1', [B1])).rows[0].n, 0);
+  // a member can see nothing and change nothing
+  await w.as(B2);
+  await assert.rejects(w.db.query('select public.admin_dealer_items($1)', [S]), /operator/);
+  await assert.rejects(w.db.query('select public.admin_update_dealer_item($1,$2)', [first.id, '{"title":"hacked"}']), /operator/);
+  await assert.rejects(w.db.query('select public.save_dealer_items($1,$2)', [S, '[]']), /permission denied/);
+  // the operator moves the certificate, removes a photo, builds a group from a leftover, and skips one
+  await w.as(OP);
+  await w.db.query('select public.admin_update_dealer_item($1,$2)', [first.id, JSON.stringify({certificate_id: ball2, title: 'Signed baseball, corrected'})]);
+  view = (await w.db.query('select public.admin_dealer_items($1) as r', [S])).rows[0].r;
+  assert.deepEqual(view.items[0].photos.map(p => p.id), [ball1]); assert.equal(view.items[0].certificate.id, ball2); assert.equal(view.items[0].title, 'Signed baseball, corrected');
+  assert.deepEqual(view.unassigned.map(u => u.id), [coa], 'the old certificate photo is loose again');
+  await w.db.query('select public.admin_update_dealer_item($1,$2)', [view.items[1].id, '{"status":"skipped"}']);
+  view = (await w.db.query('select public.admin_dealer_items($1) as r', [S])).rows[0].r;
+  assert.deepEqual(view.unassigned.map(u => u.id).sort(), [coa, bat].sort(), 'a skipped group frees its photos');
+  const added = (await w.db.query('select public.admin_add_dealer_item($1,$2) as id', [S, JSON.stringify([bat, foreign])])).rows[0].id;
+  await assert.rejects(w.db.query('select public.admin_add_dealer_item($1,$2)', [S, JSON.stringify([foreign])]), /at least one photo/);
+  await w.db.query('select public.admin_update_dealer_item($1,$2)', [first.id, JSON.stringify({certificate_id: coa, photo_ids: [ball1, ball2]})]);
+  // only the service makes the draft, and the certificate must be complete
+  await assert.rejects(w.db.query("select public.admin_create_dealer_draft($1,'Signed baseball','A fictional signed baseball used only for testing.','Sports','psa','0012345',null,$2)", [first.id, JSON.stringify([{path: S + '/a.jpg', kind: 'item'}])]), /permission denied/);
+  await w.as(S, 'service_role');
+  const draft = (a, b) => w.db.query('select public.admin_create_dealer_draft($1,$2,$3,$4,$5,$6,$7,$8) as r', [first.id, 'Signed baseball', 'A fictional signed baseball used only for testing.', 'Sports', ...a, JSON.stringify(b)]);
+  await assert.rejects(draft(['psa', null, null], [{path: S + '/a.jpg', kind: 'item'}]), /certificate number/);
+  await assert.rejects(draft(['other', '77', null], [{path: S + '/a.jpg', kind: 'item'}]), /company/);
+  await assert.rejects(draft(['psa', '0012345', null], [{path: B1 + '/a.jpg', kind: 'item'}]), /folder/);
+  await assert.rejects(draft(['psa', '0012345', null], []), /at least one photo/);
+  const made = (await draft(['psa', '0012345', null], [{path: S + '/a.jpg', kind: 'item'}, {path: S + '/b.jpg', kind: 'item'}, {path: S + '/c.jpg', kind: 'certificate'}])).rows[0].r;
+  const listing = (await w.raw('select status,price_cents,certificate_issuer,certificate_number,seller_id from public.listings where id=$1', [made.listing_id])).rows[0];
+  assert.equal(listing.status, 'draft'); assert.equal(Number(listing.price_cents), 100); assert.equal(listing.certificate_issuer, 'psa'); assert.equal(listing.certificate_number, '0012345'); assert.equal(listing.seller_id, S);
+  assert.deepEqual((await w.raw('select kind,position from public.listing_media where listing_id=$1 order by position', [made.listing_id])).rows.map(r => [r.kind, r.position]), [['item', 0], ['item', 1], ['certificate', 2]]);
+  assert.deepEqual((await w.raw('select file_name,status from public.dealer_uploads where id = any($1) order by file_name', [[ball1, ball2, coa]])).rows.map(r => r.status), ['imported', 'imported', 'imported']);
+  await assert.rejects(draft(['psa', '0012345', null], [{path: S + '/a.jpg', kind: 'item'}]), /already has a listing/);
+  // a brand-name issuer we do not know becomes "other" with the name as the company; "none" means no certificate
+  await assert.rejects(w.db.query("select public.admin_create_dealer_draft($1,'Signed bat','A fictional signed bat used only for testing.','Sports','Some Local Shop',null,null,$2)", [added, JSON.stringify([{path: S + '/d.jpg', kind: 'item'}])]), /certificate number/);
+  await w.db.query("select public.admin_create_dealer_draft($1,'Signed bat','A fictional signed bat used only for testing.','Sports','Some Local Shop','LS-9',null,$2)", [added, JSON.stringify([{path: S + '/d.jpg', kind: 'item'}])]);
+  const batRow = (await w.raw('select certificate_issuer,certificate_number,certificate_company from public.listings where seller_id=$1 and title=$2', [S, 'Signed bat'])).rows[0];
+  assert.deepEqual(batRow, {certificate_issuer: 'other', certificate_number: 'LS-9', certificate_company: 'Some Local Shop'});
+  await w.as(OP);
+  const plain = (await w.db.query('select public.admin_add_dealer_item($1,$2) as id', [S, JSON.stringify([coa])])).rows[0].id;
+  await w.as(S, 'service_role');
+  await w.db.query("select public.admin_create_dealer_draft($1,'Plain photo','A fictional unsigned photo used only for testing.','Sports','none',null,null,$2)", [plain, JSON.stringify([{path: S + '/e.jpg', kind: 'item'}])]);
+  assert.deepEqual((await w.raw('select certificate_issuer,certificate_number from public.listings where seller_id=$1 and title=$2', [S, 'Plain photo'])).rows[0], {certificate_issuer: null, certificate_number: null});
+  // the price page shows the certificate, and a flag takes the item off it and tells the operators
+  await w.db.query('select public.issue_dealer_price_link($1,$2,7)', [S, await sha('pl')]);
+  let page = (await w.db.query('select public.use_dealer_price_link($1) as r', [await sha('pl')])).rows[0].r;
+  const shown = page.items.find(i => i.id === made.listing_id);
+  assert.equal(shown.certificate_path, S + '/c.jpg'); assert.equal(shown.certificate_issuer, 'psa'); assert.equal(shown.certificate_number, '0012345');
+  await w.db.query('select public.dealer_flag_item($1,$2,$3)', [await sha('pl'), made.listing_id, 'That COA belongs to the bat.']);
+  page = (await w.db.query('select public.use_dealer_price_link($1) as r', [await sha('pl')])).rows[0].r;
+  assert.ok(!page.items.some(i => i.id === made.listing_id), 'a flagged item leaves the price page');
+  await assert.rejects(w.db.query('select public.dealer_flag_item($1,$2,$3)', [await sha('nope'), made.listing_id, 'x']), /expired/);
+  await w.as(OP);
+  view = (await w.db.query('select public.admin_dealer_items($1) as r', [S])).rows[0].r;
+  const flagged = view.items.find(i => i.id === first.id);
+  assert.equal(flagged.status, 'drafted'); assert.ok(flagged.flagged_at); assert.equal(flagged.flag_note, 'That COA belongs to the bat.');
+  assert.ok((await w.raw("select 1 from net._http_calls where url like '%send-push' and body->>'user_id'=$1 and body->>'title' like 'Wrong certificate%'", [OP])).rows.length, 'the operator is told');
+  await w.db.query('select public.admin_update_dealer_item($1,$2)', [first.id, '{"clear_flag":true}']);
+  await w.as(S, 'service_role');
+  page = (await w.db.query('select public.use_dealer_price_link($1) as r', [await sha('pl')])).rows[0].r;
+  assert.ok(page.items.some(i => i.id === made.listing_id), 'cleared, it is back on the price page');
+});

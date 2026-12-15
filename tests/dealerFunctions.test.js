@@ -82,13 +82,21 @@ test('upload: the page and the function never expose a way to read files or list
   for (const action of ['list', 'read', 'delete', 'download', undefined]) assert.equal((await w.handler(post({action, token: TOKEN}))).status, 400);
 });
 
-function adminWorld({user = {id: 'op'}, operator = true, existingUser = null} = {}) {
+function adminWorld({user = {id: 'op'}, operator = true, existingUser = null, tables = {}} = {}) {
   const calls = {rpc: [], created: []};
+  // A table lookup answers with the row set up for it (null = not found); the default table has one row of everything.
+  const row = table => table in tables ? tables[table] : {id: 1};
   const make = role => ({
     auth: {getUser: async () => user ? {data: {user}, error: null} : {data: null, error: {message: 'no'}}, admin: {createUser: async args => { calls.created.push(args); return {data: {user: {id: 'new-user'}}, error: null}; }}},
     rpc: async (name, args) => { calls.rpc.push([role, name, args]); if (name === 'is_operator') return {data: operator}; if (name === 'find_user_id_by_email') return {data: existingUser}; return {data: {}, error: null}; },
-    from: () => ({select: () => ({eq: () => ({maybeSingle: async () => ({data: {id: 1}})})})}),
-    storage: {from: () => ({createSignedUrl: async () => ({data: {signedUrl: 'https://signed.test/f'}, error: null})})},
+    from: table => ({select: () => ({eq: () => ({
+      maybeSingle: async () => ({data: row(table)}),
+      order: () => ({limit: async () => ({data: row(table) ? [{...row(table), file_name: 'ball.jpg', mime_type: 'image/jpeg', storage_path: 'intake/u/ball.jpg'}] : [], error: null})}),
+    })})}),
+    storage: {from: () => ({
+      createSignedUrl: async () => ({data: {signedUrl: 'https://signed.test/f'}, error: null}),
+      createSignedUrls: async paths => ({data: paths.map(path => ({path, signedUrl: 'https://signed.test/' + path})), error: null}),
+    })},
   });
   return {calls, handler: adminHandler({createClient: (url, key, opts) => make(opts?.global ? 'user' : 'service'), env: n => ({SUPABASE_URL: 'u', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's'})[n], randomToken: () => 'T'.repeat(43), sha256: async t => 'hash:' + t})};
 }
@@ -127,6 +135,23 @@ test('admin: an email that already has an account reuses it, and bad input is re
 test('admin: a file is opened only if it is a recorded dealer upload', async () => {
   const w = adminWorld();
   assert.equal((await (await w.handler(post({action: 'file', path: 'a/b/c.jpg'}, auth))).json()).url, 'https://signed.test/f');
+});
+
+test('admin: a photo sent with a "manage my items" request opens too, the request\'s files come back as short links, and the price link email only forwards a real price link', async () => {
+  const seen = [];
+  const w = adminWorld({tables: {dealer_uploads: null, handled_intake_files: {id: 'f1'}}, seen});
+  assert.equal((await (await w.handler(post({action: 'file', path: 'intake/u/c.jpg'}, auth))).json()).url, 'https://signed.test/f');
+  const none = adminWorld({tables: {dealer_uploads: null, handled_intake_files: null}});
+  assert.equal((await none.handler(post({action: 'file', path: 'nope.jpg'}, auth))).status, 404);
+  const files = await (await w.handler(post({action: 'intake_files', request_id: '11111111-1111-4111-8111-111111111111'}, auth))).json();
+  assert.deepEqual(files.files, [{id: 'f1', name: 'ball.jpg', type: 'image/jpeg', url: 'https://signed.test/intake/u/ball.jpg'}]);
+  assert.equal((await w.handler(post({action: 'intake_files', request_id: 'x'}, auth))).status, 400);
+  const good = 'https://credabilia.com/dealer/prices/' + 'T'.repeat(43);
+  assert.equal((await (await w.handler(post({action: 'email_price_link', dealer_id: DEALER, url: good}, auth))).json()).sent, true);
+  assert.deepEqual(w.calls.rpc.find(([, name]) => name === 'email_dealer_price_link').slice(1), ['email_dealer_price_link', {p_dealer: DEALER, p_url: good}]);
+  assert.equal((await w.handler(post({action: 'email_price_link', dealer_id: DEALER, url: 'https://evil.test/dealer/prices/' + 'T'.repeat(43)}, auth))).status, 400);
+  assert.equal((await w.handler(post({action: 'email_price_link', dealer_id: DEALER, url: 'https://credabilia.com/dealer/payouts/' + 'T'.repeat(43)}, auth))).status, 400);
+  assert.equal((await adminWorld({operator: false}).handler(post({action: 'intake_files', request_id: DEALER}, auth))).status, 403);
 });
 
 import {readFile} from 'node:fs/promises';
@@ -307,7 +332,7 @@ const LISTING = '33333333-3333-4333-8333-333333333333';
 test('prices: open lists the dealer\'s items with a signed photo link, and never the photo path or any other account detail', async () => {
   const w = pricesWorld();
   const result = await (await w.handler(post({action: 'open', token: PRICE_TOKEN}))).json();
-  assert.deepEqual(result, {business_name: 'Sam Cards', fee_bps: 1500, payouts_ready: false, ship_from: null, phone: '', items: [{id: 'i1', title: 'Jersey', description: 'Signed.', suggested_cents: null, photo: 'https://signed.test/listing-media/' + DEALER + '/p.png'}]});
+  assert.deepEqual(result, {business_name: 'Sam Cards', fee_bps: 1500, payouts_ready: false, ship_from: null, phone: '', items: [{id: 'i1', title: 'Jersey', description: 'Signed.', suggested_cents: null, photo: 'https://signed.test/listing-media/' + DEALER + '/p.png', certificate: null}]});
   assert.deepEqual(w.calls.rpc, [['use_dealer_price_link', {p_token_hash: 'hash:' + PRICE_TOKEN}]]);
   assert.equal((await pricesWorld({open: null}).handler(post({action: 'open', token: PRICE_TOKEN}))).status, 404);
   assert.equal((await pricesWorld().handler(post({action: 'open', token: 'short'}))).status, 404);
@@ -542,4 +567,82 @@ test('SELF-SERVICE WIRING: agreement page, accept from the dealer page, emailed 
   assert.ok(admin.includes("'email_payout_link'") && admin.includes("'email_dealer_payout_link'") && admin.includes("origin + '/dealer/payouts/'"));
   assert.ok(dealer.includes('Switch to a regular seller account') && app.includes('<DealerHome service={service}/>'));
   assert.ok(dealer.includes('function DealerMessages') && dealer.includes('Credabilia, on behalf of'));
+});
+
+// The photo sorter and the draft maker: a fake model answers with groups; the fake database records what was saved and uploaded.
+const ITEM = '44444444-4444-4444-8444-444444444444';
+function itemsWorld({operator = true, uploads = [{id: 'u1', file_name: '1.jpg', storage_path: 'd/1.jpg'}, {id: 'u2', file_name: '2.jpg', storage_path: 'd/2.jpg'}, {id: 'u3', file_name: '3.jpg', storage_path: 'd/3.jpg'}], answer, item = {id: ITEM, dealer_id: DEALER, photo_ids: ['u1'], certificate_id: 'u3'}, cleaned = null, key = 'k'} = {}) {
+  const calls = {rpc: [], uploaded: [], model: []};
+  const make = role => ({
+    auth: {getUser: async () => ({data: {user: {id: 'op'}}, error: null})},
+    rpc: async (name, args) => { calls.rpc.push([role, name, args]); if (name === 'is_operator') return {data: operator}; if (name === 'admin_dealer_items_for_sort') return {data: uploads}; if (name === 'save_dealer_items') return {data: {saved: args.p_items.length}}; if (name === 'admin_create_dealer_draft') return {data: {listing_id: 'L1'}}; return {data: {}, error: null}; },
+    from: table => ({select: () => ({eq: () => ({maybeSingle: async () => ({data: table === 'dealer_items' ? item : cleaned}), like: () => ({order: () => ({limit: async () => ({data: uploads})})})})})}),
+    storage: {from: bucket => ({
+      upload: async (path, bytes, opts) => { calls.uploaded.push([bucket, path, opts.contentType, bytes.length]); return {error: null}; },
+      createSignedUrls: async paths => ({data: paths.map(path => ({path, signedUrl: 'https://signed.test/' + path})), error: null}),
+    })},
+  });
+  const fetcher = async (url, init) => { const body = JSON.parse(init.body); calls.model.push(body); return answer ? new Response(JSON.stringify({status: 'completed', output: [{type: 'message', content: [{type: 'output_text', text: JSON.stringify(answer)}]}]}), {status: 200}) : new Response('no', {status: 500}); };
+  return {calls, handler: adminHandler({createClient: (u, k, opts) => make(opts?.global ? 'user' : 'service'), env: n => ({SUPABASE_URL: 'u', SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 's', OPENAI_API_KEY: key, CERTIFICATE_AI_MODEL: key && 'm'})[n], fetcher})};
+}
+
+test('sort_items: the model sees the dealer\'s new photos in order and its groups are saved with each photo used once; bad answers and missing keys are refused', async () => {
+  const answer = {items: [
+    {photos: [0, 1], certificate: 2, title: 'Signed ball', description: 'A ball.', category: 'Sports', signer: 'X', issuer: 'psa', certificate_number: '00123', certificate_company: null},
+    {photos: [1, 7], certificate: null, title: 'Dup', description: null, category: null, signer: null, issuer: null, certificate_number: null, certificate_company: null},
+    {photos: [], certificate: 2, title: 'Already used', description: null, category: null, signer: null, issuer: null, certificate_number: null, certificate_company: null},
+  ], unassigned: []};
+  const w = itemsWorld({answer});
+  const response = await w.handler(post({action: 'sort_items', dealer_id: DEALER}, auth));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {saved: 1, looked_at: 3, left_over: 0});
+  const sent = w.calls.model[0];
+  assert.equal(sent.input[0].content.filter(c => c.type === 'input_image').length, 3);
+  assert.equal(sent.input[0].content[1].text, 'Photo 0 (1.jpg)');
+  assert.equal(sent.text.format.schema.required.join(), 'items,unassigned');
+  const saved = w.calls.rpc.find(([, name]) => name === 'save_dealer_items')[2];
+  assert.deepEqual(saved.p_items, [{title: 'Signed ball', description: 'A ball.', category: 'Sports', signer: 'X', issuer: 'psa', certificate_number: '00123', certificate_company: null, photo_ids: ['u1', 'u2'], certificate_id: 'u3'}], 'a photo already placed, or out of range, is dropped; a group left with nothing is dropped');
+  assert.equal((await itemsWorld({answer, uploads: []}).handler(post({action: 'sort_items', dealer_id: DEALER}, auth))).status, 400, 'nothing to sort');
+  assert.equal((await itemsWorld({answer: null}).handler(post({action: 'sort_items', dealer_id: DEALER}, auth))).status, 502, 'the model failed');
+  assert.equal((await itemsWorld({answer: {items: [], unassigned: [0, 1, 2]}}).handler(post({action: 'sort_items', dealer_id: DEALER}, auth))).status, 422, 'no items found');
+  const none = itemsWorld({answer, key: ''});
+  assert.equal((await none.handler(post({action: 'sort_items', dealer_id: DEALER}, auth))).status, 503); assert.equal(none.calls.model.length, 0);
+  assert.equal((await itemsWorld({answer, operator: false}).handler(post({action: 'sort_items', dealer_id: DEALER}, auth))).status, 403);
+  assert.equal((await itemsWorld({answer}).handler(post({action: 'sort_items', dealer_id: 'x'}, auth))).status, 400);
+});
+
+function draftRequest({photos = [JPEG, JPEG], certificate = JPEG, fields = {item_id: ITEM, title: 'Signed ball', description: 'A fictional signed ball used only for testing.', category: 'Sports', issuer: 'psa', certificate_number: '00123'}, headers = auth} = {}) {
+  const form = new FormData(); form.append('action', 'draft_item');
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  photos.forEach((bytes, i) => form.append('photo', new Blob([bytes], {type: 'image/jpeg'}), `p${i}.jpg`));
+  if (certificate) form.append('certificate', new Blob([certificate], {type: 'image/jpeg'}), 'c.jpg');
+  return new Request('https://x.test/f', {method: 'POST', headers, body: form});
+}
+
+test('draft_item: the photos go into the dealer\'s listing-media folder as item and certificate, the database makes the draft, and junk is refused', async () => {
+  const w = itemsWorld();
+  const response = await w.handler(draftRequest());
+  assert.equal(response.status, 200); assert.deepEqual(await response.json(), {listing_id: 'L1'});
+  assert.deepEqual(w.calls.uploaded.map(([bucket, path, type]) => [bucket, path.split('/')[0], type]), [['listing-media', DEALER, 'image/jpeg'], ['listing-media', DEALER, 'image/jpeg'], ['listing-media', DEALER, 'image/jpeg']]);
+  const made = w.calls.rpc.find(([, name]) => name === 'admin_create_dealer_draft')[2];
+  assert.equal(made.p_item, ITEM); assert.equal(made.p_issuer, 'psa'); assert.equal(made.p_number, '00123'); assert.equal(made.p_company, null);
+  assert.deepEqual(made.p_media.map(m => m.kind), ['item', 'item', 'certificate']);
+  assert.ok(made.p_media.every(m => new RegExp('^' + DEALER + '/[0-9a-f-]{36}\\.jpg$').test(m.path)));
+  // a cleaned main photo is reused from listing-media, first
+  const reused = itemsWorld({cleaned: {cleaned_path: DEALER + '/clean.png', dealer_id: DEALER}});
+  await reused.handler(draftRequest({fields: {item_id: ITEM, title: 'Signed ball', description: 'A fictional signed ball used only for testing.', cleaned_upload_id: UPLOAD}, photos: [], certificate: null}));
+  assert.deepEqual(reused.calls.rpc.find(([, name]) => name === 'admin_create_dealer_draft')[2].p_media, [{path: DEALER + '/clean.png', kind: 'item'}]);
+  const foreign = itemsWorld({cleaned: {cleaned_path: 'someone/clean.png', dealer_id: 'someone'}});
+  assert.equal((await foreign.handler(draftRequest({fields: {item_id: ITEM, title: 'x', description: 'y', cleaned_upload_id: UPLOAD}, photos: [], certificate: null}))).status, 400, 'another dealer\'s cleaned photo is not used, so there is no item photo');
+  assert.equal((await itemsWorld().handler(draftRequest({photos: [new Uint8Array(3000).fill(9)]}))).status, 400, 'not a JPEG');
+  assert.equal((await itemsWorld().handler(draftRequest({photos: [], certificate: JPEG}))).status, 400, 'a certificate alone is not a listing');
+  assert.equal((await itemsWorld({item: null}).handler(draftRequest())).status, 404);
+  assert.equal((await itemsWorld({operator: false}).handler(draftRequest())).status, 403);
+  assert.equal((await itemsWorld().handler(draftRequest({headers: {}}))).status, 401);
+});
+
+test('upload_urls: short links for the dealer\'s photos, keyed by upload id', async () => {
+  const w = itemsWorld();
+  assert.deepEqual(await (await w.handler(post({action: 'upload_urls', dealer_id: DEALER}, auth))).json(), {urls: {u1: 'https://signed.test/d/1.jpg', u2: 'https://signed.test/d/2.jpg', u3: 'https://signed.test/d/3.jpg'}});
+  assert.equal((await w.handler(post({action: 'upload_urls', dealer_id: 'x'}, auth))).status, 400);
 });

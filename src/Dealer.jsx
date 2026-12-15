@@ -316,7 +316,31 @@ export const dollarsToCents = text => { const n = Number(String(text).replace(/[
 export const youReceive = (cents, bps) => Math.round(cents * (10000 - bps) / 10000);
 const usd = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 });
 
-function PriceCard({ item, bps, onAnswer, busy, blocked }) {
+const ISSUER_NAMES = { psa: 'PSA/DNA', jsa: 'JSA', bas: 'Beckett', sgc: 'SGC', cgc: 'CGC', uda: 'Upper Deck Authenticated', fanatics: 'Fanatics', steiner: 'Steiner', tristar: 'TriStar', mlb: 'MLB Authentication', frameworth: 'Frameworth', tag: 'TAG', sia: 'SIA', meigray: 'MeiGray', mears: 'MEARS', resolution: 'Resolution Photomatching', fiterman: 'Fiterman', other: 'Other' };
+export const certificateLine = c => c ? [c.issuer === 'other' ? (c.company || 'Other') : (ISSUER_NAMES[c.issuer] || c.issuer || ''), c.number ? `#${c.number}` : ''].filter(Boolean).join(' ') : '';
+
+// The certificate we attached to a draft, for the seller to check. Setting the price says it is right; the link under it says it is wrong.
+function CertificateCheck({ item, onFlag, busy }) {
+  const [flagging, setFlagging] = useState(false), [note, setNote] = useState('');
+  if (!item.certificate) return <div className="dealer-price-cert"><div><strong>No certificate attached.</strong><span className="dealer-muted">If this item has one, tell us and we will add it before it goes live.</span>{!flagging ? <button type="button" className="text-button" onClick={() => setFlagging(true)}>It has a certificate</button> : <FlagNote note={note} setNote={setNote} busy={busy} onSend={() => onFlag(item, note || 'This item has a certificate that is not attached.')}/>}</div></div>;
+  return <div className="dealer-price-cert">
+    {item.certificate.photo && <img src={item.certificate.photo} alt="Certificate" loading="lazy" decoding="async"/>}
+    <div>
+      <strong>Certificate: {certificateLine(item.certificate) || 'attached'}</strong>
+      <span className="dealer-muted">Is this the right certificate for this item?</span>
+      {!flagging ? <button type="button" className="text-button" onClick={() => setFlagging(true)}>No, not this one</button>
+        : <FlagNote note={note} setNote={setNote} busy={busy} onSend={() => onFlag(item, note || 'Not the right certificate.')}/>}
+    </div>
+  </div>;
+}
+function FlagNote({ note, setNote, busy, onSend }) {
+  return <div className="dealer-price-flag">
+    <textarea value={note} maxLength={500} placeholder="Which certificate goes with it? Anything that helps us fix it." onChange={e => setNote(e.target.value)} disabled={busy}/>
+    <button type="button" className="primary" disabled={busy} onClick={onSend}>Send to Credabilia</button>
+  </div>;
+}
+
+function PriceCard({ item, bps, onAnswer, busy, blocked, onFlag }) {
   const [price, setPrice] = useState(item.suggested_cents ? String(item.suggested_cents / 100) : '');
   const cents = dollarsToCents(price);
   const ok = Number.isFinite(cents) && cents >= 500;
@@ -324,6 +348,7 @@ function PriceCard({ item, bps, onAnswer, busy, blocked }) {
     {item.photo && <img src={item.photo} alt="" loading="lazy" decoding="async"/>}
     <h3>{item.title}</h3>
     <p className="dealer-muted">{item.description}</p>
+    {onFlag && <CertificateCheck item={item} onFlag={onFlag} busy={busy}/>}
     <label>Your price (USD)
       <input inputMode="decimal" placeholder="0.00" value={price} onChange={e => setPrice(e.target.value)} disabled={busy}/>
     </label>
@@ -352,6 +377,12 @@ export function DealerPricePage({ token }) {
       if (action === 'price') setListed(n => n + 1);
     } catch (err) { setMessage(err.message); } finally { setBusy(false); }
   }
+  // The seller says the certificate is wrong: the item goes back to us and leaves this page until it is fixed.
+  async function flag(item, note) {
+    setBusy(true); setMessage('');
+    try { await callPrices({ action: 'flag', token, listing_id: item.id, note }); setItems(list => list.filter(entry => entry.id !== item.id)); setMessage(`Thanks. We will fix the certificate on "${item.title}" and send you a new link for it.`); }
+    catch (err) { setMessage(err.message); } finally { setBusy(false); }
+  }
   let body;
   if (phase === 'loading') body = <p role="status">Opening your items…</p>;
   else if (phase !== 'ready') body = <><h1>{phase === 'invalid' ? 'This link has expired' : 'Something went wrong'}</h1><p>{message || 'Ask us for a new link and we will send it right away.'}</p></>;
@@ -368,7 +399,7 @@ export function DealerPricePage({ token }) {
     {message && <p role="alert" className="error">{message}</p>}
     {info.ship_from && !editingAddress ? <p className="dealer-ship-saved">Shipping from: {addressLine(info.ship_from)} <button type="button" className="text-button" onClick={() => setEditingAddress(true)}>Change</button></p>
       : <ShipFromForm initial={info.ship_from} phone={info.phone} saveLabel="Save address" note="Printed on the shipping label. We email you the label when something sells." onSave={async address => { await callPrices({ action: 'ship_from', token, address }); setInfo(current => ({ ...current, ship_from: address })); setEditingAddress(false); setMessage(''); }}/>}
-    <div className="dealer-price-list">{items.map(item => <PriceCard key={item.id} item={item} bps={info.fee_bps} onAnswer={answer} busy={busy} blocked={!info.ship_from}/>)}</div>
+    <div className="dealer-price-list">{items.map(item => <PriceCard key={item.id} item={item} bps={info.fee_bps} onAnswer={answer} busy={busy} blocked={!info.ship_from} onFlag={flag}/>)}</div>
   </>;
   return <main className="dealer-page"><div className="dealer-card">{body}</div></main>;
 }
@@ -512,6 +543,97 @@ function OperatorAddFiles({ dealer, service, onDone }) {
   </div>;
 }
 
+// Staff: a dealer's photos sorted into items, each with its certificate. The sorter proposes the groups; the operator fixes them, fills in what is
+// missing, and turns each into a draft listing. The seller then checks the certificate when they set the price.
+const ITEM_FIELDS = ['title', 'signer', 'category', 'issuer', 'certificate_number', 'certificate_company', 'description'];
+function DealerItems({ dealer, service, onDrafted }) {
+  const [data, setData] = useState(null), [urls, setUrls] = useState({}), [busy, setBusy] = useState(false), [note, setNote] = useState(''), [edits, setEdits] = useState({}), [showDone, setShowDone] = useState(false);
+  const load = async () => {
+    const [found, links] = await Promise.all([service.adminDealerItems(dealer.user_id), service.adminDealerAction({ action: 'upload_urls', dealer_id: dealer.user_id }).catch(() => ({ urls: {} }))]);
+    setData(found || { items: [], unassigned: [] }); setUrls(links.urls || {});
+  };
+  useEffect(() => { load().catch(err => setNote('Could not load the items: ' + err.message)); }, [dealer.user_id]);
+  async function run(label, action) { setBusy(true); setNote(''); try { const out = await action(); await load(); if (label) setNote(label(out)); } catch (err) { setNote(err.message); } finally { setBusy(false); } }
+  const sort = () => run(out => `Sorted ${out.looked_at} photos into ${out.saved} item${out.saved === 1 ? '' : 's'}${out.left_over ? `, ${out.left_over} left over below` : ''}.`, () => service.adminDealerAction({ action: 'sort_items', dealer_id: dealer.user_id }));
+  const field = (item, key) => edits[item.id]?.[key] ?? item[key] ?? '';
+  const edit = (item, key, value) => setEdits(all => ({ ...all, [item.id]: { ...(all[item.id] || {}), [key]: value } }));
+  const patchOf = item => Object.fromEntries(ITEM_FIELDS.map(key => [key, field(item, key)]));
+  const save = item => run(() => 'Saved.', () => service.adminUpdateDealerItem(item.id, patchOf(item)));
+  const photosOf = item => item.photos.map(p => p.id);
+  const setCertificate = (item, photo) => run(null, () => service.adminUpdateDealerItem(item.id, { certificate_id: photo.id, photo_ids: photosOf(item).filter(id => id !== photo.id) }));
+  const unsetCertificate = item => run(null, () => service.adminUpdateDealerItem(item.id, { certificate_id: null, photo_ids: [...photosOf(item), item.certificate.id] }));
+  const removePhoto = (item, photo) => run(null, () => service.adminUpdateDealerItem(item.id, { photo_ids: photosOf(item).filter(id => id !== photo.id) }));
+  const addTo = (photo, target) => run(null, async () => {
+    if (target === 'new') return service.adminAddDealerItem(dealer.user_id, [photo.id]);
+    const item = data.items.find(i => i.id === target); if (!item) return;
+    return service.adminUpdateDealerItem(item.id, { photo_ids: [...photosOf(item), photo.id] });
+  });
+  const skip = item => run(() => 'Skipped.', () => service.adminUpdateDealerItem(item.id, { status: 'skipped' }));
+  const unskip = item => run(null, () => service.adminUpdateDealerItem(item.id, { status: 'new' }));
+  const clearFlag = item => run(() => 'Flag cleared. Make the draft again when it is fixed.', () => service.adminUpdateDealerItem(item.id, { clear_flag: true }));
+  // The browser fetches each photo, shrinks it to a JPEG, and sends the lot with the words; the server puts them in listing-media and makes the draft.
+  const draft = item => run(() => 'Draft made. It is waiting for the seller\'s price.', async () => {
+    const fields = patchOf(item);
+    if (String(fields.title).trim().length < 4) throw new Error('Give the item a title first.');
+    if (String(fields.description).trim().length < 20) throw new Error('Write a short description first (at least 20 characters).');
+    await service.adminUpdateDealerItem(item.id, fields);
+    const fetchJpeg = async photo => shrinkToJpeg(await (await fetch((await service.adminDealerAction({ action: 'file', path: photo.storage_path })).url)).blob());
+    const main = item.photos[0];
+    const blobs = []; for (const photo of item.photos) blobs.push(await fetchJpeg(photo));
+    const certificateBlob = item.certificate ? await fetchJpeg(item.certificate) : null;
+    const out = await service.adminDraftDealerItem({ item_id: item.id, ...fields, category: fields.category || 'Sports', cleaned_upload_id: main?.cleaned_path ? main.id : '' }, blobs, certificateBlob);
+    onDrafted?.(); return out;
+  });
+  if (!data) return <p className="field-note">{note || 'Loading items…'}</p>;
+  const visible = data.items.filter(i => showDone || i.status === 'new' || i.flagged_at);
+  const openItems = data.items.filter(i => i.status === 'new');
+  const thumb = (photo, extra) => <div key={photo.id} className={`dealer-item-photo${extra?.certificate ? ' is-certificate' : ''}`}>
+    {urls[photo.id] ? <a href={urls[photo.id]} target="_blank" rel="noopener noreferrer"><img src={urls[photo.id]} alt={photo.file_name} loading="lazy"/></a> : <span>{photo.file_name}</span>}
+    {extra?.buttons}
+  </div>;
+  return <div className="dealer-items">
+    <div className="dealer-items-top">
+      <strong>Items with their certificates</strong>
+      <button type="button" className="primary" disabled={busy || !data.unassigned.length} onClick={sort}>{busy ? 'Working…' : `Sort ${data.unassigned.length} new photo${data.unassigned.length === 1 ? '' : 's'} into items`}</button>
+      <button type="button" className="text-button" onClick={() => setShowDone(v => !v)}>{showDone ? 'Hide drafted and skipped' : 'Show drafted and skipped'}</button>
+    </div>
+    <p className="field-note">The sorter groups each item's photos with the photo of its certificate and reads the issuer and number. Check each group (gold border = certificate), fix the words, then make the draft. The seller confirms the certificate when they set the price.</p>
+    {note && <p role="status" className="field-note"><strong>{note}</strong></p>}
+    {visible.map((item, index) => <section key={item.id} className={`dealer-item${item.status === 'drafted' ? ' is-drafted' : ''}${item.flagged_at ? ' is-flagged' : ''}`} aria-label={`Item ${index + 1}`}>
+      <div className="dealer-item-head"><strong>Item {index + 1}{item.status !== 'new' ? ` · ${item.status}` : ''}</strong>
+        {item.flagged_at && <span className="dealer-item-flag">Seller says the certificate is wrong{item.flag_note ? `: “${item.flag_note}”` : ''}</span>}</div>
+      <div className="dealer-item-photos">
+        {item.photos.map(photo => thumb(photo, { buttons: item.status === 'new' && <><button type="button" className="text-button" disabled={busy} onClick={() => setCertificate(item, photo)}>This is the certificate</button><button type="button" className="text-button" disabled={busy} onClick={() => removePhoto(item, photo)}>Remove</button></> }))}
+        {item.certificate && thumb(item.certificate, { certificate: true, buttons: <><span>Certificate</span>{item.status === 'new' && <button type="button" className="text-button" disabled={busy} onClick={() => unsetCertificate(item)}>Not a certificate</button>}</> })}
+        {!item.certificate && <span className="field-note">No certificate photo in this group.</span>}
+      </div>
+      {item.status === 'new' && <>
+        <div className="dealer-item-fields">
+          <label className="is-wide">Title<input maxLength={120} value={field(item, 'title')} onChange={e => edit(item, 'title', e.target.value)}/></label>
+          <label>Signed by<input maxLength={100} value={field(item, 'signer')} onChange={e => edit(item, 'signer', e.target.value)}/></label>
+          <label>Category<select value={field(item, 'category') || 'Sports'} onChange={e => edit(item, 'category', e.target.value)}>{['Sports', 'Entertainment', 'Art', 'Comics', 'History'].map(c => <option key={c}>{c}</option>)}</select></label>
+          <label>Certificate issuer<select value={field(item, 'issuer') || ''} onChange={e => edit(item, 'issuer', e.target.value)}><option value="">No certificate</option>{Object.entries(ISSUER_NAMES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label>
+          <label>Certificate number<input maxLength={80} value={field(item, 'certificate_number')} onChange={e => edit(item, 'certificate_number', e.target.value)}/></label>
+          {field(item, 'issuer') === 'other' && <label>Company<input maxLength={100} value={field(item, 'certificate_company')} onChange={e => edit(item, 'certificate_company', e.target.value)}/></label>}
+          <label className="is-wide">Description<textarea maxLength={4000} value={field(item, 'description')} onChange={e => edit(item, 'description', e.target.value)}/></label>
+        </div>
+        <div className="dealer-actions">
+          <button type="button" className="primary" disabled={busy || !item.photos.length} onClick={() => draft(item)}>{busy ? 'Working…' : 'Make draft listing'}</button>
+          <button type="button" className="text-button" disabled={busy} onClick={() => save(item)}>Save words</button>
+          <button type="button" className="text-button" disabled={busy} onClick={() => skip(item)}>Skip</button>
+        </div>
+      </>}
+      {item.status === 'drafted' && item.flagged_at && <div className="dealer-actions"><button type="button" className="text-button" disabled={busy} onClick={() => clearFlag(item)}>Fixed: clear the flag</button></div>}
+      {item.status === 'skipped' && <div className="dealer-actions"><button type="button" className="text-button" disabled={busy} onClick={() => unskip(item)}>Bring back</button></div>}
+    </section>)}
+    {data.unassigned.length > 0 && <div className="dealer-unassigned">
+      <strong>{data.unassigned.length} photo{data.unassigned.length === 1 ? '' : 's'} in no item yet</strong>
+      <div className="dealer-item-photos">{data.unassigned.map(photo => thumb(photo, { buttons: <select aria-label={`Put ${photo.file_name} in an item`} disabled={busy} value="" onChange={e => { if (e.target.value) addTo(photo, e.target.value); }}>
+        <option value="">Put in…</option><option value="new">New item</option>{openItems.map((i, n) => <option key={i.id} value={i.id}>Item {visible.indexOf(i) + 1}{i.title ? `: ${i.title.slice(0, 30)}` : ''}</option>)}</select> }))}</div>
+    </div>}
+  </div>;
+}
+
 // Staff: buyers' messages about a dealer's item. The operator answers here, and the buyer sees it as "Credabilia, on behalf of <dealer>".
 function DealerMessages({ service }) {
   const [list, setList] = useState([]), [text, setText] = useState({}), [busy, setBusy] = useState(null), [note, setNote] = useState(''), [broken, setBroken] = useState(false);
@@ -596,7 +718,7 @@ export function DealerAdmin({ service }) {
     await service.adminDealerAction({ action: 'label_link', purchase_id: sale.purchase_id, send: true });
     onCard(sale, { text: `Label emailed again to ${to || 'the dealer'}.` });
   });
-  const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, phone: dealer.contact_phone, url: result.price_url, kind: 'price', days: result.expires_days }); await load(); });
+  const priceLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'price_link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, phone: dealer.contact_phone, url: result.price_url, kind: 'price', days: result.expires_days, dealerId: dealer.user_id, email: dealer.contact_email }); setEmailedLink(false); await load(); });
   const newLink = dealer => run(async () => { const result = await service.adminDealerAction({ action: 'link', dealer_id: dealer.user_id }); setLink({ name: dealer.business_name, phone: dealer.contact_phone, url: result.upload_url }); await load(); });
   const openFiles = async dealerId => { setUploads(await service.adminDealerUploads(dealerId) || []); setOpen(dealerId); adminPlace.setDealer(dealerId); };
   const showUploads = dealer => run(async () => { if (open === dealer.user_id) { setOpen(null); adminPlace.setDealer(null); return; } await openFiles(dealer.user_id); });
@@ -627,7 +749,7 @@ export function DealerAdmin({ service }) {
   if (!dealers) return <p role="status">{error || 'Loading…'}</p>;
   return <div className="admin-founding admin-dealers">
     <h2>Managed by Credabilia</h2>
-    <HandledRequests service={service} onApprove={async entry => { const name = entry.business_name || entry.name; const result = await service.adminDealerAction({ action: 'create', business_name: name, email: entry.email, phone: entry.phone || '' }); setLink({ name, url: result.upload_url, existing: result.existing_account, phone: entry.phone }); await load(); }}/>
+    <HandledRequests service={service} onApprove={async entry => { const name = entry.business_name || entry.name; const result = await service.adminDealerAction({ action: 'create', business_name: name, email: entry.email, phone: entry.phone || '' }); setLink({ name, url: result.upload_url, existing: result.existing_account, phone: entry.phone, approved: true }); await load(); }}/>
     {error && <p role="alert" className="error">{error}</p>}
     {failed.length > 0 && <p role="alert" className="error">Could not load: {failed.join(', ')}. <button type="button" className="text-button" onClick={() => { load(); loadRequests(); loadSales(); }}>Try again</button></p>}
     <div className="dealer-top-actions">
@@ -654,9 +776,9 @@ export function DealerAdmin({ service }) {
     {link && <div className="dealer-link-box" role="status">
       <strong>{link.name}: {link.kind === 'payout' ? 'payout setup link' : link.kind === 'price' ? 'price link' : link.kind === 'label' ? 'label page link' : 'upload link'}</strong>
       <code>{link.url}</code>
-      <span className="field-note">{link.existing ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}{link.kind === 'label' ? '' : 'This link is shown only now. If you lose it, make a new one (that cancels the old one).'}</span>
+      <span className="field-note">{link.approved ? 'Approved. Their photos are now in this account\'s Files, and they were told we are writing the listings. When the drafts are ready, make their price link and email it. This upload link is for adding more later; nothing needs sending now. ' : ''}{link.existing && !link.approved ? 'That email already had an account, so it was turned into a dealer account. ' : ''}{link.kind === 'payout' ? `It signs the dealer in and opens the Stripe setup. It stops after ${link.hours} hours, or as soon as they finish setup. ` : ''}{link.kind === 'label' ? 'It opens a page with the label to print or save. It stops after 30 days. Copy it to send by text; the dealer was also emailed. ' : ''}{link.kind === 'price' ? `It opens a page where they set a price for each draft item (the item goes live when they do). It stops after ${link.days} days. ` : ''}{link.kind === 'label' ? '' : 'This link is shown only now. If you lose it, make a new one (that cancels the old one).'}</span>
       <p className="dealer-text-preview"><span className="field-note">Ready to send:</span> {linkMessage(link)}</p>
-      <div><a className="primary dealer-intro" href={smsLink(link.phone, linkMessage(link))}>{link.phone ? `Text it to ${link.name}` : 'Open in Messages'}</a> <button type="button" className="text-button" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> {link.kind === 'payout' && link.dealerId && <button type="button" className="text-button" disabled={busy || emailedLink} onClick={() => run(async () => { await service.adminDealerAction({ action: 'email_payout_link', dealer_id: link.dealerId, url: link.url }); setEmailedLink(true); })}>{emailedLink ? `Emailed to ${link.email || 'the dealer'}` : `Email it to ${link.email || 'the dealer'}`}</button>} <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
+      <div><a className="primary dealer-intro" href={smsLink(link.phone, linkMessage(link))}>{link.phone ? `Text it to ${link.name}` : 'Open in Messages'}</a> <button type="button" className="text-button" onClick={() => copy(linkMessage(link))}>{copied ? 'Copied' : 'Copy text message'}</button> <button type="button" className="text-button" onClick={() => copy(link.url)}>Copy link only</button> {(link.kind === 'payout' || link.kind === 'price') && link.dealerId && <button type="button" className="text-button" disabled={busy || emailedLink} onClick={() => run(async () => { await service.adminDealerAction({ action: link.kind === 'price' ? 'email_price_link' : 'email_payout_link', dealer_id: link.dealerId, url: link.url }); setEmailedLink(true); })}>{emailedLink ? `Emailed to ${link.email || 'the dealer'}` : `Email it to ${link.email || 'the dealer'}`}</button>} <button type="button" className="text-button" onClick={() => setLink(null)}>Hide</button></div>
     </div>}
     {dealers.length === 0 ? <p className="field-note">Nobody yet.</p> : <div className="table-scroll"><table><thead><tr><th>Dealer</th><th>Contact</th><th>Fee</th><th>New files</th><th>Live items</th><th>Last upload</th><th></th></tr></thead><tbody>
       {dealers.map(d => <React.Fragment key={d.user_id}>
@@ -690,7 +812,7 @@ export function DealerAdmin({ service }) {
         </tr>
         {addFilesFor === d.user_id && <tr><td colSpan={7}><OperatorAddFiles dealer={d} service={service} onDone={async () => { await load(); if (open === d.user_id) setUploads(await service.adminDealerUploads(d.user_id) || []); }}/></td></tr>}
         {addressFor === d.user_id && <tr><td colSpan={7}><ShipFromForm initial={d.ship_from} phone={d.contact_phone} title={`${d.business_name}: where they ship from`} saveLabel="Save address" onSave={async address => { await service.adminSetDealerShipFrom(d.user_id, address); setAddressFor(null); await load(); }}/></td></tr>}
-        {open === d.user_id && <tr><td colSpan={7}>{uploads.length === 0 ? <p className="field-note">Nothing uploaded yet.</p> : <>
+        {open === d.user_id && <tr><td colSpan={7}>{uploads.length > 0 && <DealerItems dealer={d} service={service} onDrafted={async () => { await load(); setUploads(await service.adminDealerUploads(d.user_id) || []); }}/>}{uploads.length === 0 ? <p className="field-note">Nothing uploaded yet.</p> : <>
           <ul className="dealer-list dealer-files">{uploads.map(u => <li key={u.id}>
             <button type="button" className="text-button" onClick={() => openFile(u)}>{u.file_name}</button><span>{size(u.size_bytes)} · {when(u.created_at)} · {u.status}{u.cleaned_path ? ' · background removed' : ''}</span>
             {u.mime_type.startsWith('image/') && (u.cleaned_path ? <button type="button" className="text-button" onClick={() => openCleaned(u)}>View cleaned</button> : <button type="button" className="text-button" disabled={busy} onClick={() => cleanPhoto(d, u)}>{busy ? 'Working…' : 'Remove background'}</button>)}

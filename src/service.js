@@ -568,6 +568,34 @@ export function makeService() {
     async adminPodcastSetIndex(guid, state) { return unwrap(await client.rpc('admin_podcast_set_index', { p_guid: guid, p_state: state || null })); },
     async adminPodcastSetHidden(guid, hidden) { return unwrap(await client.rpc('admin_podcast_set_hidden', { p_guid: guid, p_hidden: !!hidden })); },
     async requestHandled(form) { unwrap(await client.rpc('submit_handled_request', { p_name: form.name, p_phone: form.phone, p_business_name: form.business_name, p_items: form.items, p_item_count: form.item_count })); },
+    // "Manage my items", upload first: the file goes into the member's own intake folder of the private dealer bucket, then the database records it
+    // (the first file opens the request). The ending decides the type, as the dealer upload page does, because phones often send an empty one.
+    async handledUpload(file, itemCount) {
+      const user=unwrap(await client.auth.getUser()).user;
+      if(!user) throw new Error('Sign in to send photos.');
+      const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif',pdf:'application/pdf',csv:'text/csv',txt:'text/plain',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+      const type=types[String(file.name||'').toLowerCase().split('.').pop()];
+      if(!type) throw new Error('Photos, PDFs and spreadsheets only.');
+      if(file.size>25*1024*1024) throw new Error('Each file must be under 25 MB.');
+      const safe=String(file.name||'file').normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/^[-.]+/,'').slice(-80)||'file';
+      const path=`intake/${user.id}/${crypto.randomUUID()}-${safe}`;
+      unwrap(await client.storage.from('dealer-uploads').upload(path,new Blob([file],{type}),{contentType:type,upsert:false}));
+      return unwrap(await client.rpc('record_handled_intake_file',{p_path:path,p_name:file.name||safe,p_mime:type,p_size:file.size,p_item_count:itemCount||null}));
+    },
+    async myHandledRequest() { const { data, error } = await client.rpc('my_handled_request'); if (error) return null; return data; },
+    // Operator: a dealer's uploads sorted into items (photos + certificate), edits to a group, and turning a group into a draft listing (photos as shrunk JPEGs).
+    async adminDealerItems(dealerId) { return unwrap(await client.rpc('admin_dealer_items', { p_dealer: dealerId })); },
+    async adminUpdateDealerItem(itemId, patch) { unwrap(await client.rpc('admin_update_dealer_item', { p_item: itemId, p_patch: patch })); },
+    async adminAddDealerItem(dealerId, photoIds) { return unwrap(await client.rpc('admin_add_dealer_item', { p_dealer: dealerId, p_photo_ids: photoIds })); },
+    async adminDraftDealerItem(fields, photoBlobs, certificateBlob) {
+      const form = new FormData(); form.append('action', 'draft_item');
+      for (const [key, value] of Object.entries(fields)) if (value !== undefined && value !== null) form.append(key, String(value));
+      photoBlobs.forEach((blob, i) => form.append('photo', blob, `photo-${i}.jpg`));
+      if (certificateBlob) form.append('certificate', certificateBlob, 'certificate.jpg');
+      const {data,error}=await invokeFn('dealer-admin',{body:form});
+      if(error) { let detail; try {detail=await error.context?.json();} catch {} throw new Error(detail?.error || 'Could not make the draft. Try again.'); }
+      return data;
+    },
     async adminHandledRequests() { return unwrap(await client.rpc('admin_handled_requests')); },
     async adminCloseHandledRequest(id, status) { unwrap(await client.rpc('admin_close_handled_request', { p_id: id, p_status: status })); },
     async adminDealers() { return unwrap(await client.rpc('admin_dealers')); },

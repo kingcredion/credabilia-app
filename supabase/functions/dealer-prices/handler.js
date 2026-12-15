@@ -31,9 +31,12 @@ export function createHandler({ createClient, env, sha256 = sha256Hex }) {
         if (!data) return reply({ error: 'This link has expired. Ask us for a new one.' }, 404);
         const items = [];
         for (const item of data.items || []) {
-          let photo = null;
+          let photo = null, certificatePhoto = null;
           if (item.photo_path) { const { data: signed } = await client.storage.from('listing-media').createSignedUrl(item.photo_path, 3600); photo = signed?.signedUrl || null; }
-          items.push({ id: item.id, title: item.title, description: item.description, suggested_cents: item.suggested_cents, photo });
+          if (item.certificate_path) { const { data: signed } = await client.storage.from('listing-media').createSignedUrl(item.certificate_path, 3600); certificatePhoto = signed?.signedUrl || null; }
+          // The certificate as the seller should see it: the photo we attached and what we read off it, so they can say if it is the wrong one.
+          const certificate = item.certificate_issuer || certificatePhoto ? { photo: certificatePhoto, issuer: item.certificate_issuer || null, number: item.certificate_number || null, company: item.certificate_company || null } : null;
+          items.push({ id: item.id, title: item.title, description: item.description, suggested_cents: item.suggested_cents, photo, certificate });
         }
         return reply({ business_name: data.business_name, fee_bps: data.fee_bps, payouts_ready: !!data.payouts_ready, ship_from: data.ship_from || null, phone: data.phone || '', items });
       }
@@ -42,6 +45,15 @@ export function createHandler({ createClient, env, sha256 = sha256Hex }) {
         const { error } = await client.rpc('dealer_set_ship_from_via_price_link', { p_token_hash: hash, p_address: cleanAddress(body.address) });
         if (error) return reply({ error: String(error.message || 'Could not save that.').slice(0, 160) }, 400);
         return reply({ ok: true });
+      }
+
+      // "Not the right certificate": the item goes back to us with the seller's note and leaves this page until it is fixed.
+      if (body.action === 'flag') {
+        const listing = String(body.listing_id || '');
+        if (!/^[0-9a-f-]{36}$/i.test(listing)) return reply({ error: 'Invalid request.' }, 400);
+        const { data, error } = await client.rpc('dealer_flag_item', { p_token_hash: hash, p_listing: listing, p_note: String(body.note || '').slice(0, 500) });
+        if (error) return reply({ error: String(error.message || 'Could not send that.').slice(0, 160) }, 400);
+        return reply(data);
       }
 
       if (body.action === 'price' || body.action === 'pass') {
