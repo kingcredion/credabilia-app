@@ -581,3 +581,5 @@ dialog.welcome-dialog{position:fixed;max-width:420px;width:min(420px,calc(100vw 
   .account-section :is(.text-button,.account-page p>a[target="_blank"]){display:inline-flex;align-items:center;gap:4px;min-height:44px}
 }
 .hub-dealers{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-bottom:14px}
+/* iPhones and iPads zoom the whole page in when you tap a text box with letters under 16px, and the app cannot be pinched back out. No text box goes below 16px on a touch screen. */
+@media (hover:none) and (pointer:coarse),(max-width:900px){input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select,[contenteditable=true]{font-size:16px!important}}

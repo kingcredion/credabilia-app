@@ -12,6 +12,9 @@ import './styles.css';
 import './branding.css';
 import './showroom.css';
 
+// The phone apps already block pinch zoom, so a page that iOS zooms by itself (tapping a text box) would stay stuck. Turn that off there; the website keeps normal zoom.
+if (window.Capacitor?.isNativePlatform?.()) document.querySelector('meta[name="viewport"]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
+
 // Vercel Web Analytics: cookieless page-view counts, loaded only on the real sites (not localhost, previews or the native apps).
 if (/^(www\.)?credabilia\.(com|app)$/.test(window.location.hostname)) inject({ beforeSend: event => isStaffDevice() ? null : event });
 // Our own devices are left out of every count (see src/ownTraffic.js).
