@@ -61,3 +61,15 @@ test('an episode summary says what the episode is about, not the notice every ep
   assert.equal(summaryOf(notice), notice, 'with nothing else to say, the notice is kept');
   assert.equal(summaryOf('A plain story.'), 'A plain story.');
 });
+
+test('every Kingdom story links to others, the list failing never breaks a story, and titles are escaped', async () => {
+  const { storyPage } = await import('../api/kingdom.js');
+  const list = ['a', 'b', 'c', 'd', 'e', 'f'].map(slug => ({ slug, title: slug === 'b' ? '<b>B</b>' : 'Story ' + slug })), linked = new Map();
+  const story = slug => ({ slug, title: 'Story ' + slug, description: 'd', published_on: '2026-12-01', sections: [] });
+  for (const { slug } of list) for (const m of storyPage(story(slug), [], list).split('More stories')[1].matchAll(/<li><a href="\/kingdom\/([a-z]+)"/g)) { assert.notEqual(m[1], slug); linked.set(m[1], (linked.get(m[1]) || 0) + 1); }
+  for (const { slug } of list) assert.equal(linked.get(slug), 4, slug);
+  assert.ok(!storyPage(story('a'), [], list).includes('<b>B</b>'));
+  assert.ok(!storyPage(story('a'), [], []).includes('More stories'));
+  const page = await readFile(new URL('../public/kingdom/john-lennon-guitar.html', import.meta.url), 'utf8');
+  assert.match(page, /<h2>More stories<\/h2>/);
+});

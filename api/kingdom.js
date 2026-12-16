@@ -3,6 +3,7 @@
 // Hand-built stories (static_page rows, e.g. the Lennon article) keep their own HTML file and only
 // appear in the archive list; vercel.json routes their addresses to those files.
 import { SIGNERS, signerPath } from '../src/signerGuides.js';
+import { neighbors } from '../src/guideNeighbors.js';
 const SITE = 'https://credabilia.com';
 // The autograph guides for people a story is about: any guide whose signer is named in the story's title.
 export const guidesFor = title => SIGNERS.filter(s => s.match.some(name => String(title || '').toLowerCase().includes(name.toLowerCase())));
@@ -70,7 +71,9 @@ ${body}
 }
 
 // A story with videos shows them under its title: full videos first, then Shorts, at most three.
-export function storyPage(story, videos = []) {
+// It ends with the two stories on either side of it by date (the newest and oldest meet), so every story is linked from others and not only from the archive.
+export function storyPage(story, videos = [], stories = []) {
+  const more = neighbors(story, (Array.isArray(stories) ? stories : []).filter(s => s?.slug && s.title), 2);
   const clips = usableVideos(videos).sort((a, b) => (a.is_short - b.is_short) || String(a.published_at).localeCompare(String(b.published_at))).slice(0, 3);
   const watch = clips.length ? `<div class="yt-row" aria-label="Watch the video">${clips.map(v => videoFigure(v, escapeHtml(v.title))).join('')}</div>` : '';
   const sections = (Array.isArray(story.sections) ? story.sections : []).map(s => {
@@ -94,6 +97,7 @@ export function storyPage(story, videos = []) {
 ${watch}${sections}
 <p class="note">Source links appear alongside each paragraph.${clips.length ? ` More videos on <a href="/kingdom/videos">The Memorabilia Kingdom videos page</a>.` : ''}</p>
 ${guidesFor(story.title).map(g => `<p><a href="${signerPath(g.slug)}">What a ${escapeHtml(g.name)} autograph is worth, and how to check one &rarr;</a></p>`).join('')}
+${more.length ? `<h2>More stories</h2><ul>${more.map(s => `<li><a href="/kingdom/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a></li>`).join('')}</ul>` : ''}
 </article></main>${MARKET_FOOTER}${clips.length ? PLAY_SCRIPT : ''}</body></html>\n`;
 }
 
@@ -127,14 +131,15 @@ export function createHandler({ env, fetcher = fetch }) {
         if (!r.ok) throw Error('videos ' + r.status);
         return send(res, 200, videosPage(await r.json(), new Map((Array.isArray(titles) ? titles : []).map(s => [s.slug, s.title]))), 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400');
       }
-      const [r, videos] = await Promise.all([
+      const [r, videos, stories] = await Promise.all([
         fetcher(`${supabaseUrl}/rest/v1/kingdom_articles?select=slug,title,description,published_on,sections&static_page=eq.false&slug=eq.${raw}`, { headers }),
         optional(`youtube_videos?select=video_id,title,description,published_at,is_short&story_slug=eq.${raw}&order=published_at.asc&limit=6`),
+        optional('kingdom_articles?select=slug,title&order=published_on.desc,created_at.desc'),
       ]);
       if (!r.ok) throw Error('story ' + r.status);
       const [story] = await r.json();
       if (!story) return send(res, 404, NOT_FOUND, 'public, max-age=60, s-maxage=60');
-      return send(res, 200, storyPage(story, videos), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
+      return send(res, 200, storyPage(story, videos, stories), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
     } catch (error) {
       console.error('kingdom failed', error?.message);
       return send(res, 503, NOT_FOUND.replace('Story not found', 'The Kingdom is briefly unavailable'), 'no-store');
