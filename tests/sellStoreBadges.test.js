@@ -19,3 +19,12 @@ test('the sell page (credabilia.app) shows both official badges under the main b
   const hero = sell.split('<section className="sell-hero">')[1].split('</section>')[0];
   assert.ok(hero.indexOf('List your first item') < hero.indexOf('<StoreBadges/>'), 'listing an item stays the first button');
 });
+
+test('the sell page offers Managed by Credabilia as the second choice, top and bottom', async () => {
+  const sell = await read('src/SellPage.jsx');
+  assert.equal(sell.split('<ManagedChoice/>').length - 1, 2);
+  const hero = sell.split('<section className="sell-hero">')[1].split('</section>')[0];
+  assert.ok(hero.indexOf('List your first item') < hero.indexOf('<ManagedChoice/>') && hero.indexOf('<ManagedChoice/>') < hero.indexOf('<StoreBadges/>'));
+  assert.match(sell, /'https:\/\/credabilia\.com' : ''\) \+ '\/sell-for-me'/, 'credabilia.app sends people to the main site');
+  assert.match(sell, /We keep 15%, only when it sells\./);
+});

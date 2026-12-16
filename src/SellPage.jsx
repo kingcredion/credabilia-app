@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react';
 import { Brand } from './Brand.jsx';
-import { listUrl } from './listIntent.js';
+import { isSellHost, listUrl } from './listIntent.js';
 import { isNativeApp } from './nativeAuth.js';
 import { APP_STORE_URL, playStoreUrl } from './storeLinks.js';
 
 // Landing page for seller-acquisition ads (/sell). One goal -- get someone to list an item -- so there is
-// deliberately no site navigation, and every button does the same thing. Every claim here has to stay true
+// deliberately no site navigation. The yellow button is always "list it yourself"; the outlined one under it is for people who would rather hand it over (Managed by Credabilia). Every claim here has to stay true
 // to the Terms and Help page (no "free to list", no "authenticated").
 const LIST_URL = listUrl(typeof window === 'undefined' ? '' : window.location.hostname);
+const MANAGED_URL = (typeof window !== 'undefined' && isSellHost(window.location.hostname) ? 'https://credabilia.com' : '') + '/sell-for-me';
 
 const STEPS = [
   ['1', 'Snap your photos', 'Take a few clear photos of your piece, plus a close-up of the signature.'],
@@ -41,6 +42,13 @@ function StoreBadges() {
   </div>;
 }
 
+function ManagedChoice() {
+  return <div className="sell-managed">
+    <a className="sell-cta-outline" href={MANAGED_URL}>Let Credabilia manage them</a>
+    <p>Send us photos. We write the listings and answer buyers. We keep 15%, only when it sells.</p>
+  </div>;
+}
+
 export function SellPage() {
   useEffect(() => {
     document.title = 'Sell your memorabilia | Credabilia';
@@ -67,6 +75,7 @@ export function SellPage() {
         <p className="sell-lead">Snap a few photos and King Credion's AI drafts your listing. Sell signed jerseys, baseballs, cards and more to collectors who care.</p>
         <a className="sell-cta" href={LIST_URL}>List your first item</a>
         <p className="sell-fine">Sign in with Google or an email link. It only takes a few minutes.</p>
+        <ManagedChoice/>
         <StoreBadges/>
       </div>
     </section>
@@ -96,6 +105,7 @@ export function SellPage() {
       <h2>Ready to clear a shelf?</h2>
       <p>List your first piece in a few minutes.</p>
       <a className="sell-cta" href={LIST_URL}>List your first item</a>
+      <ManagedChoice/>
       <StoreBadges/>
     </section>
 
