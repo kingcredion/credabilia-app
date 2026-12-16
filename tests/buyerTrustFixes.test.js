@@ -34,10 +34,10 @@ test('a staff device is marked once and left out of every count', async () => {
   markStaffDevice(win);
   assert.equal(isStaffDevice(win), true); assert.equal(stopped, 1); assert.equal(win['ga-disable-G-3C0ZC2GYKZ'], true);
   const main = await read('src/main.jsx');
-  assert.match(main, /beforeSend: event => isStaffDevice\(\) \? null : event/);
-  for (const start of ['startClarity', 'startMetaPixel', 'startGa4']) assert.match(main, new RegExp('if \\(!staff\\) ' + start + '\\(\\);'));
+  assert.match(main, /beforeSend: event => isUncounted\(\) \? null : event/);
+  for (const start of ['startClarity', 'startMetaPixel', 'startGa4']) assert.match(main, new RegExp('if \\(!uncounted\\) ' + start + '\\(\\);'));
   assert.ok((await read('index.html')).includes(`getItem('${STAFF_DEVICE_KEY}') === '1'`));
-  assert.match(await read('src/events.js'), /isStaffDevice\(\)\) return false/);
+  assert.match(await read('src/events.js'), /isUncounted\(\)\) return false/);
   assert.match(await read('src/App.jsx'), /isOperator\?\.\(\)\)\.then\(yes => \{ if \(yes\) markStaffDevice\(\)/);
 });
 

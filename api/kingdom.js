@@ -43,7 +43,7 @@ export function archivePage(stories, withVideo = new Set()) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Memorabilia Kingdom | Credabilia</title><meta name="description" content="Explore Credabilia’s stories about memorabilia, provenance and the evidence behind notable sales.">
 <link rel="canonical" href="${SITE}/kingdom">
-<link rel="stylesheet" href="/kingdom-navigation.css"><style>${STYLE}${ARCHIVE_VIDEO_STYLE}</style>
+<link rel="stylesheet" href="/kingdom-navigation.css"><style>${STYLE}${ARCHIVE_VIDEO_STYLE}</style><script src="/page-analytics.js" defer></script>
 </head><body><header class="kingdom-masthead"><div><nav aria-label="Marketplace navigation"><a href="/"><img class="kingdom-logo" src="/brand/credabilia-logo-crown-preview-v1-optimized.webp" alt="Credabilia home" width="600" height="300"></a><a class="kingdom-back" href="/"><span aria-hidden="true">&larr;</span> Back to marketplace</a></nav><h1><img class="kingdom-tagline" src="/brand/the-memorabilia-kingdom-gold-quill-v1.png" alt="The Memorabilia Kingdom" width="2172" height="724"></h1><p class="kingdom-watch"><a href="/kingdom/videos">&#9654; Watch the videos</a></p></div></header><main aria-label="Published stories">${cards}</main>${MARKET_FOOTER}</body></html>\n`;
 }
 const ARCHIVE_VIDEO_STYLE = `.has-video{margin-left:.6rem;font-size:.8rem;font-weight:700;color:#1d5a4c;text-decoration:none;border:1px solid #bd9754;border-radius:999px;padding:.05rem .6rem}.kingdom-watch{margin:0 0 .5rem}.kingdom-watch a{display:inline-block;border:2px solid #bd9754;border-radius:999px;padding:.35rem 1.1rem;text-decoration:none}`;
@@ -64,7 +64,7 @@ export function videosPage(videos, storyTitles = new Map()) {
 <title>Watch The Memorabilia Kingdom | Credabilia</title><meta name="description" content="Short videos and episodes from The Memorabilia Kingdom: record sales, famous signatures and the stories behind them, from Credabilia.">
 <link rel="canonical" href="${SITE}/kingdom/videos">
 <meta property="og:title" content="Watch The Memorabilia Kingdom"><meta property="og:url" content="${SITE}/kingdom/videos">
-<link rel="stylesheet" href="/kingdom-navigation.css"><style>${STORY_STYLE}${VIDEO_STYLE}main{max-width:64rem}</style></head><body><header><a class="kingdom-back" href="/kingdom"><span aria-hidden="true">&larr;</span> Back to stories</a></header><main><small><a href="/kingdom">The Memorabilia Kingdom</a></small>
+<link rel="stylesheet" href="/kingdom-navigation.css"><style>${STORY_STYLE}${VIDEO_STYLE}main{max-width:64rem}</style><script src="/page-analytics.js" defer></script></head><body><header><a class="kingdom-back" href="/kingdom"><span aria-hidden="true">&larr;</span> Back to stories</a></header><main><small><a href="/kingdom">The Memorabilia Kingdom</a></small>
 <h1>Watch The Memorabilia Kingdom</h1><p>Record sales, famous signatures and the stories behind them. New videos every day on <a href="${CHANNEL_URL}" rel="noopener">our YouTube channel</a>.</p>
 ${body}
 </main>${MARKET_FOOTER}${list.length ? PLAY_SCRIPT : ''}</body></html>\n`;
@@ -92,7 +92,7 @@ export function storyPage(story, videos = [], stories = []) {
 <meta property="og:type" content="article"><meta property="og:title" content="${escapeHtml(story.title)}"><meta property="og:description" content="${escapeHtml(story.description)}"><meta property="og:url" content="${url}">
 <meta property="article:published_time" content="${escapeHtml(story.published_on)}">
 <script type="application/ld+json">${jsonLd}</script>
-<link rel="stylesheet" href="/kingdom-navigation.css"><style>${STORY_STYLE}${clips.length ? VIDEO_STYLE : ''}</style></head><body><header><a class="kingdom-back" href="/kingdom"><span aria-hidden="true">&larr;</span> Back to stories</a></header><main><article><small><a href="/kingdom">The Memorabilia Kingdom</a> · <time datetime="${escapeHtml(story.published_on)}">${displayDate(story.published_on)}</time></small>
+<link rel="stylesheet" href="/kingdom-navigation.css"><style>${STORY_STYLE}${clips.length ? VIDEO_STYLE : ''}</style><script src="/page-analytics.js" defer></script></head><body><header><a class="kingdom-back" href="/kingdom"><span aria-hidden="true">&larr;</span> Back to stories</a></header><main><article><small><a href="/kingdom">The Memorabilia Kingdom</a> · <time datetime="${escapeHtml(story.published_on)}">${displayDate(story.published_on)}</time></small>
 <h1>${escapeHtml(story.title)}</h1>
 ${watch}${sections}
 <p class="note">Source links appear alongside each paragraph.${clips.length ? ` More videos on <a href="/kingdom/videos">The Memorabilia Kingdom videos page</a>.` : ''}</p>

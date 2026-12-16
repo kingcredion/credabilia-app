@@ -17,7 +17,7 @@ export const page = ({ title, description, path, jsonLd = [], body, robots }) =>
 <link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="article"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE}${path}">
 ${jsonLd.map(d => `<script type="application/ld+json">${json(d)}</script>`).join('\n')}
-<style>${STYLE}</style></head><body>${HEADER}
+<style>${STYLE}</style><script src="/page-analytics.js" defer></script></head><body>${HEADER}
 <main>${body}</main>${FOOTER}</body></html>\n`;
 
 export function sendHtml(res, status, html, cache) { res.statusCode = status; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', cache); res.end(html); }

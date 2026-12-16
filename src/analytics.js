@@ -2,7 +2,7 @@
 // only); this file just reports the one outcome we want Google to learn from: someone successfully
 // publishing a listing. Everything here is best-effort and must never break the real action.
 import { trackEvent } from './events.js';
-import { isStaffDevice } from './ownTraffic.js';
+import { isUncounted } from './ownTraffic.js';
 
 const ITEM_LISTED = 'AW-17772928194/oCGSCKivzY8dEMK55ZpC';
 
@@ -12,7 +12,7 @@ const NEW_ACCOUNT_WINDOW_MS = 15 * 60 * 1000;
 
 export function trackSignUp(userId) {
   try {
-    if (typeof window === 'undefined' || typeof window.gtag !== 'function' || isStaffDevice(window)) return false;
+    if (typeof window === 'undefined' || typeof window.gtag !== 'function' || isUncounted(window)) return false;
     window.gtag('event', 'conversion', { send_to: SIGN_UP, value: 1.0, currency: 'USD', transaction_id: `signup-${userId || ''}` });
     return true;
   } catch { return false; }
@@ -35,7 +35,7 @@ export function trackSignUpIfNew(user, now = Date.now()) {
 
 export function trackItemListed(listingId) {
   try {
-    if (typeof window === 'undefined' || typeof window.gtag !== 'function' || isStaffDevice(window)) return false;
+    if (typeof window === 'undefined' || typeof window.gtag !== 'function' || isUncounted(window)) return false;
     // transaction_id lets Google drop a duplicate report for the same listing.
     window.gtag('event', 'conversion', { send_to: ITEM_LISTED, value: 1.0, currency: 'USD', transaction_id: String(listingId || '') });
     return true;
