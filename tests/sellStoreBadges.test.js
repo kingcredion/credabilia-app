@@ -28,3 +28,10 @@ test('the sell page offers Managed by Credabilia as the second choice, top and b
   assert.match(sell, /'https:\/\/credabilia\.com' : ''\) \+ '\/sell-for-me'/, 'credabilia.app sends people to the main site');
   assert.match(sell, /We keep 15%, only when it sells\./);
 });
+
+test('tapping the big King Credion picture does the same thing as the main button', async () => {
+  const hero = (await read('src/SellPage.jsx')).split('<section className="sell-hero">')[1].split('</section>')[0];
+  const link = hero.split('<a className="sell-hero-link" href={LIST_URL}')[1].split('</a>')[0];
+  assert.match(link, /sell-hero-img/);
+  assert.doesNotMatch(link, /sell-hero-copy/, 'the words and the Managed button stay outside the picture link');
+});

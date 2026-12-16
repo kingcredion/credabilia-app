@@ -64,11 +64,14 @@ export function SellPage() {
     </header>
 
     <section className="sell-hero">
+      {/* Ad visitors tap the big picture expecting something to happen, so it does what the main button does. */}
+      <a className="sell-hero-link" href={LIST_URL} aria-label="List your first item">
       <picture>
         <source media="(max-width: 720px)" srcSet="/brand/king-landing-v4-880.webp" width="880" height="923"/>
         <img className="sell-hero-img" src="/brand/king-landing-v4-1536.webp" width="1536" height="1024" fetchPriority="high"
           alt="King Credion welcoming sellers beside signed memorabilia, a shipping box and a phone showing a listing"/>
       </picture>
+      </a>
       <div className="sell-hero-copy">
         <p className="sell-eyebrow">THE MEMORABILIA KINGDOM</p>
         <h1>Turn your memorabilia into cash</h1>

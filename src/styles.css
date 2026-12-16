@@ -102,6 +102,7 @@
 .sell-cta:hover{background:#d9b53a}
 .sell-cta-small{font-size:14px;padding:10px 18px;min-height:42px;box-shadow:none;white-space:nowrap;flex-shrink:0}
 .sell-hero{position:relative;background:#0a2f23;overflow:hidden}
+.sell-hero-link{display:block}
 .sell-hero-img{display:block;width:100%;height:auto;max-height:min(80vh,760px);min-height:460px;object-fit:cover;object-position:right 8%}
 .sell-hero-copy{position:absolute;left:5%;top:50%;transform:translateY(-50%);width:min(31%,440px);color:#f7f1dc}
 .sell-eyebrow{font-size:12px;letter-spacing:2.5px;color:#e0ae57;font-weight:700;margin:0 0 14px}
