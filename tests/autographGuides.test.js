@@ -55,6 +55,9 @@ test('a guide can open with the question searchers ask, split its sales into lik
     'muhammad-ali': ['Muhammad Ali Signed Glove Value and Autograph Guide', 'How much is a Muhammad Ali signed glove worth?', ['Worn or used in famous fights', 'Signed, not worn'], 'mike-tyson'],
     'mickey-mantle': ['Mickey Mantle Signed Baseball Card and Autograph Values', 'How much is a signed Mickey Mantle baseball card worth?', ['Signed 1951 Bowman rookie card', 'Other signed cards from his playing years', 'Signed baseballs and photos'], null],
     'mike-tyson': ['Mike Tyson Autograph Value for Gloves, Photos and Trunks', 'How much is a Mike Tyson autograph worth?', ['Worn in his 1985 debut, and original photos from it', 'Signed, not worn'], 'muhammad-ali'],
+    'kobe-bryant': ['How Much Is a Kobe Bryant Signature Worth?', 'How much is a Kobe Bryant signature worth?', ['Signed photos and basketballs', 'Game-worn jerseys and one-of-one cards'], 'michael-jordan'],
+    'michael-jordan': ['Michael Jordan Autographed Picture and Basketball Values', 'How much is a Michael Jordan autographed picture worth?', ['Signed photos and basketballs', 'Signed jerseys and sneakers, never worn in a game', 'Game-worn jerseys and sneakers', 'Rare signed cards and a signed card box'], 'kobe-bryant'],
+    'ted-williams': ['Ted Williams Autograph Value for Baseballs and Photos', 'How much is a Ted Williams signed baseball worth?', ['Signed baseballs', 'Signed photo', 'Group lots and items with many signers', 'From his playing career: uniform, bat and contract'], null],
   };
   for (const [slug, [title, heading, groups, link]] of Object.entries(expect)) {
     const s = by(slug), html = signerPage(s);

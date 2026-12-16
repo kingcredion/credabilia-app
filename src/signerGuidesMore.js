@@ -1592,81 +1592,109 @@ export const MORE_SIGNERS = [
     ],
     "reviewed": "2026-12-08",
     "wikipedia": "https://en.wikipedia.org/wiki/Ted_Williams",
-    "teaser": "he signed tens of thousands of items, so ordinary ones are cheap and the hard part is telling real from fake.",
-    "description": "What a Ted Williams autograph sells for ($184 to $111,000 in recent auctions), why it is common yet often faked, what moves the price, and how to check one.",
+    "teaser": "he signed tens of thousands of items, so signed baseballs have sold for $303 to $390 lately, and the hard part is telling real from fake.",
+    "title": "Ted Williams Autograph Value for Baseballs and Photos",
+    "description": "Ted Williams signed baseballs sold for $303 to $390 at auction from 2022 to 2025. See what signed photos and career items bring, and how to spot fakes.",
+    "answer": {
+      "heading": "How much is a Ted Williams signed baseball worth?",
+      "points": [
+        {
+          "text": "$303 to $390 in three recent auctions. A signed Hall of Fame ball with Beckett and JSA letters sold for $390 in spring 2022 at Robert Edward Auctions. At RR Auction, signed American League balls pre-certified by PSA/DNA sold for $334 in February 2023 and $303 in March 2025.",
+          "url": "https://rrauction.com/auctions/lot-detail/li/349798307130540/cat/0"
+        },
+        {
+          "text": "Signed photos usually bring less. An oversized 15 x 19 photo with a JSA letter sold for $184 in December 2010, and a 2019 Sports Collectors Digest article put signed 8 x 10 photos at $150 to $200.",
+          "url": "https://sportscollectorsdigest.com/autographs/ted-williams-autographs-glut"
+        },
+        {
+          "text": "Items from his playing career are a different category. A signed 1950 Red Sox uniform sold for $111,000 in 2019, and a signed 1955 player contract for $48,456 in 2017. Those buyers were paying for a piece of his career as well as the signature, so compare a signed ball only with other signed balls.",
+          "url": "https://whdh.com/sports/ted-williams-memorabilia-sells-for-more-than-150000-in-auction/"
+        }
+      ]
+    },
     "who": "Ted Williams (1918 to 2002) played for the Boston Red Sox in 1939 to 1942 and 1946 to 1960. He hit .406 in 1941, the last .400 season in baseball, hit 521 home runs and entered the Hall of Fame in 1966.",
     "whoUrl": "https://baseballhall.org/hall-of-famers/williams-ted",
     "summary": "Everyday signed items (a ball, a photo) sold for about $180 to $400 at RR Auction between 2010 and 2025. The big prices are for items tied to his career: a signed 1950 Red Sox uniform brought $111,000 in 2019 and a signed 1955 contract $48,456 in 2017.",
     "sales": [
       {
-        "item": "Red Sox home uniform from 1950, signed \"Best Wishes / Ted Williams\" on the chest (sold in one sale with a glove and a bat)",
-        "price": "$111,000",
-        "when": "December 2019",
-        "where": "Robert Edward Auctions, as reported",
-        "url": "https://whdh.com/sports/ted-williams-memorabilia-sells-for-more-than-150000-in-auction/"
-      },
-      {
-        "item": "1955 Red Sox player contract signed by Williams and club president Joe Cronin, with the team attorney's revisions",
-        "price": "$48,456",
-        "when": "May 2017",
-        "where": "Steiner Sports (the report does not state premium)",
-        "url": "https://sportscollectorsdigest.com/memorabilia/ted-williams-contract-garners-sale"
-      },
-      {
-        "item": "1950s game-used bat signed \"My personal best bat / Ted Williams 9\"",
-        "price": "$28,800",
-        "when": "December 2019",
-        "where": "Robert Edward Auctions, as reported",
-        "url": "https://whdh.com/sports/ted-williams-memorabilia-sells-for-more-than-150000-in-auction/"
-      },
-      {
-        "item": "Six items each signed by Williams (a ball with an Upper Deck hologram, a postcard graded NM 7 by PSA/DNA, art prints and cards), JSA letter",
-        "price": "$840",
-        "when": "Spring 2021",
-        "where": "Robert Edward Auctions (the page does not state premium)",
-        "url": "https://collectrea.com/archives/2021/Spring/2478/ted-williams-signature-collection-6"
-      },
-      {
-        "item": "Phillies bat signed on the barrel by about 30 Hall of Famers and stars including Williams, DiMaggio and Mays, PSA/DNA pre-certified",
-        "price": "$779",
-        "when": "October 2013",
-        "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/330549904161357/cat/0"
-      },
-      {
         "item": "Spalding Hall of Fame ball signed across the sweet spot in blue ink (1985), Near Mint, with Beckett and JSA letters",
         "price": "$390",
         "when": "Spring 2022",
         "where": "Robert Edward Auctions (the page does not state premium)",
-        "url": "https://collectrea.com/archives/2022/Spring/2416/ted-williams-single-signed-baseball"
-      },
-      {
-        "item": "Four-item lot: signed Rawlings ball, signed first-edition \"My Turn at Bat\", signed 8 x 10 and a signed inscribed photo",
-        "price": "$393",
-        "when": "December 2013",
-        "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/330820504201693/cat/0"
+        "url": "https://collectrea.com/archives/2022/Spring/2416/ted-williams-single-signed-baseball",
+        "group": "Signed baseballs"
       },
       {
         "item": "Rawlings American League ball signed in black ballpoint on the sweet spot, with a \"9\" authenticity sticker, PSA/DNA pre-certified",
         "price": "$334",
         "when": "February 2023",
         "where": "RR Auction (includes premium)",
-        "url": "https://rrauction.com/auctions/lot-detail/li/346867306580864/cat/0"
+        "url": "https://rrauction.com/auctions/lot-detail/li/346867306580864/cat/0",
+        "group": "Signed baseballs"
       },
       {
         "item": "Rawlings American League ball signed boldly on the sweet spot in black ballpoint, PSA/DNA pre-certified",
         "price": "$303",
         "when": "March 2025",
         "where": "RR Auction (includes premium)",
-        "url": "https://rrauction.com/auctions/lot-detail/li/349798307130540/cat/0"
+        "url": "https://rrauction.com/auctions/lot-detail/li/349798307130540/cat/0",
+        "group": "Signed baseballs"
       },
       {
         "item": "Oversized 15 x 19 batting-cage photo signed in blue felt tip, with a JSA hologram and letter",
         "price": "$184",
         "when": "December 2010",
         "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/321914603641395/cat/0"
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/321914603641395/cat/0",
+        "group": "Signed photo"
+      },
+      {
+        "item": "Six items each signed by Williams (a ball with an Upper Deck hologram, a postcard graded NM 7 by PSA/DNA, art prints and cards), JSA letter",
+        "price": "$840",
+        "when": "Spring 2021",
+        "where": "Robert Edward Auctions (the page does not state premium)",
+        "url": "https://collectrea.com/archives/2021/Spring/2478/ted-williams-signature-collection-6",
+        "group": "Group lots and items with many signers"
+      },
+      {
+        "item": "Phillies bat signed on the barrel by about 30 Hall of Famers and stars including Williams, DiMaggio and Mays, PSA/DNA pre-certified",
+        "price": "$779",
+        "when": "October 2013",
+        "where": "RR Auction (includes premium)",
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/330549904161357/cat/0",
+        "group": "Group lots and items with many signers"
+      },
+      {
+        "item": "Four-item lot: signed Rawlings ball, signed first-edition \"My Turn at Bat\", signed 8 x 10 and a signed inscribed photo",
+        "price": "$393",
+        "when": "December 2013",
+        "where": "RR Auction (includes premium)",
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/330820504201693/cat/0",
+        "group": "Group lots and items with many signers"
+      },
+      {
+        "item": "Red Sox home uniform from 1950, signed \"Best Wishes / Ted Williams\" on the chest (sold in one sale with a glove and a bat)",
+        "price": "$111,000",
+        "when": "December 2019",
+        "where": "Robert Edward Auctions, as reported",
+        "url": "https://whdh.com/sports/ted-williams-memorabilia-sells-for-more-than-150000-in-auction/",
+        "group": "From his playing career: uniform, bat and contract"
+      },
+      {
+        "item": "1955 Red Sox player contract signed by Williams and club president Joe Cronin, with the team attorney's revisions",
+        "price": "$48,456",
+        "when": "May 2017",
+        "where": "Steiner Sports (the report does not state premium)",
+        "url": "https://sportscollectorsdigest.com/memorabilia/ted-williams-contract-garners-sale",
+        "group": "From his playing career: uniform, bat and contract"
+      },
+      {
+        "item": "1950s game-used bat signed \"My personal best bat / Ted Williams 9\"",
+        "price": "$28,800",
+        "when": "December 2019",
+        "where": "Robert Edward Auctions, as reported",
+        "url": "https://whdh.com/sports/ted-williams-memorabilia-sells-for-more-than-150000-in-auction/",
+        "group": "From his playing career: uniform, bat and contract"
       }
     ],
     "ranges": [
