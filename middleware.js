@@ -25,7 +25,7 @@ export const isCrawler = userAgent => BOT_UA.test(userAgent || '');
 const SITEMAP_URL_LIMIT = 45000; // the protocol allows 50,000 per file; stay under it
 
 export const config = {
-  matcher: ['/', '/item/:id', '/category/:slug', '/podcast/:slug', '/autograph/:slug', '/certificate/:slug', '/kingdom/:slug', '/:slug([^/.]+)', '/sitemap.xml', '/sitemaps/:file', '/products.xml'],
+  matcher: ['/', '/item/:id', '/category/:slug', '/podcast/:slug', '/autograph/:slug', '/certificate/:slug', '/kingdom/:slug', '/:section([A-Z][A-Za-z]*)/:slug([^/.]+)', '/:slug([^/.]+)', '/sitemap.xml', '/sitemaps/:file', '/products.xml'],
 };
 
 function escapeHtml(value) {

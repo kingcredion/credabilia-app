@@ -39,7 +39,7 @@ test('a guide address with capitals or an extra slash goes to the real page, and
 test('the middleware runs on guide addresses, keeps tracking on a redirect, and leaves real guides to their own pages', async () => {
   process.env.VITE_SUPABASE_URL ||= 'https://x.supabase.co'; process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||= 'k';
   const { default: middleware, config } = await import('../middleware.js');
-  for (const path of ['/autograph/:slug', '/certificate/:slug', '/kingdom/:slug']) assert.ok(config.matcher.includes(path), path);
+  for (const path of ['/autograph/:slug', '/certificate/:slug', '/kingdom/:slug', '/:section([A-Z][A-Za-z]*)/:slug([^/.]+)']) assert.ok(config.matcher.includes(path), path); // the host matches the first part of an address exactly, so capitals need their own rule
   const go = (path, ua) => middleware(new Request('https://credabilia.com' + path, { headers: { 'user-agent': ua } }));
   const moved = await go('/autograph/Madonna/?utm_source=x', 'Mozilla/5.0');
   assert.equal(moved.status, 308); assert.equal(moved.headers.get('location'), 'https://credabilia.com/autograph/madonna?utm_source=x');
