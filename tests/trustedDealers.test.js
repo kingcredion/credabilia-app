@@ -122,6 +122,16 @@ test('DEALER BADGE: listings from a trusted dealer say so in the browse payload,
   assert.deepEqual(await flags(), [true]);
 });
 
+test('the admin account can never be made a dealer', async () => {
+  const w = await world();
+  await w.as(OP, 'service_role');
+  await assert.rejects(w.db.query('select public.create_dealer($1,$2,$3)', [OP, 'King Credion', 'operator@example.test']), /admin account, so it cannot be a dealer/);
+  assert.equal((await w.raw('select count(*)::int n from public.dealer_profiles')).rows[0].n, 0);
+  await w.as(S, 'service_role');
+  await w.db.query('select public.create_dealer($1,$2,$3)', [S, 'Sam Cards', 'seller@example.test']);
+  assert.equal((await w.raw('select count(*)::int n from public.dealer_profiles')).rows[0].n, 1, 'everyone else still can');
+});
+
 test('DEALER ACCESS: members cannot read or change anything about dealers, and only operators can use the admin screens', async () => {
   const w = await world();
   await makeDealer(w);

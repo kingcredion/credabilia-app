@@ -41,3 +41,11 @@ Minimums: sales 8, rarity 4, factors 4, checks 4, caveats 2. ranges may be empty
 For a group (a band), cover items signed by the whole group and say how single-member items differ.
 
 After writing the file, run `node -e "JSON.parse(require('fs').readFileSync(process.argv[1]))" "<your file>"` to confirm it parses. Reply with only: the file path, the number of sales, and one line on anything doubtful (or "skip: reason").
+
+## Added after batch 5
+- Include "group": one of "Sports", "Music", "Movies and TV", "Books and art".
+- Write every price as a plain figure ("$1,700,000", not "$1.7 million").
+- Do not use a dealer's shop page or past-sales list as a sale or a price range. Auction results and news reports of auctions only.
+- At least 6 of the sales must be items signed by this person alone, not by a group.
+- "match" must be full names only ("Marlon Brando", not "Brando"), so it never matches someone else.
+- If you end with fewer than 8 solid sales, stop and say so. A missing guide is better than a thin one.
