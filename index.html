@@ -44,7 +44,6 @@
     <!-- Google tag (Google Ads conversion measurement). The library loads everywhere, but the tag is only
          configured on the production hosts, so local/demo/preview use never sends hits. Until there is a
          consent banner, advertising storage and personalization stay off for EEA/UK/Swiss visitors. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-17772928194"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
@@ -53,8 +52,11 @@
       gtag('js', new Date());
       // Cross-domain linker: credabilia.app (ad landing page) -> credabilia.com (the app) keeps the ad click attached to the later conversion.
       gtag('set', 'linker', { domains: ['credabilia.com', 'credabilia.app'] });
+      var privateLink = /^\/dealer(\/|$)/i.test(location.pathname);
       var staffDevice = false; try { staffDevice = localStorage.getItem('credabilia-staff-device') === '1'; } catch (e) {}
-      if (/^(www.)?credabilia.(com|app)$/.test(location.hostname) && !staffDevice && !/^\/dealer(\/|$)/i.test(location.pathname)) gtag('config', 'AW-17772928194');
+      if (/^(www.)?credabilia.(com|app)$/.test(location.hostname) && !staffDevice && !privateLink) gtag('config', 'AW-17772928194');
+      // Not even the library loads on a dealer's private link, whose address works like a key (see src/ownTraffic.js).
+      if (!privateLink) { var tag = document.createElement('script'); tag.async = true; tag.src = 'https://www.googletagmanager.com/gtag/js?id=AW-17772928194'; document.head.appendChild(tag); }
     </script>
     <link rel="canonical" href="https://credabilia.com/" />
     <!-- Tells search engines that "Credabilia" is this company's name (not a misspelling of "credibility"). Everything here is already public on the site. -->

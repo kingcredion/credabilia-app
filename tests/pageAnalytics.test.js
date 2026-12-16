@@ -43,6 +43,17 @@ test("a dealer's private link is never sent to any visitor counter", async () =>
   try { assert.equal(trackEvent('listing_published', {}), false); assert.equal(trackItemListed('x'), false); assert.equal(calls.length, 0); } finally { delete globalThis.window; }
   const main = await read('src/main.jsx');
   for (const start of ['startClarity', 'startMetaPixel', 'startGa4']) assert.ok(main.includes('if (!uncounted) ' + start + '();'), start);
-  const line = (await read('index.html')).split('\n').find(l => l.includes("gtag('config'"));
-  assert.ok(line.includes('/^\\/dealer(\\/|$)/i.test(location.pathname)'));
+  // index.html's own script: the Google library and the Ads tag on a normal page, neither on a private link.
+  const html = await read('index.html');
+  assert.ok(!/<script[^>]+src="[^"]*googletagmanager/.test(html));
+  const code = html.match(/<script>(\s*window\.dataLayer[\s\S]*?)<\/script>/)[1];
+  const load = pathname => {
+    const added = [], window = {};
+    const context = { window, location: { hostname: 'credabilia.com', pathname }, localStorage: { getItem: () => null }, Date, document: { createElement: () => ({}), head: { appendChild: s => added.push(s.src) } } };
+    Object.defineProperty(context, 'dataLayer', { get: () => window.dataLayer });
+    vm.runInNewContext(code, context);
+    return added.length + '/' + window.dataLayer.filter(a => a[0] === 'config').length;
+  };
+  assert.equal(load('/'), '1/1'); assert.equal(load('/sell'), '1/1');
+  assert.equal(load('/dealer/upload/key'), '0/0');
 });
