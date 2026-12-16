@@ -21,6 +21,54 @@ export function comparisonLines(tracked) {
   });
 }
 
+// Splits the saved brief into what still needs doing and what is finished or skipped.
+export function sortSuggestions(brief) {
+  const { saved, tracked = [], closed = [] } = brief || {};
+  const items = [];
+  for (const action of saved?.actions || []) {
+    const edit = tracked.find(t => t.page === action.page && (t.data_day === saved.data_day || t.changed_on >= saved.data_day));
+    const entry = closed.find(c => c.kind === 'page' && c.target === action.page);
+    items.push({ kind: 'page', target: action.page, action, status: edit ? 'done' : entry?.status || '', on: edit?.changed_on || entry?.closed_on || '', tracked: !!edit });
+  }
+  for (const story of saved?.articles || []) {
+    const entry = closed.find(c => c.kind === 'article' && c.target === story.query);
+    items.push({ kind: 'article', target: story.query, story, status: entry?.status || '', on: entry?.closed_on || '', tracked: false });
+  }
+  for (const item of items) item.seen = brief?.first_seen?.[item.target] || saved.generated_at || '';
+  return { open: items.filter(i => !i.status), finished: items.filter(i => i.status) };
+}
+
+export const isNew = (seen, now = Date.now()) => !!seen && now - new Date(seen).getTime() < 86400000;
+
+// The same two steps as the nightly schedule: copy the newest Google numbers, then ask for a review if they cover a new day.
+export async function refreshSeo(service, { wait = ms => new Promise(r => setTimeout(r, ms)), onStep = () => {} } = {}) {
+  onStep('Asking Google for the newest numbers…');
+  const sync = await service.refreshSeo('sync');
+  if (sync.state === 'started') {
+    const since = new Date(sync.since).getTime();
+    let done = null;
+    for (let i = 0; i < 20 && !done; i++) {
+      await wait(3000);
+      const latest = (await service.adminSeoReport()).sync;
+      if (latest && new Date(latest.ran_at).getTime() >= since) done = latest;
+    }
+    if (!done) return 'Google is taking longer than usual. Check back in a few minutes.';
+    if (done.status !== 'ok') return 'Google could not be reached, so nothing changed. Please try again later.';
+  }
+  onStep('Looking for new suggestions…');
+  const review = await service.refreshSeo('review');
+  if (review.state === 'current') return 'Checked just now. Google has no newer day of numbers yet, so this list is up to date.';
+  if (review.state === 'tomorrow') return 'The newest numbers are in. Suggestions are written once a day, so new ones come overnight.';
+  if (review.state !== 'started') return 'Checked just now. There are no Google numbers to review yet.';
+  for (let i = 0; i < 30; i++) {
+    await wait(4000);
+    const latest = (await service.adminSeoBrief()).latest;
+    if (latest?.data_day !== review.data_day || latest.status === 'running') continue;
+    return latest.status === 'ready' ? 'New suggestions are ready.' : 'The newest numbers are in, but the review did not finish. Try again in a few minutes.';
+  }
+  return 'The newest numbers are in. The review is still being written, so check back in a few minutes.';
+}
+
 // Single-line data fields keep page content and user-supplied titles separate from task instructions.
 const line = s => String(s ?? '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0,700);
 const quote = s => JSON.stringify(line(s));
@@ -43,7 +91,10 @@ export function claudeSeoBrief(report, brief) {
   if (saved) {
     lines.push('', '## Suggested edits · ' + line(saved.model) + ' · data through ' + saved.data_day);
     if (saved.data_day !== report.newest_day) lines.push('Earlier draft. Recheck the latest results before using it.');
-    saved.actions.forEach((a,i) => {
+    const { open } = sortSuggestions(brief);
+    const actions = open.filter(o => o.action).map(o => o.action), articles = open.filter(o => o.story).map(o => o.story);
+    if (!open.length) lines.push('Every suggestion in this brief is already finished or skipped.');
+    actions.forEach((a,i) => {
       const {page,query} = actionEvidence(saved,a);
       if (!safePage(a.page)) return;
       lines.push('', (i+1) + '. ' + a.page, 'Page · ' + seoFigures(page));
@@ -52,8 +103,8 @@ export function claudeSeoBrief(report, brief) {
         'Suggested meta description · ' + quote(a.description), 'Content edit · ' + quote(a.content));
       if (a.link_from && safePage(a.link_from)) lines.push('Link from ' + a.link_from + ' using ' + quote(a.anchor) + ' if relevant and still missing.');
     });
-    if (saved.articles.length) lines.push('', '## Article ideas');
-    for (const a of saved.articles) if (safePhrase(a.query)) {
+    if (articles.length) lines.push('', '## Article ideas');
+    for (const a of articles) if (safePhrase(a.query)) {
       lines.push('Search ' + quote(a.query) + ' · headline ' + quote(a.title) + ' · angle ' + quote(a.angle));
     }
   } else lines.push('', '## No saved AI brief', 'Use these measured opportunities to draft specific title, description, content and internal link edits and one related article idea.');

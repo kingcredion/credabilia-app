@@ -26,6 +26,25 @@
 .seo-brief .text-button { min-height: 42px; margin: 0; }
 .seo-manual, .seo-manual textarea { width: 100%; }
 .seo-manual textarea { display: block; margin: 8px 0; font: inherit; color: var(--text); background: var(--surface); }
+.seo-refresh { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 12px; }
+.seo-refresh button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--green); border-radius: 7px; background: var(--surface); color: var(--green); font-size: 13px; font-weight: 600; }
+.seo-refresh .field-note { margin: 0; flex: 1 1 200px; }
+.seo-spin { animation: seo-spin 1s linear infinite; }
+@keyframes seo-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .seo-spin { animation: none; } }
+.seo-progress strong { color: var(--green); }
+.seo-target .seo-age, .seo-age { display: inline-block; width: auto; height: auto; padding: 2px 9px; border-radius: 20px; background: none; border: 1px solid var(--border); color: var(--text-muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.seo-target .seo-age.is-new, .seo-age.is-new { background: var(--green); border-color: var(--green); color: var(--on-brand); }
+.seo-finish { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.seo-brief .text-button { color: var(--green); min-height: 44px; }
+.seo-finished { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.seo-brief .seo-finished > summary { min-height: 44px; display: list-item; align-content: center; font-weight: 700; }
+.seo-finished-row { padding: 0 0 0 4px; border-top: 1px solid var(--border-faint, var(--border)); }
+.seo-brief .seo-finished-row > summary { display: flex; align-items: center; gap: 9px; min-height: 48px; list-style: none; color: var(--text); }
+.seo-finished-row > summary::-webkit-details-marker { display: none; }
+.seo-finished-row > summary svg { flex: none; color: var(--green); }
+.seo-finished-row > summary span { flex: 1; min-width: 0; }
+.seo-finished-row > summary em { font-style: normal; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 @media (max-width: 500px) {
   .seo-brief .seo-copy { width: 100%; justify-content: center; }
   .seo-target { font-size: 14px; }

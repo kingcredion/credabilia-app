@@ -42,7 +42,7 @@ const HelpPage = React.lazy(() => import('./Help.jsx').then(module => ({ default
 import { ItemArt, money, RatingStars } from './ItemArt.jsx';
 import { MessageThread } from './MessageThread.jsx';
 import { InboxLayout } from './InboxLayout.jsx';
-import { SeoBrief } from './SeoBrief.jsx';
+import { SeoBrief, SeoRefresh } from './SeoBrief.jsx';
 import { useInbox } from './useInbox.js';
 import { SoldItemPage } from './SoldItemPage.jsx';
 import { trackItemListed, trackSignUpIfNew } from './analytics.js';
@@ -1791,8 +1791,8 @@ function AdminReports() {
 
 // The weekly SEO review: this week against last week from Google Search Console, what to fix first, and which listings are too thin to rank.
 function AdminSeo() {
-  const [report, setReport] = useState(undefined), [error, setError] = useState('');
-  useEffect(() => { service.adminSeoReport().then(setReport).catch(err => setError(err.message)); }, []);
+  const [report, setReport] = useState(undefined), [error, setError] = useState(''), [refreshed, setRefreshed] = useState(0);
+  useEffect(() => { service.adminSeoReport().then(setReport).catch(err => refreshed || setError(err.message)); }, [refreshed]);
   if (error) return <p role="alert" className="error">{error}</p>;
   if (report === undefined) return <p role="status">Loading the SEO report…</p>;
   const { sync, last_7_days: now, previous_7_days: before } = report;
@@ -1805,13 +1805,14 @@ function AdminSeo() {
         : sync.status === 'ok' ? <p className="field-note saved-note"><Check size={15} aria-hidden="true"/>Last sync {new Date(sync.ran_at).toLocaleString()} · {sync.rows_saved} rows · data through {report.newest_day}</p>
         : sync.status === 'not_configured' ? <p className="field-note">Google access is not connected yet, so there is no data. Add the Search Console service account to turn this on.</p>
         : <p role="alert" className="error">The last sync failed: {sync.note}</p>}
+      <SeoRefresh service={service} onDone={() => setRefreshed(n => n + 1)}/>
     </div>
     {now && <div className="stat-grid">
       <div className="evidence-box"><span className="field-note">Clicks, last 7 days</span><strong>{now.clicks}</strong><span className="field-note">{change(now.clicks, before?.clicks)}</span></div>
       <div className="evidence-box"><span className="field-note">Views in search</span><strong>{now.impressions}</strong><span className="field-note">{change(now.impressions, before?.impressions)}</span></div>
       <div className="evidence-box"><span className="field-note">Average position</span><strong>{now.position ?? '–'}</strong><span className="field-note">Lower is better · averaged across search results</span></div>
     </div>}
-    <SeoBrief service={service} report={report}/>
+    <SeoBrief service={service} report={report} refreshed={refreshed}/>
     <div className="evidence-box"><h3>Pages seen without a click</h3><p className="field-note">Whole pages with at least 20 impressions and no clicks in 28 days, across all searches.</p>{list(report.no_clicks || [], r => <>{path(r.page)} · {r.impressions} impressions · position {r.avg_position}</>)}</div>
     <div className="evidence-box"><h3>Search phrases with low click rates</h3><p className="field-note">One phrase on one page, with at least 20 impressions, under 2% clicks and average position 15 or better in 28 days.</p>{list(report.low_ctr, r => <>{path(r.page)} · “{r.query}” · {r.impressions} impressions, {r.clicks} clicks, position {r.avg_position}</>)}</div>
     <div className="evidence-box"><h3>Within reach</h3><p className="field-note">Phrases in positions 8–20 with at least 10 impressions over 28 days.</p>{list(report.striking_distance, r => <>{path(r.page)} · “{r.query}” · position {r.avg_position}, {r.impressions} impressions</>)}</div>

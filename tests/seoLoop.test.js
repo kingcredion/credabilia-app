@@ -130,6 +130,8 @@ async function briefDb(t) {
     finish: (date, document, issue = null) => value('public.seo_finish_brief($1,$2,$3)', [date, document && JSON.stringify(document), issue]),
     report: () => value('public.admin_seo_brief()'),
     track: (date, page) => value('public.admin_track_seo_edit($1,$2)', [date, page]),
+    close: (date, kind, target, status) => value('public.admin_close_seo_suggestion($1,$2,$3,$4)', [date, kind, target, status]),
+    refresh: step => value('public.admin_seo_refresh($1)', [step]),
   };
 }
 
@@ -147,7 +149,7 @@ test('daily SEO brief separates operator and worker access, claims a successful 
       await assert.rejects(() => track(date, ali), /permission denied|Not authorized/);
     }
   }
-  assert.deepEqual(await report(), { latest: null, saved: null, tracked: [] });
+  assert.deepEqual(await report(), { latest: null, saved: null, tracked: [], first_seen: {}, closed: [] });
   await service();
   const saved = await ingest([
     observation(day(10), '', 1, 41, 17), observation(date, '', 5, 380, 14.3),
@@ -238,6 +240,56 @@ test('SEO edits detect changed metadata only, support manual tracking and compar
   await ingest([observation(day(7), '', 3, 140, 7)]);
   await as(operator);
   assert.deepEqual((await readEdit()).windows.after, { start: day(9), end: day(3), days: 7, clicks: 5, impressions: 50, position: 7.2 });
+});
+
+test('a finished or skipped suggestion is remembered, can be put back, and stays out of the next review', async t => {
+  const { member, operator, as, raw, db, service, ingest, log, claim, finish, report, close } = await briefDb(t);
+  const date = day(4), next = day(3), jordan = 'michael jordan autographed picture value', glove = 'muhammad ali signed gloves worth';
+  const rows = d => [observation(d, '', 1, 200, 9), observation(d, ali, 0, 74, 10.9), observation(d, mantle, 0, 59, 11), observation(d, ali, 0, 10, 14, glove), observation(d, mantle, 0, 6, 17, jordan)];
+  await service(); await ingest(rows(date)); await log('ok', 5); await claim();
+  await finish(date, { model: 'test-model', actions: [{ page: ali, title: 'Gloves' }], articles: [{ query: jordan, title: 'Photos' }], evidence: [] });
+  for (const [user, role] of [[null, 'anon'], [member, 'authenticated']]) { await as(user, role); await assert.rejects(() => close(date, 'article', jordan, 'done'), /permission denied|Not authorized/); }
+  await as(operator);
+  await assert.rejects(() => db.query('select * from seo_internal.closed'), /permission denied/);
+  for (const bad of [['article', 'never suggested', 'done'], ['page', mantle, 'skipped'], ['other', ali, 'done']]) await assert.rejects(() => close(date, ...bad), /Unknown recommendation/);
+  await assert.rejects(() => close(date, 'article', jordan, 'maybe'), /check/);
+  await close(date, 'article', jordan, 'done'); await close(date, 'article', jordan, 'skipped'); await close(date, 'page', ali, 'skipped');
+  const seen = await report();
+  assert.deepEqual(seen.closed.map(c => [c.kind, c.target, c.status]).sort(), [['article', jordan, 'skipped'], ['page', ali, 'skipped']]);
+  assert.ok(seen.first_seen[ali] && seen.first_seen[jordan], 'the screen can tell when each one first appeared');
+  await raw('update seo_internal.briefs set run_day=run_day-1'); await service(); await ingest(rows(next)); await log('ok', 5);
+  const input = await claim();
+  assert.deepEqual(input.pages.map(p => p.page), [mantle], 'the skipped page is left out');
+  assert.ok(!JSON.stringify(input).includes(jordan), 'the closed search is left out');
+  await as(operator); await close(date, 'article', jordan, null);
+  assert.deepEqual((await report()).closed.map(c => c.target), [ali], 'putting one back reopens it');
+});
+
+test('only the operator can refresh, repeated taps do not pile up, and a refresh never buys a second review for the same numbers', async t => {
+  const { member, operator, as, raw, service, ingest, log, claim, finish, refresh } = await briefDb(t);
+  const calls = async () => (await raw('select url from net._http_calls where url like \'%/seo-%\' order by id')).rows.map(r => r.url.split('/').pop());
+  for (const [user, role] of [[null, 'anon'], [member, 'authenticated']]) { await as(user, role); await assert.rejects(() => refresh('sync'), /permission denied|Not authorized/); }
+  await as(operator);
+  await assert.rejects(() => refresh('publish'), /Unknown step/);
+  assert.equal((await refresh('review')).state, 'no_data');
+  assert.equal((await refresh('sync')).state, 'started'); assert.equal((await refresh('sync')).state, 'started');
+  assert.deepEqual(await calls(), ['seo-search-console-sync'], 'two taps start one import');
+  const date = day(3), next = day(2);
+  await service(); await ingest([observation(date, '', 1, 50, 9), observation(date, ali, 0, 30, 9)]); await log('ok', 2);
+  await as(operator);
+  assert.equal((await refresh('sync')).state, 'recent', 'a fresh import is not repeated');
+  assert.deepEqual([(await refresh('review')).state, (await refresh('review')).state], ['started', 'started']);
+  assert.deepEqual(await calls(), ['seo-search-console-sync', 'seo-daily-brief']);
+  await service(); await claim(); await finish(date, null, 'SEO_TIMEOUT');
+  await raw("update seo_internal.refreshes set requested_at=now()-interval '5 minutes'"); await as(operator);
+  assert.equal((await refresh('review')).state, 'started', 'a failed review can be tried again');
+  await service(); assert.equal((await claim()).newest_day, date);
+  await finish(date, { model: 'test-model', actions: [], articles: [], evidence: [] });
+  await raw("update seo_internal.refreshes set requested_at=now()-interval '5 minutes'"); await as(operator);
+  assert.equal((await refresh('review')).state, 'current');
+  await service(); await ingest([observation(next, '', 1, 50, 9)]); await as(operator);
+  assert.equal((await refresh('review')).state, 'tomorrow', 'one review per day');
+  assert.equal((await calls()).length, 3);
 });
 
 // ---- the sync function ----
