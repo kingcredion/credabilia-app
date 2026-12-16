@@ -17,7 +17,7 @@ export const RETIRED_REDIRECTS = new Map([
 ]);
 
 // The app's own single-address pages are lowercase. A capitalised spelling (/Terms) is the same page: one permanent redirect, so there is one address to index.
-const LOWERCASE_PAGES = new Set(['terms', 'privacy', 'help', 'certificate', 'sell', 'podcast', 'giveaway-rules', 'sell-for-me', 'autograph', 'kingdom']);
+const LOWERCASE_PAGES = new Set(['terms', 'privacy', 'help', 'certificate', 'sell', 'podcast', 'giveaway-rules', 'sell-for-me', 'autograph', 'kingdom', 'yt']);
 // Pages under these addresses are always lowercase with no slash at the end. Any other spelling used to open the home page instead of the guide.
 const LOWERCASE_SECTIONS = new Set(['autograph', 'certificate', 'kingdom']);
 
