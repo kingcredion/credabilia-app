@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/yt",
+      "destination": "/?utm_source=youtube&utm_medium=video&utm_campaign=founder_ad_qr",
+      "permanent": false
+    },
+    {
       "source": "/kingdom.html",
       "destination": "/kingdom",
       "permanent": true
