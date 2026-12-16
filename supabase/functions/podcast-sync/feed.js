@@ -23,7 +23,7 @@ export function htmlToText(html) {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]*>/g, ''))
     .replace(/<[^>]*>/g, '') // tags that were written as entities (&lt;script&gt;) are text now: remove those too
-    .replace(/[ \t ]+/g, ' ')
+    .replace(/[ \t\u00a0]+/g, ' ')
     .replace(/ *\n */g, '\n')
     .replace(/\n{3,}/g, '\n\n');
   return text.trim();
@@ -108,8 +108,12 @@ export function sourcesOf(text) {
   return found.slice(0, 3);
 }
 
+// Lines most episodes share (who voices it, follow the show, where to shop). They stay in the episode's text, but a summary made of them says nothing about the episode,
+// and gave 18 episodes the same description in search.
+const SHARED_LINE = /^(king credion is an ai character|about this episode:|follow the memorabilia kingdom|more episodes and the marketplace|👑|🏰|music:)/i;
 export function summaryOf(body, max = 280) {
-  const flat = String(body || '').replace(/\s+/g, ' ').trim();
+  const own = String(body || '').split(/\n{2,}/).map(p => p.trim()).filter(p => p && !SHARED_LINE.test(p)).join(' ');
+  const flat = (own || String(body || '')).replace(/\s+/g, ' ').trim();
   if (flat.length <= max) return flat;
   const cut = flat.slice(0, max);
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), 60)).replace(/[\s,.;:—-]+$/, '') + '…';
@@ -126,7 +130,7 @@ export function decideIndexing({ kind, sources, body }) {
 }
 
 export function slugify(title, taken = new Set()) {
-  const base = cleanTitle(title).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, '').replace(/\$/g, '').replace(/&/g, ' and ')
+  const base = cleanTitle(title).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '').replace(/\$/g, '').replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   let slug = base.length > 70 ? base.slice(0, 70).replace(/-[^-]*$/, '') || base.slice(0, 70) : base;
   slug = slug.replace(/^-+|-+$/g, '') || 'episode';

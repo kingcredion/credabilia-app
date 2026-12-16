@@ -1,4 +1,6 @@
 import { ISSUERS } from './certificates.js';
+import { GUIDE_LIST, guidePath, LOOKUP_NOTE, LOOKUP_GUIDES_HEADING } from './certificateGuides.js';
+import { HANDLED_STEPS, HANDLED_FEE, HANDLED_PAID } from './handledText.js';
 
 // Search-result text for a listing, shared by the crawler layer (middleware.js) and the app itself, so the title and description a visitor's browser carries are the same
 // ones a search engine is given.
@@ -51,7 +53,7 @@ export const STATIC_PAGES = {
   help: { title: 'Help Center | Credabilia', description: 'Answers about buying, selling, shipping, payment protection, certificates and community audits on Credabilia.', heading: 'Credabilia Help Center', text: 'Answers about buying, selling, shipping, how your payment is held until delivery, certificates of authenticity and community audits.' },
   terms: { title: 'Terms of Service | Credabilia', description: 'The terms for buying and selling on Credabilia, including payment holds, refunds, shipping and certificates.', heading: 'Credabilia Terms of Service', text: 'The terms for buying and selling on Credabilia, including how payments are held until delivery, refunds, shipping and certificates.' },
   privacy: { title: 'Privacy Policy | Credabilia', description: 'How Credabilia collects, uses and protects your information.', heading: 'Credabilia Privacy Policy', text: 'How Credabilia collects, uses and protects your information.' },
-  certificate: { title: 'Certificate lookup | Credabilia', description: 'Search a certificate number from PSA/DNA, JSA, Beckett (BAS) and other issuers to see whether it appears on a Credabilia listing.', heading: 'Certificate lookup', text: 'Search a certificate number from PSA/DNA, JSA, Beckett (BAS) and other issuers to see whether it appears on a Credabilia listing.' },
+  certificate: { title: 'Certificate lookup | Credabilia', description: 'Search a certificate number from PSA/DNA, JSA, Beckett (BAS) and other issuers to see whether it appears on a Credabilia listing.', heading: 'Certificate lookup', text: 'Search a certificate number from PSA/DNA, JSA, Beckett (BAS) and other issuers to see whether it appears on a Credabilia listing.', paragraphs: [LOOKUP_NOTE], sections: [{ heading: LOOKUP_GUIDES_HEADING, links: GUIDE_LIST.map(g => [g.short, guidePath(g.slug)]) }] },
   'giveaway-rules': { title: 'Giveaway Official Rules | Credabilia', description: 'Official rules for the Credabilia giveaway: no purchase necessary, how to enter, how tickets and odds work, eligibility and how the winner is chosen.', heading: 'Credabilia Giveaway Official Rules', text: 'Official rules for the Credabilia giveaway. No purchase necessary. Includes how to enter, free email entry, how tickets and odds work, eligibility, the prize and how the winner is chosen.' },
   sell: {
     title: 'Sell Sports Memorabilia Online | Credabilia', description: 'Sell signed and unsigned sports memorabilia and collectibles on Credabilia. Free to list, about 13.6% only when it sells, payment held until delivery, paid through Stripe.', heading: 'Sell your memorabilia on Credabilia', text: 'List signed and unsigned sports memorabilia and collectibles. Free to list; you pay a fee only when the item sells. You are paid through Stripe after delivery, and item credibility scores help buyers trust your listing.',
@@ -62,7 +64,9 @@ export const STATIC_PAGES = {
       'Not sure where to sell? Read our comparison of eBay, auction houses, Facebook Marketplace, local dealers and Credabilia, with fees and protection for each, at /sell/where-to-sell-sports-memorabilia. Have a whole collection? With Managed by Credabilia you send photos, we write the listings, answer buyers and take payment, and you keep the items at home and ship when something sells. 15% only on sales.',
     ],
   },
-  'sell-for-me': { title: 'Managed by Credabilia: we list and sell it for you', description: 'Too much memorabilia to list yourself? Credabilia lists your items, answers buyers and takes payment. Free to list, 15% only when something sells.', heading: 'Managed by Credabilia', text: 'Credabilia lists your memorabilia, answers buyers and takes payment for you. Your items stay with you until they sell. Free to list, 15% only when something sells.' },
+  'sell-for-me': { title: 'Managed by Credabilia: we list and sell it for you', description: 'Too much memorabilia to list yourself? Credabilia lists your items, answers buyers and takes payment. Free to list, 15% only when something sells.', heading: 'Managed by Credabilia', text: 'Credabilia lists your memorabilia, answers buyers and takes payment for you. Your items stay with you until they sell. Free to list, 15% only when something sells.', sections: [
+    { heading: 'How it works', steps: HANDLED_STEPS }, { heading: HANDLED_FEE[0], paragraphs: [HANDLED_FEE[1]] }, { heading: HANDLED_PAID[0], paragraphs: HANDLED_PAID.slice(1) },
+  ] },
 };
 export const CATEGORY_INTRO = {
   Sports: 'Signed jerseys, balls, helmets, gloves, trading cards and other sports memorabilia, listed by collectors and sellers.',

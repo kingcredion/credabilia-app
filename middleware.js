@@ -25,7 +25,7 @@ export const isCrawler = userAgent => BOT_UA.test(userAgent || '');
 const SITEMAP_URL_LIMIT = 45000; // the protocol allows 50,000 per file; stay under it
 
 export const config = {
-  matcher: ['/', '/item/:id', '/category/:slug', '/podcast/:slug', '/:slug([^/.]+)', '/sitemap.xml', '/sitemaps/:file', '/products.xml'],
+  matcher: ['/', '/item/:id', '/category/:slug', '/podcast/:slug', '/autograph/:slug', '/certificate/:slug', '/kingdom/:slug', '/:slug([^/.]+)', '/sitemap.xml', '/sitemaps/:file', '/products.xml'],
 };
 
 function escapeHtml(value) {
@@ -109,7 +109,8 @@ export { shorten, listingSeo };
 // Category pages use the marketplace's real categories (src/domain.js). Each has its own wording; nothing here claims anything about the items themselves.
 export { categoryFromSlug };
 
-const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/help#faq">FAQ</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/certificate/guides">Certificate guides</a> · <a href="/autograph">Autograph guides</a> · <a href="/sell">Sell</a> · <a href="' + WHERE_TO_SELL_PATH + '">Where to sell memorabilia</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
+const GUIDE_PAGE = /^\/(autograph|certificate|kingdom)\/[^/]+$/;
+const NAV_LINKS = '<nav><a href="/">Credabilia</a> · <a href="/help">Help</a> · <a href="/help#faq">FAQ</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/certificate">Certificate lookup</a> · <a href="/certificate/guides">Certificate guides</a> · <a href="/autograph">Autograph guides</a> · <a href="/sell">Sell</a> · <a href="/sell-for-me">Managed by Credabilia</a> · <a href="' + WHERE_TO_SELL_PATH + '">Where to sell memorabilia</a> · <a href="/giveaway-rules">Giveaway rules</a> · <a href="/podcast">Podcast</a> · <a href="/kingdom">The Memorabilia Kingdom</a></nav>';
 const CATEGORY_LINKS = '<nav aria-label="Categories">' + CATEGORIES.map(c => '<a href="' + categoryPath(c) + '">' + escapeHtml(c) + '</a>').join(' · ') + '</nav>';
 
 // What a listing's own fields say, in the order a buyer reads them: only fields the seller filled in, with the labels the listing form uses.
@@ -275,7 +276,11 @@ async function buildMeta(pathname) {
     const faqItems = list => list.map(item => '<h3>' + escapeHtml(item.q) + '</h3><p>' + escapeHtml(item.a) + '</p>').join('');
     const faqHtml = faq ? '<section id="faq"><h2>Frequently asked questions</h2>' + faqItems(GENERAL_FAQ) + '</section><section id="memorabilia-faq"><h2>Buying and selling signed memorabilia</h2>' + faqItems(MEMORABILIA_FAQ) + '</section>' : '';
     const extra = (page.paragraphs || []).map(p => '<p>' + escapeHtml(p).replace(/(^|\s)(\/sell\/[a-z0-9-]+)/g, '$1<a href="$2">credabilia.com$2</a>') + '</p>').join('');
-    return { title: page.title, description: page.description, image: DEFAULT_IMAGE, robots: page.robots, body: '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.text) + '</p>' + extra + faqHtml + NAV_LINKS + '</main>', ...(faq ? { jsonLd: [faqJsonLd()] } : {}) };
+    const sections = (page.sections || []).map(s => '<section><h2>' + escapeHtml(s.heading) + '</h2>' +
+      (s.paragraphs || []).map(p => '<p>' + escapeHtml(p) + '</p>').join('') +
+      (s.steps ? '<ol>' + s.steps.map(([name, text]) => '<li><h3>' + escapeHtml(name) + '</h3><p>' + escapeHtml(text) + '</p></li>').join('') + '</ol>' : '') +
+      (s.links ? '<ul>' + s.links.map(([name, href]) => '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(name) + '</a></li>').join('') + '</ul>' : '') + '</section>').join('');
+    return { title: page.title, description: page.description, image: DEFAULT_IMAGE, robots: page.robots, body: '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.text) + '</p>' + extra + sections + faqHtml + NAV_LINKS + '</main>', ...(faq ? { jsonLd: [faqJsonLd()] } : {}) };
   }
   if (segments.length === 1 && !RESERVED_SLUGS.has(segments[0])) {
     const { ok, data: store } = await callRpcChecked('get_storefront', { p_slug: segments[0] });
@@ -411,7 +416,8 @@ export default async function middleware(request) {
   }
   // Pages the old Credabilia app had and this one does not: a real 410 for everyone (people and crawlers), instead of the app's "Store not found" screen with a 200.
   const moved = redirectTarget(url.pathname);
-  if (moved) return new Response(null, { status: 308, headers: { location: new URL(moved, url).toString(), 'cache-control': 'public, max-age=0, s-maxage=3600' } });
+  if (moved) return new Response(null, { status: 308, headers: { location: new URL(moved + url.search, url).toString(), 'cache-control': 'public, max-age=0, s-maxage=3600' } });
+  if (GUIDE_PAGE.test(url.pathname)) return next(); // served by the functions in api/; only their misspelled addresses are handled above
   if (retiredStatus(url.pathname)) return new Response(GONE_PAGE, { status: 410, headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'public, max-age=0, s-maxage=3600' } });
   if (!isCrawler(request.headers.get('user-agent'))) return next();
 

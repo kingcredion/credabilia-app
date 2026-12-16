@@ -239,3 +239,6 @@ dialog { border-radius: 22px; }
   .app .back-button { min-height: 44px; }
   .app .eyebrow, .app .section-heading .eyebrow, .app .hero .eyebrow, .app footer, .app .card-meta, .app .field-note { font-size: 11px; }
 }
+/* Certificate lookup: one link per company guide, in columns so the list stays short. */
+.legal-page .lookup-guides { columns: 2; column-gap: 24px; }
+.legal-page .lookup-guides li { break-inside: avoid; }

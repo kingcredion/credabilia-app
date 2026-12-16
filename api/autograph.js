@@ -3,6 +3,7 @@
 // Every fact and price comes from the researched, sourced entry in src/signerGuides.js, shown with its source; nothing is added here. The live parts (Credabilia
 // listings, Kingdom stories and videos about that person) are optional: if they cannot be read, the guide still shows.
 import { SIGNERS, signerPath } from '../src/signerGuides.js';
+import { guideRing } from '../src/guideNeighbors.js';
 import { guideFor } from '../src/certificateGuides.js';
 import { ISSUERS } from '../src/certificates.js';
 import { SITE, escapeHtml, safeHttps, breadcrumb, page, sendHtml } from '../src/guideShell.js';
@@ -40,6 +41,7 @@ export function signerPage(s, { listings = [], stories = [], videos = [] } = {})
   const clips = videos.filter(v => VIDEO_ID.test(v?.video_id || '') && v.title).slice(0, 4);
   const issuers = (s.issuers || []).map(id => ({ issuer: ISSUERS.find(i => i.id === id), path: guideFor(id) })).filter(x => x.issuer && x.path);
   const related = (s.related || []).map(r => ({ ...r, signer: SIGNERS.find(x => x.slug === r.slug) })).filter(r => r.signer && r.text);
+  const more = guideRing(s, SIGNERS).filter(x => !related.some(r => r.slug === x.slug));
   const who = `<p>${escapeHtml(s.who)}${cite(s.whoUrl)}</p>`, summary = s.summary ? `<div class="box">${escapeHtml(s.summary)}</div>` : '';
   // A guide can open with the question searchers ask ("How much is a signed glove worth?"), answered from the sales below, before the biography.
   const opening = s.answer ? `<h2>${escapeHtml(s.answer.heading)}</h2>${s.answer.points.map(p => `<p>${escapeHtml(p.text)}${cite(p.url)}</p>`).join('')}${summary}${who}` : `${who}${summary}`;
@@ -66,6 +68,7 @@ ${tales.length || clips.length ? `<h2>${escapeHtml(s.name)} in the Memorabilia K
 <p>List it on Credabilia with clear photos and its certificate details, and buyers can see the evidence for themselves. You pay a fee only when it sells.</p>
 <p><a class="cta" href="/sell">Sell your memorabilia</a><a class="cta" href="/">Browse the marketplace</a></p>
 ${s.caveats?.length ? `<h2>What we could not confirm</h2><ul>${s.caveats.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>` : ''}
+${more.length ? `<h2>More autograph guides</h2><ul>${more.map(x => `<li><a href="${signerPath(x.slug)}">${escapeHtml(x.name)} autograph value</a></li>`).join('')}</ul>` : ''}
 <h2>Sources</h2>
 <ol class="sources">${sourcesOf(s).map(x => `<li>${safeHttps(x.url) ? `<a href="${escapeHtml(safeHttps(x.url))}" rel="noopener nofollow">${escapeHtml(x.title)}</a>` : escapeHtml(x.title)}</li>`).join('')}</ol>
 <p class="note">Last reviewed ${escapeHtml(s.reviewed)}. Found something wrong or out of date? Email support@credabilia.com.</p>`;

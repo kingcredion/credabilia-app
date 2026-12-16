@@ -1,16 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Brand } from './Brand.jsx';
+import { HANDLED_STEPS, HANDLED_FEE, HANDLED_PAID } from './handledText.js';
 import './dealer.css';
 
 // "Managed by Credabilia": the public page where a collector or shop hands us the selling. There is no form: a signed-in seller uploads photos
 // straight away, we review them, and the seller hears from us. Nothing changes on any account until an operator approves it in Admin > Dealers.
-const STEPS = [
-  ['Upload your items', 'Photos from your phone, a spreadsheet, a PDF. That is all we need to start.'],
-  ['We review them', 'We look at what you sent and write the listings. You are notified when they are ready.'],
-  ['You set the price', 'We send you a link. You choose what each item sells for, and it goes live.'],
-  ['We handle the buyers', 'We answer their questions and take their payment. We ask you, with one tap, if an item is still available.'],
-  ['You ship, you get paid', 'The items stay with you. We give you a prepaid label, and you are paid as soon as tracking shows it was delivered.'],
-];
 const ACCEPT = 'image/*,.heic,.heif,.pdf,.csv,.xls,.xlsx,.txt';
 const PARALLEL = 3;
 
@@ -44,17 +38,17 @@ export function HandledPage({ service }) {
     </section>
     <section className="sell-section">
       <h2>How it works</h2>
-      <ol className="handled-steps">{STEPS.map(([title, text], index) => <li key={title}><span className="sell-step-num">{index + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
+      <ol className="handled-steps">{HANDLED_STEPS.map(([title, text], index) => <li key={title}><span className="sell-step-num">{index + 1}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}</ol>
     </section>
     <section className="handled-fee">
       <p className="handled-rate">15%</p>
-      <h2>Only when it sells. Nothing before that.</h2>
-      <p>Listing is free, and the buyer pays shipping.</p>
+      <h2>{HANDLED_FEE[0]}</h2>
+      <p>{HANDLED_FEE[1]}</p>
     </section>
     <section className="sell-section handled-fast">
-      <h2>Paid when it is delivered</h2>
-      <p>New sellers usually wait 3 to 7 days after delivery. You do not. We send your money to Stripe as soon as tracking shows the item was delivered, and Stripe sends it on to your bank.</p>
-      <p className="handled-fast-note">Items over $1,000 can take up to 3 more days. A refund request pauses a payout until it is settled.</p>
+      <h2>{HANDLED_PAID[0]}</h2>
+      <p>{HANDLED_PAID[1]}</p>
+      <p className="handled-fast-note">{HANDLED_PAID[2]}</p>
     </section>
     <section className="handled-ask" id="upload">
       <div className="handled-card">

@@ -4,6 +4,7 @@
 // The only live part is the short list of Credabilia listings carrying that issuer's certificate, which is optional: if it cannot be read, the guide still shows.
 import { ISSUERS } from '../src/certificates.js';
 import { GUIDE_LIST, guidePath } from '../src/certificateGuides.js';
+import { neighbors } from '../src/guideNeighbors.js';
 import { SITE, escapeHtml, safeHttps, list, outLink, breadcrumb, page, sendHtml } from '../src/guideShell.js';
 export { escapeHtml };
 
@@ -66,6 +67,8 @@ ${items.length ? `<h2>Items with a ${escapeHtml(short)} certificate on Credabili
 <p>List it on Credabilia. Add the certificate number and buyers can see it, check it, and see how it counts toward the item's credibility score. You pay a fee only when it sells.</p>
 <p><a class="cta" href="/sell">Sell your memorabilia</a></p>
 ${links.length ? `<h2>Official ${escapeHtml(short)} links</h2><ul>${links.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}
+<h2>Other certificate guides</h2><ul>${neighbors(g, GUIDES).map(x => `<li><a href="${guidePath(x.slug)}">${escapeHtml(x.short)} certificates</a></li>`).join('')}</ul>
+<p>Want to know what a signature is worth? See the <a href="/autograph">autograph guides</a>.</p>
 <p class="note">Last reviewed ${escapeHtml(reviewed || UPDATED)}. Statements about ${escapeHtml(short)}'s methods are the company's own unless we say otherwise. Found something out of date? Email support@credabilia.com.</p>`;
   return page({ title, description, path, body, jsonLd: [
     { '@context': 'https://schema.org', '@type': 'Article', headline: heading, description, dateModified: reviewed || UPDATED, url: SITE + path, about: { '@type': 'Organization', name: issuer.name, url: safeHttps(issuer.website) || undefined }, publisher: { '@type': 'Organization', name: 'Credabilia', url: SITE } },
