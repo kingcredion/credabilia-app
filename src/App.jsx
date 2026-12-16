@@ -10,6 +10,7 @@ import { listingMatches } from './listingDetails.js';
 import { MediaPicker, PhotoGallery } from './ListingMedia.jsx';
 import { EvidenceVideoPrompt, ListingVideo, VideoBadge } from './ListingVideo.jsx';
 import { mainPhotoBackgroundRemoved, prepareImage } from './media.js';
+import { clearWaiting, readWaiting } from './startPhotos.js';
 import { saveListingDraft, loadListingDraft, clearListingDraft, readFormValues, saveBulkDraft, loadBulkDraft, clearBulkDraft } from './listingDraft.js';
 import { certificateSuggestion, resolveIssuer } from './certificates.js';
 import CredibilityDetails, { CredibilityMeter } from './CredibilityDetails.jsx';
@@ -345,12 +346,12 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
   // the manual single-item upload below, or a bulk-queued photo already uploaded by BulkListing) --
   // Photoroom availability still isn't required to publish (see submit()'s own fallback below), this
   // is just the first, best-effort attempt, done up front instead of silently mid-form.
-  async function processMainPhoto(asset) {
+  async function processMainPhoto(asset, startNotes='') {
     setMedia([asset]);
     // The signature box is measured on this photo, and the cutout below is trimmed and replaces it, so keep a copy of it to crop from.
     const original=fetch(asset.url).then(response=>response.ok?response.blob():null).catch(()=>null);
     const [draftResult,bgResult]=await Promise.allSettled([
-      service.draftListing({notes:'',photoPath:asset.path}),
+      service.draftListing({notes:startNotes,photoPath:asset.path}),
       service.removeBackground(asset.path),
     ]);
     let currentPhoto=asset;
@@ -383,6 +384,24 @@ function CreateListing({ onClose, onCreated, relistFrom, bulkPhoto, bulkProgress
     } catch(err) { setError(err.message); }
     finally { setProcessingPhoto(false); setStep('form'); }
   }
+  // Someone who started on /sell/start already picked a photo there (and maybe said what it is). It is waiting in this browser, so go straight to the scan.
+  // An unfinished draft keeps its place: the waiting photo is used once that draft is discarded.
+  useEffect(() => {
+    if(relistFrom || bulkPhoto || draftPrompt || step!=='photo') return;
+    let gone=false;
+    readWaiting('list').then(async waiting => {
+      if(!waiting || gone) return;
+      setProcessingPhoto(true);setError('');setNotes(waiting.note);
+      try {
+        const asset=await service.uploadImage(waiting.files[0],'item');
+        await clearWaiting('list');
+        await processMainPhoto(asset,waiting.note);
+        setStep('form');
+      } catch(err) { setError(err.message); }
+      finally { setProcessingPhoto(false); }
+    });
+    return () => { gone=true; };
+  }, [draftPrompt]);
   // Bulk mode: BulkListing already uploaded this photo and hands it straight in -- run the same
   // drafting/background-removal pipeline once, on mount, instead of waiting for a file input.
   useEffect(() => {

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Brand } from './Brand.jsx';
 import { HANDLED_STEPS, HANDLED_FEE, HANDLED_PAID } from './handledText.js';
+import { clearWaiting, readWaiting } from './startPhotos.js';
 import './dealer.css';
 
 // "Managed by Credabilia": the public page where a collector or shop hands us the selling. There is no form: a signed-in seller uploads photos
@@ -74,22 +75,36 @@ function HandledUploader({ service, account }) {
   const input = useRef(null);
   const waiting = account.request?.status === 'new';
   function addFiles(list) { const next = [...list].filter(file => file && file.size > 0); if (next.length) setPicked(current => [...current, ...next]); }
-  async function send() {
-    const files = [...picked];
-    if (notes.trim()) files.push(new File([notes.trim()], `notes-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`, { type: 'text/plain' }));
-    if (!files.length) return;
+  // Photos picked on /sell/start, before there was an account: they tapped "Send to Credabilia" there (under the 15% note), so they go up without another tap.
+  const card = useRef(null);
+  useEffect(() => {
+    let gone = false;
+    readWaiting('managed').then(async waiting => {
+      if (!waiting || gone) return;
+      if (waiting.count) setCount(waiting.count);
+      card.current?.scrollIntoView({ block: 'start' });
+      if (await send(waiting.files, waiting.note, waiting.count)) await clearWaiting('managed');
+    });
+    return () => { gone = true; };
+  }, []);
+  async function send(chosen = picked, words = notes, howMany = count) {
+    const files = [...chosen];
+    if (words.trim()) files.push(new File([words.trim()], `notes-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`, { type: 'text/plain' }));
+    if (!files.length) return false;
     setPhase('uploading'); setMessage(''); setProblems([]); setProgress({ done: 0, total: files.length });
     let saved = 0; const failed = []; let next = 0;
     await Promise.all(Array.from({ length: Math.min(PARALLEL, files.length) }, async () => {
       while (next < files.length) {
         const file = files[next++];
-        try { await service.handledUpload(file, count.trim()); saved++; } catch (err) { failed.push(`${file.name}: ${err.message}`); }
+        try { await service.handledUpload(file, String(howMany).trim()); saved++; } catch (err) { failed.push(`${file.name}: ${err.message}`); }
         setProgress(p => ({ ...p, done: p.done + 1 }));
       }
     }));
-    setPicked([]); setNotes(''); setProblems(failed);
+    if (saved) { setPicked([]); setNotes(''); } else { setPicked(chosen); setNotes(words); } // nothing went up: keep it all here for another try
+    setProblems(failed);
     if (saved) { setSent(count => count + saved); setJustSent(saved); setPhase('done'); }
     else { setPhase('ready'); setMessage(failed[0] || 'None of the files could be sent. Photos, PDFs and spreadsheets under 25 MB work best.'); }
+    return saved > 0;
   }
   if (phase === 'done') return <div role="status">
     <h2>Got it. Thank you.</h2>
@@ -97,7 +112,7 @@ function HandledUploader({ service, account }) {
     {problems.length > 0 && <ul className="dealer-list" aria-label="Files that could not be sent">{problems.map(p => <li key={p} className="is-error">{p}</li>)}</ul>}
     <div className="dealer-actions"><button type="button" className="sell-cta" onClick={() => { setPhase('ready'); setMessage(''); }}>Add more</button></div>
   </div>;
-  return <div className="handled-form">
+  return <div className="handled-form" ref={card}>
     <h2>{waiting ? 'Add more items' : 'Upload your items'}</h2>
     <p className="handled-as">Signed in as <span>{account.email}</span></p>
     {waiting && <p className="handled-note" role="status">We have your {sent} {sent === 1 ? 'file' : 'files'} and are going over them. You can keep adding.</p>}
@@ -122,7 +137,7 @@ function HandledUploader({ service, account }) {
     <p className="handled-note">Once approved, this covers everything you sell, including items already listed: the 15% fee applies and we answer your buyers. It starts only when you have no open orders.</p>
     {message && <p role="alert" className="error">{message}</p>}
     {phase === 'uploading' && <div role="status" aria-live="polite"><div className="dealer-progress"><span style={{ width: `${progress.total ? Math.round(progress.done / progress.total * 100) : 0}%` }}/></div><p className="dealer-muted">Sending {progress.done} of {progress.total}. Please keep this page open.</p></div>}
-    <button type="button" className="sell-cta" disabled={phase === 'uploading' || (!picked.length && !notes.trim())} onClick={send}>{phase === 'uploading' ? 'Sending…' : 'Send to Credabilia'}</button>
+    <button type="button" className="sell-cta" disabled={phase === 'uploading' || (!picked.length && !notes.trim())} onClick={() => send()}>{phase === 'uploading' ? 'Sending…' : 'Send to Credabilia'}</button>
     <p className="handled-small">We use your photos only to list your items. <a href="/privacy">Privacy Policy</a></p>
   </div>;
 }

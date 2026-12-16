@@ -78,7 +78,7 @@ test('the YouTube link works in any spelling, also for people whose browser kept
   for (const path of ['/YT', '/Yt', '/yt/']) assert.equal(redirectTarget(path), '/yt', path);
   assert.equal(redirectTarget('/yt'), null);
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
-  assert.ok(config.redirects.some(r => r.source === '/yt' && r.destination.startsWith('/?utm_source=youtube')));
+  assert.ok(config.redirects.some(r => r.source === '/yt' && r.destination.startsWith('/sell/start?utm_source=youtube')));
   const rules = (await readFile(new URL('../src/sw.js', import.meta.url), 'utf8')).match(/denylist: \[(.*)\],/)[1].split(', ').map(r => { const [, body, flags] = r.match(/^\/(.*)\/([a-z]*)$/); return new RegExp(body, flags); });
   const toServer = path => rules.some(rule => rule.test(path));
   for (const path of ['/yt', '/YT', '/yt/', '/kingcredion', '/founding', '/autograph/madonna']) assert.ok(toServer(path), path);

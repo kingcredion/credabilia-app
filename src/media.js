@@ -4,12 +4,14 @@ export function validateImage(file) {
   if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a JPEG, PNG or WebP image.');
   if (!file.size || file.size>MAX_IMAGE_BYTES) throw new Error('Each image must be under 5 MB.');
 }
-export async function prepareImage(file) {
-  validateImage(file);
+// anySize: /sell/start takes whatever a phone camera makes (many photos are over 5 MB) and shrinks it here; the saved copy is the same size either way.
+export async function prepareImage(file, { anySize = false } = {}) {
+  if (!anySize) validateImage(file);
+  else if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Choose a JPEG, PNG or WebP photo.');
   let bitmap;
   try { bitmap=await createImageBitmap(file); } catch { throw new Error('This image could not be opened. Try another photo.'); }
   try {
-    if (!bitmap.width || !bitmap.height || bitmap.width*bitmap.height>40000000) throw new Error('Choose a photo smaller than 40 megapixels.');
+    if (!bitmap.width || !bitmap.height || (!anySize && bitmap.width*bitmap.height>40000000)) throw new Error('Choose a photo smaller than 40 megapixels.');
     const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
     const canvas=document.createElement('canvas'); canvas.width=Math.round(bitmap.width*scale); canvas.height=Math.round(bitmap.height*scale);
     const context=canvas.getContext('2d'); context.fillStyle='#fff'; context.fillRect(0,0,canvas.width,canvas.height); context.drawImage(bitmap,0,0,canvas.width,canvas.height);

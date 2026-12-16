@@ -13,7 +13,7 @@ function preloadAppChunk() {
       handler(html, ctx) {
         const chunk = Object.values(ctx.bundle || {}).find(c => c.type === 'chunk' && c.isDynamicEntry && c.name === 'App');
         if (!chunk) return html;
-        const script = '<script>(function(){var p=location.pathname;if((/(^|\\.)credabilia\\.app$/i.test(location.hostname)&&p==="/")||p==="/sell")return;var l=document.createElement("link");l.rel="modulepreload";l.href="/' + chunk.fileName + '";document.head.appendChild(l)})()</script>';
+        const script = '<script>(function(){var p=location.pathname;if((/(^|\\.)credabilia\\.app$/i.test(location.hostname)&&p==="/")||p==="/sell")return;if(p.indexOf("/sell/start")===0)return;var l=document.createElement("link");l.rel="modulepreload";l.href="/' + chunk.fileName + '";document.head.appendChild(l)})()</script>';
         return html.replace('</head>', script + '</head>');
       },
     },
