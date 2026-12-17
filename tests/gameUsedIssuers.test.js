@@ -137,8 +137,26 @@ test('the item page says what a buyer can do for an issuer with no lookup, never
 });
 
 test('every issuer the app knows is one the database allows, so a seller can never pick one the database refuses', async () => {
-  const sql = await read('supabase/migrations/202610280167_game_used_issuers.sql');
+  // The newest migration that rebuilds the issuer constraint is the one in force.
+  let sql = '';
+  for (const f of MIGRATIONS.filter(f => f >= '202610280167').reverse()) { const text = await read('supabase/migrations/' + f); if (text.includes('add constraint certificate_details_valid')) { sql = text; break; } }
   const allowed = sql.match(/certificate_issuer in \(([^)]*)\)/)[1].split(',').map(s => s.trim().replace(/'/g, ''));
   for (const issuer of ISSUERS.filter(i => !i.noNumber)) assert.ok(allowed.includes(issuer.id), issuer.id + ' is allowed by the database');
   for (const id of allowed) assert.ok(ISSUERS.some(i => i.id === id), id + ' exists in the app');
+});
+
+test('Mounted Memories and NFL Auction count in full and skip the operator list; Global Authentics counts 75% until checked and stays on it', async () => {
+  const db = await freshDb();
+  const credit = async (issuer, checked) => (await db.query('select public.certificate_credit($1,$2,$3) as c', [issuer, 'A-1', checked])).rows[0].c;
+  assert.equal(await credit('mounted', null), 74); assert.equal(await credit('nflauction', null), 75);
+  assert.equal(await credit('global', null), 45); assert.equal(await credit('global', '2026-12-17'), 60);
+  const seller = '00000000-0000-4000-8000-0000000000f1', operator = '00000000-0000-4000-8000-0000000000f2';
+  await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [seller, 's@example.test', operator, 'o@example.test']);
+  await db.query('insert into public.operators(user_id) values($1)', [operator]);
+  const ids = {};
+  for (const id of ['mounted', 'global', 'nflauction']) ids[id] = (await db.query("insert into public.listings(seller_id,title,description,category,price_cents,status,certificate_issuer,certificate_number,certificate_company) values($1,'Signed helmet','A signed helmet for testing the issuer list.','Sports',1000,'active',$2,'A-1',null) returning id", [seller, id])).rows[0].id;
+  await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false)", [operator]); await db.exec('set role authenticated');
+  const list = (await db.query('select public.admin_list_certificates_to_check() as l')).rows[0].l;
+  assert.ok(!list.some(r => r.listing_id === ids.mounted)); assert.ok(!list.some(r => r.listing_id === ids.nflauction));
+  assert.ok(list.some(r => r.listing_id === ids.global), 'Global Authentics has a lookup, so it is checked like PSA');
 });

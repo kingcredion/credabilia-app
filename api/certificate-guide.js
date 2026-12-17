@@ -2,9 +2,7 @@
 // certificate). Written for people who search "JSA certificate lookup", "how to verify a PSA/DNA COA" and the like, so each page is complete, plain HTML.
 // Everything said about an issuer comes from its researched profile in src/certificates.js (the same text the item page shows); nothing is added here.
 // The only live part is the short list of Credabilia listings carrying that issuer's certificate, which is optional: if it cannot be read, the guide still shows.
-import { ISSUERS as APP_ISSUERS } from '../src/certificates.js';
-import { GUIDE_ONLY_ISSUERS } from '../src/guideOnlyIssuers.js';
-const ISSUERS = [...APP_ISSUERS, ...GUIDE_ONLY_ISSUERS];
+import { ISSUERS } from '../src/certificates.js';
 import { GUIDE_LIST, guidePath } from '../src/certificateGuides.js';
 import { neighbors } from '../src/guideNeighbors.js';
 import { SITE, escapeHtml, safeHttps, list, outLink, breadcrumb, page, sendHtml } from '../src/guideShell.js';

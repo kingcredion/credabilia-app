@@ -316,7 +316,7 @@ export const dollarsToCents = text => { const n = Number(String(text).replace(/[
 export const youReceive = (cents, bps) => Math.round(cents * (10000 - bps) / 10000);
 const usd = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 });
 
-const ISSUER_NAMES = { psa: 'PSA/DNA', jsa: 'JSA', bas: 'Beckett', sgc: 'SGC', cgc: 'CGC', uda: 'Upper Deck Authenticated', fanatics: 'Fanatics', steiner: 'Steiner', tristar: 'TriStar', mlb: 'MLB Authentication', frameworth: 'Frameworth', tag: 'TAG', sia: 'SIA', meigray: 'MeiGray', mears: 'MEARS', resolution: 'Resolution Photomatching', fiterman: 'Fiterman', other: 'Other' };
+const ISSUER_NAMES = { psa: 'PSA/DNA', jsa: 'JSA', bas: 'Beckett', sgc: 'SGC', cgc: 'CGC', uda: 'Upper Deck Authenticated', fanatics: 'Fanatics', steiner: 'Steiner', tristar: 'TriStar', mlb: 'MLB Authentication', frameworth: 'Frameworth', tag: 'TAG', sia: 'SIA', meigray: 'MeiGray', mears: 'MEARS', resolution: 'Resolution Photomatching', mounted: 'Mounted Memories', global: 'Global Authentics', nflauction: 'NFL Auction', fiterman: 'Fiterman', other: 'Other' };
 export const certificateLine = c => c ? [c.issuer === 'other' ? (c.company || 'Other') : (ISSUER_NAMES[c.issuer] || c.issuer || ''), c.number ? `#${c.number}` : ''].filter(Boolean).join(' ') : '';
 
 // The certificate we attached to a draft, for the seller to check. Setting the price says it is right; the link under it says it is wrong.
