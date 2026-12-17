@@ -1,10 +1,13 @@
 // Which guides a guide links to at the bottom ("More autograph guides"). Each group is one ring, and a guide links to the ones on either side of it, so every guide is
 // linked from as many pages as it links to: none is left with only the index pointing at it. Sports signers are kept next to others from the same sport.
 const SPORTS = [
-  ['babe-ruth', 'lou-gehrig', 'joe-dimaggio', 'ted-williams', 'mickey-mantle', 'willie-mays', 'hank-aaron', 'jackie-robinson', 'derek-jeter', 'shohei-ohtani'],
-  ['michael-jordan', 'kobe-bryant', 'lebron-james', 'magic-johnson', 'larry-bird', 'wilt-chamberlain', 'shaquille-oneal', 'stephen-curry'],
-  ['tom-brady', 'joe-montana', 'aaron-rodgers', 'josh-allen', 'oj-simpson'],
-  ['muhammad-ali', 'mike-tyson'],
+  ['babe-ruth', 'lou-gehrig', 'joe-dimaggio', 'ted-williams', 'mickey-mantle', 'willie-mays', 'hank-aaron', 'jackie-robinson', 'derek-jeter', 'shohei-ohtani',
+    'ken-griffey-jr', 'nolan-ryan', 'pete-rose', 'sandy-koufax', 'roberto-clemente', 'roger-maris', 'yogi-berra', 'stan-musial', 'honus-wagner', 'cy-young', 'ty-cobb'],
+  ['michael-jordan', 'kobe-bryant', 'lebron-james', 'magic-johnson', 'larry-bird', 'wilt-chamberlain', 'shaquille-oneal', 'stephen-curry', 'bill-russell', 'pete-maravich'],
+  ['tom-brady', 'joe-montana', 'aaron-rodgers', 'josh-allen', 'patrick-mahomes', 'peyton-manning', 'walter-payton', 'johnny-unitas', 'jim-thorpe', 'oj-simpson'],
+  ['muhammad-ali', 'mike-tyson', 'joe-frazier', 'rocky-marciano', 'joe-louis'],
+  ['tiger-woods', 'jack-nicklaus', 'arnold-palmer'],
+  ['wayne-gretzky', 'gordie-howe'],
   ['lionel-messi', 'cristiano-ronaldo'],
 ].flat();
 const place = slug => { const i = SPORTS.indexOf(slug); return i < 0 ? SPORTS.length : i; };
