@@ -2,7 +2,9 @@
 // certificate). Written for people who search "JSA certificate lookup", "how to verify a PSA/DNA COA" and the like, so each page is complete, plain HTML.
 // Everything said about an issuer comes from its researched profile in src/certificates.js (the same text the item page shows); nothing is added here.
 // The only live part is the short list of Credabilia listings carrying that issuer's certificate, which is optional: if it cannot be read, the guide still shows.
-import { ISSUERS } from '../src/certificates.js';
+import { ISSUERS as APP_ISSUERS } from '../src/certificates.js';
+import { GUIDE_ONLY_ISSUERS } from '../src/guideOnlyIssuers.js';
+const ISSUERS = [...APP_ISSUERS, ...GUIDE_ONLY_ISSUERS];
 import { GUIDE_LIST, guidePath } from '../src/certificateGuides.js';
 import { neighbors } from '../src/guideNeighbors.js';
 import { SITE, escapeHtml, safeHttps, list, outLink, breadcrumb, page, sendHtml } from '../src/guideShell.js';
@@ -40,10 +42,10 @@ function steps(g) {
 export function guidePage(g, listings = []) {
   const { issuer, short, slug } = g, p = issuer.profile, hasLookup = !!issuer.lookup;
   const path = guidePath(slug);
-  const title = hasLookup ? `${short} Certificate Lookup: How to Verify a ${short} COA | Credabilia` : `How to Verify a ${short} Certificate or Letter | Credabilia`;
-  const description = hasLookup
+  const title = g.title ? `${g.title} | Credabilia` : hasLookup ? `${short} Certificate Lookup: How to Verify a ${short} COA | Credabilia` : `How to Verify a ${short} Certificate or Letter | Credabilia`;
+  const description = g.description || (hasLookup
     ? `How to look up a ${short} certificate number, what the record should match, and the warning signs to check before you buy signed memorabilia.`
-    : `${short} has no public online lookup. Here is how to check a ${short} certificate or letter, what it does and does not prove, and what to ask before you buy.`;
+    : `${short} has no public online lookup. Here is how to check a ${short} certificate or letter, what it does and does not prove, and what to ask before you buy.`);
   const heading = hasLookup ? `How to verify a ${short} certificate` : `How to check a ${short} certificate or letter`;
   const items = (Array.isArray(listings) ? listings : []).filter(l => /^[0-9a-f-]{36}$/i.test(l?.id || '') && l.title).slice(0, 6);
   const links = [outLink(issuer.lookup, `${short} certificate lookup`), outLink(issuer.authenticityPage, `${short} on how it authenticates`), outLink(issuer.website, `${short} website`)].filter(Boolean);

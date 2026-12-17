@@ -4,6 +4,8 @@ import { DETAIL_FIELDS } from './src/listingDetails.js';
 import { categoryFromSlug, categoryPath } from './src/seoRoutes.js';
 import { GUIDE_LIST, guidePath } from './src/certificateGuides.js';
 import { SIGNERS, signerPath } from './src/signerGuides.js';
+import { ITEM_PAGES, latest } from './src/itemValues.js';
+import { ARTICLE_DATA } from './src/autographArticleData.js';
 import { shorten, listingSeo, issuerName, SITE_NAME, HOME_DESCRIPTION, HOME_ABOUT, STATIC_PAGES, CATEGORY_INTRO, categoryDescription } from './src/seoText.js';
 import { WHERE_TO_SELL_PATH } from './src/whereToSell.js';
 import { retiredStatus, redirectTarget, GONE_PAGE } from './src/retiredUrls.js';
@@ -317,6 +319,9 @@ export function sitemapUrls(data, origin = SITE_ORIGIN) {
   // The autograph guides (api/autograph.js), dated by their last review.
   if (SIGNERS.length) urls.push({ loc: `${origin}/autograph` });
   for (const s of SIGNERS) urls.push({ loc: `${origin}${signerPath(s.slug)}`, lastmod: s.reviewed });
+  // The item price pages (built from every guide, so dated by the newest one) and the how-to articles, also under /autograph/.
+  for (const p of ITEM_PAGES) urls.push({ loc: `${origin}${signerPath(p.slug)}`, lastmod: latest() });
+  for (const a of ARTICLE_DATA) urls.push({ loc: `${origin}${signerPath(a.slug)}`, lastmod: a.reviewed });
   for (const c of data?.categories || []) if (c.count > 0 && CATEGORIES.includes(c.category)) urls.push({ loc: `${origin}${categoryPath(c.category)}`, lastmod: day(c.lastmod) });
   for (const item of data?.listings || []) urls.push({ loc: `${origin}/item/${item.id}`, lastmod: day(item.updated_at || item.created_at) });
   const stores = data?.storefront_entries?.length ? data.storefront_entries : (data?.storefronts || []).map(slug => ({ slug }));

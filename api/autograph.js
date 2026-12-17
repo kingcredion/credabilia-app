@@ -7,6 +7,8 @@ import { guideRing } from '../src/guideNeighbors.js';
 import { guideFor } from '../src/certificateGuides.js';
 import { ISSUERS } from '../src/certificates.js';
 import { SITE, escapeHtml, safeHttps, breadcrumb, page, sendHtml } from '../src/guideShell.js';
+import { ITEM_PAGES, itemValuePage, allSalesSummary } from '../src/itemValues.js';
+import { ARTICLES, articlePage } from '../src/autographArticles.js';
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/, STORY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/, LISTING_ID = /^[0-9a-f-]{36}$/i;
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -79,15 +81,37 @@ ${more.length ? `<h2>More autograph guides</h2><ul>${more.map(x => `<li><a href=
   ] });
 }
 
+// The pages under /autograph/ that are not about one signer: the item price pages and the how-to articles. Their slugs never clash with a signer's.
+export const EXTRA_PAGES = [...ITEM_PAGES.map(p => ({ slug: p.slug, heading: p.heading, render: () => itemValuePage(p) })), ...ARTICLES.map(a => ({ slug: a.slug, heading: a.heading, render: () => articlePage(a) }))];
+
 export function signersIndexPage() {
-  const title = 'Autograph Values & How to Check Them | Credabilia';
-  const description = 'What famous autographs sell for, why some are rare, and how to check one is real: guides for Babe Ruth, Michael Jordan, Elvis Presley, the Beatles and more, with real sale prices.';
-  const body = `<h1>Autograph guides</h1>
-<p>What famous autographs really sell for, why some are rare, what moves the price, and how to check one before you buy. Every price is a real sale, with its source.</p>
+  const sum = allSalesSummary(), f = sum.fmt;
+  const title = 'How Much Is an Autograph Worth? Real Prices for Famous Signatures | Credabilia';
+  const description = `How much is an autograph worth? ${sum.n.toLocaleString('en-US')} real sales from ${sum.signers} famous signers: typical prices, what moves the price, and how to check one is real.`;
+  const answer = `Most autographs sell for hundreds of dollars, not thousands. Across ${sum.n.toLocaleString('en-US')} real sales in our ${sum.signers} guides, the middle price was ${f(sum.mid)}, and half sold for between ${f(sum.q1)} and ${f(sum.q3)}. ${sum.under500} of them sold for under $500. The few that reach six or seven figures are rare pieces from the biggest names (a Babe Ruth ball, a game-worn Michael Jordan jersey) with strong proof behind them.`;
+  const articles = ARTICLES.map(a => `<li><a href="${signerPath(a.slug)}">${escapeHtml(a.heading)}</a></li>`).join('');
+  const body = `<h1>How much is an autograph worth?</h1>
+<div class="box"><p><strong>Short answer:</strong> ${escapeHtml(answer)}</p><p class="note">Every price in these guides is a real sale with its source. Some include the auction's buyer's premium and some do not.</p></div>
+<h2>What decides the price</h2>
+<ol class="steps">
+<li><strong>Who signed it.</strong> Demand for the person, and how many of their signatures exist. Stars who signed little, or died young, sell for more.</li>
+<li><strong>What it is signed on.</strong> A signed photo or index card is the cheapest form for almost anyone; a ball, jersey or helmet costs more; a game-worn piece sits in its own range.</li>
+<li><strong>Condition.</strong> Fading, toning, smudges and creases all lower the price. A bold, clean signature is worth more than a faint one on the same item.</li>
+<li><strong>Proof.</strong> A certificate from PSA/DNA, JSA or Beckett that can be looked up is what most buyers expect. Without one, most buyers pay far less.</li>
+<li><strong>The story.</strong> A famous date, a record, a personal note to someone well known, or a clear history of where it has been can multiply the price.</li>
+</ol>
+<h2>Prices by item</h2>
+<ul>${ITEM_PAGES.map(p => `<li><a href="${signerPath(p.slug)}">${escapeHtml(p.heading)}</a></li>`).join('')}</ul>
+${articles ? `<h2>Is it real?</h2><ul>${articles}<li><a href="/certificate/guides">How to verify a certificate from PSA/DNA, JSA, Beckett and others</a></li></ul>` : ''}
+<h2>Autograph values by person</h2>
+<p>What each person's autograph really sells for, why some are rare, and how to check one before you buy.</p>
 ${['Sports', 'Music', 'Movies and TV', 'Books and art'].map(group => ({ group, list: SIGNERS.filter(s => (s.group || 'Sports') === group) })).filter(x => x.list.length).map(({ group, list }) => `<h2>${group}</h2><ul>${list.map(s => `<li><a href="${signerPath(s.slug)}"><strong>${escapeHtml(s.name)}</strong></a>: ${escapeHtml(s.teaser)}</li>`).join('')}</ul>`).join('')}
-<p>Checking a certificate? See <a href="/certificate/guides">how to verify a certificate from PSA/DNA, JSA, Beckett and other companies</a>.</p>
+<p>Selling one? See <a href="/sell/where-to-sell-sports-memorabilia">where to sell sports memorabilia</a>, or list it on Credabilia and pay a fee only when it sells.</p>
 <p><a class="cta" href="/">Browse the marketplace</a><a class="cta" href="/sell">Sell your memorabilia</a></p>`;
-  return page({ title, description, path: '/autograph', body, jsonLd: [breadcrumb([['Home', SITE + '/'], ['Autograph guides', SITE + '/autograph']])] });
+  return page({ title, description, path: '/autograph', body, jsonLd: [
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'How much is an autograph worth?', acceptedAnswer: { '@type': 'Answer', text: answer } }] },
+    breadcrumb([['Home', SITE + '/'], ['Autograph guides', SITE + '/autograph']]),
+  ] });
 }
 
 const NOT_FOUND = page({ title: 'Guide not found | Credabilia', description: 'This autograph guide does not exist.', path: '/autograph', robots: 'noindex', body: '<h1>Guide not found</h1><p><a href="/autograph">See every autograph guide</a>.</p>' });
@@ -107,6 +131,8 @@ export function createHandler({ env, fetcher = fetch }) {
   return async (req, res) => {
     const raw = Array.isArray(req.query?.signer) ? req.query.signer[0] : req.query?.signer;
     if (!raw) return sendHtml(res, 200, signersIndexPage(), 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800');
+    const extra = EXTRA_PAGES.find(x => x.slug === raw);
+    if (extra) return sendHtml(res, 200, extra.render(), 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800');
     const s = SIGNERS.find(x => x.slug === raw);
     if (!s) return sendHtml(res, 404, NOT_FOUND, 'public, max-age=300');
     const f = titleFilter(s.match);

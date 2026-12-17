@@ -49,7 +49,7 @@ test('the middleware runs on guide addresses, keeps tracking on a redirect, and 
 test('the Managed and lookup pages tell search engines what they tell people', async () => {
   const managed = STATIC_PAGES['sell-for-me'], lookup = STATIC_PAGES.certificate;
   assert.equal(managed.sections[0].steps.length, 5);
-  assert.equal(lookup.sections[0].links.length, 17);
+  assert.equal(lookup.sections[0].links.length, 20);
   const page = await readFile(new URL('../src/Handled.jsx', import.meta.url), 'utf8'), tool = await readFile(new URL('../src/CertificateLookup.jsx', import.meta.url), 'utf8');
   assert.match(page, /HANDLED_STEPS\.map/); assert.match(page, /\{HANDLED_PAID\[2\]\}/);
   assert.match(tool, /\{LOOKUP_NOTE\}/); assert.match(tool, /GUIDE_LIST\.map/);

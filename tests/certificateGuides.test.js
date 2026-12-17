@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { GUIDE_ONLY_ISSUERS } from '../src/guideOnlyIssuers.js';
 import assert from 'node:assert/strict';
 import { GUIDES, guidePage, guidesIndexPage, createHandler } from '../api/certificate-guide.js';
 import { GUIDE_LIST, guideFor } from '../src/certificateGuides.js';
@@ -13,7 +14,7 @@ const run = async (handler, issuer) => {
 };
 
 test('every named issuer except Other has a guide, each with a unique address', () => {
-  assert.deepEqual(GUIDES.map(g => g.id).sort(), ISSUERS.filter(i => i.id !== 'other').map(i => i.id).sort());
+  assert.deepEqual(GUIDES.map(g => g.id).sort(), [...ISSUERS.filter(i => i.id !== 'other'), ...GUIDE_ONLY_ISSUERS].map(i => i.id).sort());
   assert.equal(new Set(GUIDE_LIST.map(g => g.slug)).size, GUIDE_LIST.length);
   assert.equal(guideFor('psa'), '/certificate/psa-dna');
   assert.equal(guideFor('other'), null);

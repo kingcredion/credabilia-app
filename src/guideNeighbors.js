@@ -1,6 +1,6 @@
 // Which guides a guide links to at the bottom ("More autograph guides"). Each group is one ring, and a guide links to the ones on either side of it, so every guide is
 // linked from as many pages as it links to: none is left with only the index pointing at it. Sports signers are kept next to others from the same sport.
-const SPORTS = [
+export const SPORT_RINGS = [
   ['babe-ruth', 'lou-gehrig', 'joe-dimaggio', 'ted-williams', 'mickey-mantle', 'willie-mays', 'hank-aaron', 'jackie-robinson', 'derek-jeter', 'shohei-ohtani',
     'ken-griffey-jr', 'nolan-ryan', 'pete-rose', 'sandy-koufax', 'roberto-clemente', 'roger-maris', 'yogi-berra', 'stan-musial', 'honus-wagner', 'cy-young', 'ty-cobb',
     'shoeless-joe-jackson', 'christy-mathewson', 'walter-johnson', 'satchel-paige'],
@@ -14,7 +14,8 @@ const SPORTS = [
   ['jesse-owens', 'ayrton-senna', 'michael-schumacher', 'lewis-hamilton'],
   ['wayne-gretzky', 'gordie-howe', 'bobby-orr'],
   ['lionel-messi', 'cristiano-ronaldo', 'pele', 'diego-maradona'],
-].flat();
+];
+const SPORTS = SPORT_RINGS.flat();
 const place = slug => { const i = SPORTS.indexOf(slug); return i < 0 ? SPORTS.length : i; };
 
 export function neighbors(entry, list, each = 3) {
