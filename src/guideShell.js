@@ -11,11 +11,14 @@ const STYLE = `*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#1
 const FOOTER = `<footer><a href="/autograph">Autograph guides</a><a href="/certificate/guides">Certificate guides</a><a href="/certificate">Certificate lookup</a><a href="/">Browse the marketplace</a><a href="/sell">Sell your memorabilia</a><a href="/help">Help</a></footer>`;
 const HEADER = `<header><a class="logo" href="/"><img src="/brand/credabilia-logo-crown-preview-v1-optimized.webp" alt="Credabilia home" width="600" height="300"></a><a href="/autograph">Autograph guides</a><a href="/certificate/guides">Certificate guides</a></header>`;
 
+// The wide logo every guide shows when its link is shared in a text or on social media (most apps want about 2:1).
+const SHARE_IMAGE = '/brand/credabilia-logo-crown-preview-v1.png';
 export const page = ({ title, description, path, jsonLd = [], body, robots }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${robots ? `<meta name="robots" content="${escapeHtml(robots)}">` : ''}
 <title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="article"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${SITE}${path}">
+<meta property="og:site_name" content="Credabilia"><meta property="og:image" content="${SITE}${SHARE_IMAGE}"><meta property="og:image:width" content="1774"><meta property="og:image:height" content="887"><meta property="og:image:alt" content="Credabilia"><meta name="twitter:card" content="summary_large_image">
 ${jsonLd.map(d => `<script type="application/ld+json">${json(d)}</script>`).join('\n')}
 <style>${STYLE}</style><script src="/page-analytics.js" defer></script></head><body>${HEADER}
 <main>${body}</main>${FOOTER}</body></html>\n`;

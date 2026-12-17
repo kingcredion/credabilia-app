@@ -55,3 +55,12 @@ test('every article cites real pages and renders cleanly', () => {
     assert.ok((html.match(/rel="noopener nofollow"/g) || []).length >= 5, `${a.slug} cites its sources`);
   }
 });
+
+test('every guide link shows the wide logo when it is shared', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const html of [signersIndexPage(), itemValuePage(ITEM_PAGES[0]), articlePage(ARTICLES[0])]) {
+    const img = html.match(/<meta property="og:image" content="https:\/\/credabilia\.com([^"]+)">/)[1];
+    assert.ok(existsSync(new URL('../public' + img, import.meta.url)), img);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  }
+});
