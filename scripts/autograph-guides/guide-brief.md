@@ -20,7 +20,7 @@ Write ONE JSON file to the path given in your task, with exactly this shape (all
  "name": "Display Name",
  "match": ["names to search for in item titles"],
  "issuers": ["only from: psa, jsa, bas (others only if a source shows they are used for this signer)"],
- "reviewed": "2026-12-13",
+ "reviewed": "YYYY-MM-DD (the date given in your task)",
  "wikipedia": "https://en.wikipedia.org/wiki/...",
  "teaser": "lower-case sentence fragment that follows the name, e.g. 'signs often, so a signed glove is affordable; worn items are not.'",
  "description": "Meta description, under 170 characters: what the autograph sells for (with the real low and high), and how to check one.",
@@ -49,3 +49,12 @@ After writing the file, run `node -e "JSON.parse(require('fs').readFileSync(proc
 - At least 6 of the sales must be items signed by this person alone, not by a group.
 - "match" must be full names only ("Marlon Brando", not "Brando"), so it never matches someone else.
 - If you end with fewer than 8 solid sales, stop and say so. A missing guide is better than a thin one.
+
+## Added after batch 6
+- "match" names may use only letters, spaces, . ' and - (no commas, quotes, accents or brackets). If the name has an accent, give the plain spelling.
+- Never use the browser pane or any browser tool, and never work around a site that blocks you (no proxies, caches, archives made for that purpose, or changed headers). Use another source.
+- Each sale is one lot with one hammer or premium price in US dollars, as printed on the lot page or in a news report. Not an estimate, an asking price, a "buy now" price, an unsold lot or a private sale. If the price is in another currency, leave it out unless the page itself prints the dollar figure.
+- The sale URL is the lot page or the article itself, never a search-results or category page.
+- An unsigned item (a game-worn shirt with no autograph, an unsigned card) is not an autograph sale.
+- If two people share the name (an athlete and someone else), confirm each sale is for the right person.
+- A complete good example is done/batch6/joe-louis.json.

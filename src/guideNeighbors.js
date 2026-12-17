@@ -2,13 +2,18 @@
 // linked from as many pages as it links to: none is left with only the index pointing at it. Sports signers are kept next to others from the same sport.
 const SPORTS = [
   ['babe-ruth', 'lou-gehrig', 'joe-dimaggio', 'ted-williams', 'mickey-mantle', 'willie-mays', 'hank-aaron', 'jackie-robinson', 'derek-jeter', 'shohei-ohtani',
-    'ken-griffey-jr', 'nolan-ryan', 'pete-rose', 'sandy-koufax', 'roberto-clemente', 'roger-maris', 'yogi-berra', 'stan-musial', 'honus-wagner', 'cy-young', 'ty-cobb'],
-  ['michael-jordan', 'kobe-bryant', 'lebron-james', 'magic-johnson', 'larry-bird', 'wilt-chamberlain', 'shaquille-oneal', 'stephen-curry', 'bill-russell', 'pete-maravich'],
-  ['tom-brady', 'joe-montana', 'aaron-rodgers', 'josh-allen', 'patrick-mahomes', 'peyton-manning', 'walter-payton', 'johnny-unitas', 'jim-thorpe', 'oj-simpson'],
-  ['muhammad-ali', 'mike-tyson', 'joe-frazier', 'rocky-marciano', 'joe-louis'],
-  ['tiger-woods', 'jack-nicklaus', 'arnold-palmer'],
-  ['wayne-gretzky', 'gordie-howe'],
-  ['lionel-messi', 'cristiano-ronaldo'],
+    'ken-griffey-jr', 'nolan-ryan', 'pete-rose', 'sandy-koufax', 'roberto-clemente', 'roger-maris', 'yogi-berra', 'stan-musial', 'honus-wagner', 'cy-young', 'ty-cobb',
+    'shoeless-joe-jackson', 'christy-mathewson', 'walter-johnson', 'satchel-paige'],
+  ['michael-jordan', 'kobe-bryant', 'lebron-james', 'magic-johnson', 'larry-bird', 'wilt-chamberlain', 'shaquille-oneal', 'stephen-curry', 'bill-russell', 'pete-maravich',
+    'julius-erving', 'kareem-abdul-jabbar'],
+  ['tom-brady', 'joe-montana', 'aaron-rodgers', 'josh-allen', 'patrick-mahomes', 'peyton-manning', 'walter-payton', 'johnny-unitas', 'jim-thorpe', 'oj-simpson',
+    'jim-brown', 'vince-lombardi', 'joe-namath', 'dan-marino', 'jerry-rice'],
+  ['muhammad-ali', 'mike-tyson', 'joe-frazier', 'rocky-marciano', 'joe-louis', 'jack-johnson', 'jack-dempsey', 'sugar-ray-robinson', 'sonny-liston', 'george-foreman',
+    'floyd-mayweather-jr', 'hulk-hogan'],
+  ['tiger-woods', 'jack-nicklaus', 'arnold-palmer', 'bobby-jones'],
+  ['jesse-owens', 'ayrton-senna', 'michael-schumacher', 'lewis-hamilton'],
+  ['wayne-gretzky', 'gordie-howe', 'bobby-orr'],
+  ['lionel-messi', 'cristiano-ronaldo', 'pele', 'diego-maradona'],
 ].flat();
 const place = slug => { const i = SPORTS.indexOf(slug); return i < 0 ? SPORTS.length : i; };
 
