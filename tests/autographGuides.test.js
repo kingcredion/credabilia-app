@@ -34,7 +34,8 @@ test('a guide page: price table with sources, rarity, factors, checks, certifica
     listings: [{ id: '11111111-2222-3333-4444-555555555555', title: 'Babe <i>Ruth</i> ball', price_cents: 12500 }, { id: 'bad', title: 'x' }],
     stories: [{ slug: 'one-babe-ruth-ball', title: 'One Babe Ruth Ball' }], videos: [{ video_id: 'NC3cPnjUB6c', title: 'Ruth ball' }],
   });
-  assert.match(html, /<title>Babe Ruth Autograph Value: What It&#39;s Worth &amp; How to Check It \| Credabilia<\/title>/);
+  assert.match(html, /<title>How Much Is a Babe Ruth Autograph Worth\? \| Credabilia<\/title>/);
+  assert.match(signerPage(SIGNERS.find(s => s.slug === 'lou-gehrig')), /<title>Lou Gehrig Autograph Value: What It&#39;s Worth &amp; How to Check It \| Credabilia<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/credabilia.com\/autograph\/babe-ruth">/);
   assert.match(html, /\$623,369/);
   assert.match(html, /Why: how rare they are/);
@@ -58,6 +59,9 @@ test('a guide can open with the question searchers ask, split its sales into lik
     'kobe-bryant': ['How Much Is a Kobe Bryant Signature Worth?', 'How much is a Kobe Bryant signature worth?', ['Signed photos and basketballs', 'Game-worn jerseys and one-of-one cards'], 'michael-jordan'],
     'michael-jordan': ['Michael Jordan Autographed Picture and Basketball Values', 'How much is a Michael Jordan autographed picture worth?', ['Signed photos and basketballs', 'Signed jerseys and sneakers, never worn in a game', 'Game-worn jerseys and sneakers', 'Rare signed cards and a signed card box'], 'kobe-bryant'],
     'ted-williams': ['Ted Williams Autograph Value for Baseballs and Photos', 'How much is a Ted Williams signed baseball worth?', ['Signed baseballs', 'Signed photo', 'Group lots and items with many signers', 'From his playing career: uniform, bat and contract'], null],
+    'joe-dimaggio': ['Joe DiMaggio Signed Baseball and Autograph Values', 'How much is a Joe DiMaggio signed baseball worth?', ['Baseballs signed by DiMaggio alone', 'Limited-edition ball with a signature graded 10', 'Marilyn Monroe pieces', 'Signed rookie card, and items with other players'], 'marilyn-monroe'],
+    'babe-ruth': ['How Much Is a Babe Ruth Autograph Worth?', 'What is a Babe Ruth signed baseball worth?', ['Baseballs signed by Ruth alone', 'Baseballs signed with other people', 'Photos, cards, paper and a contract'], 'lou-gehrig'],
+    'magic-johnson': ['Magic Johnson Autograph and Signed Jersey Values', 'How much is a signed Magic Johnson jersey worth?', ['Signed jersey, no game use mentioned', 'Signed jerseys worn in games', 'Signed photos, basketballs and signatures', 'Signed together with other stars'], 'larry-bird'],
   };
   for (const [slug, [title, heading, groups, link]] of Object.entries(expect)) {
     const s = by(slug), html = signerPage(s);

@@ -247,6 +247,7 @@ export const MORE_SIGNERS = [
   {
     "slug": "joe-dimaggio",
     "name": "Joe DiMaggio",
+    "title": "Joe DiMaggio Signed Baseball and Autograph Values",
     "match": [
       "Joe DiMaggio",
       "Joe Dimaggio"
@@ -258,87 +259,98 @@ export const MORE_SIGNERS = [
     "reviewed": "2026-12-08",
     "wikipedia": "https://en.wikipedia.org/wiki/Joe_DiMaggio",
     "teaser": "signed widely and forged widely, with Marilyn Monroe items worth far more than the rest.",
-    "description": "What a Joe DiMaggio autograph sells for ($356 to $191,200 in auction results), why Monroe pairings are worth more, what moves the price, and how to check one.",
+    "description": "Joe DiMaggio signed baseballs sold for $356 to $734, and $5,100 with a top-graded signature. See what moves the price and why Marilyn Monroe balls stand apart.",
     "who": "Joe DiMaggio played 13 seasons for the Yankees (1936 to 1942 and 1946 to 1951), hit safely in 56 straight games in 1941 and entered the Hall of Fame in 1955.",
     "whoUrl": "https://baseballhall.org/hall-of-famers/dimaggio-joe",
     "summary": "A plain signed baseball sold for $356 to $734 in the results we found, and $5,100 for a limited-edition ball with a PSA/DNA 10 signature. Items tied to Marilyn Monroe are the exception: a ball they both signed brought $191,200 in 2006.",
     "sales": [
       {
-        "item": "Baseball signed in 1961 by DiMaggio and Marilyn Monroe, the only known ball with Monroe signing her stage name (a record for a signed baseball at the time)",
-        "price": "$191,200",
-        "when": "May 2006",
-        "where": "Heritage Auctions (includes premium)",
-        "url": "https://www.guinnessworldrecords.com/world-records/most-expensive-baseball-autographed-sold-at-auction"
-      },
-      {
-        "item": "1934 Zeenut rookie card signed on the back in blue Sharpie, card PSA Good 2, signature verified authentic by PSA",
-        "price": "$10,500",
-        "when": "Fall 2019",
-        "where": "Robert Edward Auctions",
-        "url": "https://collectrea.com/archives/2019/fall/986/1934-zeenut-pcl-joe-dimaggio-rookie-card-signed-reverse"
-      },
-      {
-        "item": "Item signed by both Monroe and DiMaggio in 1954, pre-certified by PSA/DNA (signatures only), creases and soiling",
-        "price": "$5,390",
-        "when": "December 2012",
-        "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/326037803971240/cat/0"
-      },
-      {
-        "item": "Limited-edition ball (25 of 41) with a stat inscription, PSA/DNA letter giving the signature a 10",
-        "price": "$5,100",
-        "when": "Spring 2025",
-        "where": "SCP Auctions (includes premium)",
-        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/joe-dimaggio-single-signed-oal-budig-stat-inscription-baseball-le-25-41---psa-dna-10-auto-7004090"
-      },
-      {
-        "item": "1951 Yankees team ball with 22 signatures, DiMaggio on the sweet spot, JSA letter",
-        "price": "$3,600",
-        "when": "Spring 2020",
-        "where": "Robert Edward Auctions",
-        "url": "https://collectrea.com/archives/2020/Spring/1614/1951-new-york-yankees-world-champions-team-signed-baseball-with-dimaggio-and-mantle-psadna"
-      },
-      {
-        "item": "8 x 10 photo of Marilyn Monroe signed by DiMaggio in felt tip, PSA/DNA pre-certified (signature only)",
-        "price": "$2,756",
-        "when": "May 2019",
-        "where": "RR Auction (includes premium)",
-        "url": "https://rrauction.com/auctions/lot-detail/li/340970505487285/cat/0"
-      },
-      {
-        "item": "Ball signed by DiMaggio and Mickey Mantle, DiMaggio signature graded 7 and Mantle 8/9 by PSA/DNA",
-        "price": "$870",
-        "when": "Spring 2020",
-        "where": "Robert Edward Auctions",
-        "url": "https://collectrea.com/archives/2020/Spring/1707/mickey-mantle-and-joe-dimaggio-signed-baseball-psadna"
-      },
-      {
-        "item": "Large photo signed by DiMaggio, Mantle and Ted Williams, DiMaggio signature graded 9 by PSA/DNA",
-        "price": "$840",
-        "when": "Fall 2016",
-        "where": "Robert Edward Auctions",
-        "url": "https://collectrea.com/archives/2016/Fall/1434/joe-dimaggiomickey-mantleted-williams-signed-large-format-photo-psadna"
-      },
-      {
         "item": "Ball signed on the sweet spot in blue ballpoint with H of 55, PSA/DNA letter and label",
         "price": "$734",
         "when": "November 2018",
         "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/34021140539819/cat/0"
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/34021140539819/cat/0",
+        "group": "Baseballs signed by DiMaggio alone"
       },
       {
         "item": "Ball inscribed Yankee Clipper with an image and career notes, PSA/DNA letter and a DiMaggio estate certificate",
         "price": "$510",
         "when": "November 2025",
         "where": "SCP Auctions (includes premium)",
-        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/joe-dimaggio-single-signed-inscribed-yankee-clipper-baseball-with-image-career-accolades---psa-dna-dimaggio-estate-loas-8093741"
+        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/joe-dimaggio-single-signed-inscribed-yankee-clipper-baseball-with-image-career-accolades---psa-dna-dimaggio-estate-loas-8093741",
+        "group": "Baseballs signed by DiMaggio alone"
       },
       {
         "item": "Ball signed on the sweet spot in blue ballpoint with HOF 55, PSA/DNA letter and label",
         "price": "$356",
         "when": "November 2010",
         "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/321876103631146/cat/0"
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/321876103631146/cat/0",
+        "group": "Baseballs signed by DiMaggio alone"
+      },
+      {
+        "item": "Limited-edition ball (25 of 41) with a stat inscription, PSA/DNA letter giving the signature a 10",
+        "price": "$5,100",
+        "when": "Spring 2025",
+        "where": "SCP Auctions (includes premium)",
+        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/joe-dimaggio-single-signed-oal-budig-stat-inscription-baseball-le-25-41---psa-dna-10-auto-7004090",
+        "group": "Limited-edition ball with a signature graded 10"
+      },
+      {
+        "item": "Baseball signed in 1961 by DiMaggio and Marilyn Monroe, the only known ball with Monroe signing her stage name (a record for a signed baseball at the time)",
+        "price": "$191,200",
+        "when": "May 2006",
+        "where": "Heritage Auctions (includes premium)",
+        "url": "https://www.guinnessworldrecords.com/world-records/most-expensive-baseball-autographed-sold-at-auction",
+        "group": "Marilyn Monroe pieces"
+      },
+      {
+        "item": "Item signed by both Monroe and DiMaggio in 1954, pre-certified by PSA/DNA (signatures only), creases and soiling",
+        "price": "$5,390",
+        "when": "December 2012",
+        "where": "RR Auction (includes premium)",
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/326037803971240/cat/0",
+        "group": "Marilyn Monroe pieces"
+      },
+      {
+        "item": "8 x 10 photo of Marilyn Monroe signed by DiMaggio in felt tip, PSA/DNA pre-certified (signature only)",
+        "price": "$2,756",
+        "when": "May 2019",
+        "where": "RR Auction (includes premium)",
+        "url": "https://rrauction.com/auctions/lot-detail/li/340970505487285/cat/0",
+        "group": "Marilyn Monroe pieces"
+      },
+      {
+        "item": "1934 Zeenut rookie card signed on the back in blue Sharpie, card PSA Good 2, signature verified authentic by PSA",
+        "price": "$10,500",
+        "when": "Fall 2019",
+        "where": "Robert Edward Auctions",
+        "url": "https://collectrea.com/archives/2019/fall/986/1934-zeenut-pcl-joe-dimaggio-rookie-card-signed-reverse",
+        "group": "Signed rookie card, and items with other players"
+      },
+      {
+        "item": "1951 Yankees team ball with 22 signatures, DiMaggio on the sweet spot, JSA letter",
+        "price": "$3,600",
+        "when": "Spring 2020",
+        "where": "Robert Edward Auctions",
+        "url": "https://collectrea.com/archives/2020/Spring/1614/1951-new-york-yankees-world-champions-team-signed-baseball-with-dimaggio-and-mantle-psadna",
+        "group": "Signed rookie card, and items with other players"
+      },
+      {
+        "item": "Ball signed by DiMaggio and Mickey Mantle, DiMaggio signature graded 7 and Mantle 8/9 by PSA/DNA",
+        "price": "$870",
+        "when": "Spring 2020",
+        "where": "Robert Edward Auctions",
+        "url": "https://collectrea.com/archives/2020/Spring/1707/mickey-mantle-and-joe-dimaggio-signed-baseball-psadna",
+        "group": "Signed rookie card, and items with other players"
+      },
+      {
+        "item": "Large photo signed by DiMaggio, Mantle and Ted Williams, DiMaggio signature graded 9 by PSA/DNA",
+        "price": "$840",
+        "when": "Fall 2016",
+        "where": "Robert Edward Auctions",
+        "url": "https://collectrea.com/archives/2016/Fall/1434/joe-dimaggiomickey-mantleted-williams-signed-large-format-photo-psadna",
+        "group": "Signed rookie card, and items with other players"
       }
     ],
     "ranges": [
@@ -463,7 +475,34 @@ export const MORE_SIGNERS = [
       "https://www.rrauction.com/auctions/lot-detail/li/34021140539819/cat/0": "RR Auction: DiMaggio signed baseball (2018)",
       "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/joe-dimaggio-single-signed-inscribed-yankee-clipper-baseball-with-image-career-accolades---psa-dna-dimaggio-estate-loas-8093741": "SCP Auctions: DiMaggio Yankee Clipper inscribed ball (Fall 2025)",
       "https://www.rrauction.com/auctions/lot-detail/li/321876103631146/cat/0": "RR Auction: DiMaggio signed baseball (2010)"
-    }
+    },
+    "answer": {
+      "heading": "How much is a Joe DiMaggio signed baseball worth?",
+      "points": [
+        {
+          "text": "Ordinary baseballs signed by DiMaggio alone sold for $356, $510 and $734. Two very similar balls, both signed on the sweet spot with his Hall of Fame year, brought $356 in 2010 and $734 in 2018.",
+          "url": "https://www.rrauction.com/auctions/lot-detail/li/34021140539819/cat/0"
+        },
+        {
+          "text": "A limited-edition ball with a stat inscription and a signature graded 10 by PSA/DNA sold for $5,100 in spring 2025. Compare with it only if your ball is numbered and graded that high.",
+          "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/joe-dimaggio-single-signed-oal-budig-stat-inscription-baseball-le-25-41---psa-dna-10-auto-7004090"
+        },
+        {
+          "text": "Marilyn Monroe pieces are a market of their own. A ball signed by both of them sold for $191,200 in 2006, and it was the only one known with her stage name. It says nothing about a regular DiMaggio ball.",
+          "url": "https://www.guinnessworldrecords.com/world-records/most-expensive-baseball-autographed-sold-at-auction"
+        }
+      ]
+    },
+    "related": [
+      {
+        "slug": "marilyn-monroe",
+        "text": "Marilyn Monroe autograph values"
+      },
+      {
+        "slug": "mickey-mantle",
+        "text": "Mickey Mantle signed baseball card and autograph values"
+      }
+    ]
   },
   {
     "slug": "lou-gehrig",
@@ -2390,6 +2429,7 @@ export const MORE_SIGNERS = [
   {
     "slug": "magic-johnson",
     "name": "Magic Johnson",
+    "title": "Magic Johnson Autograph and Signed Jersey Values",
     "match": [
       "Magic Johnson"
     ],
@@ -2402,87 +2442,98 @@ export const MORE_SIGNERS = [
     "reviewed": "2026-12-08",
     "wikipedia": "https://en.wikipedia.org/wiki/Magic_Johnson",
     "teaser": "most signed photos and balls sell for $125 to $530, and one signed 1980 Finals jersey sold for $1.5 million.",
-    "description": "What a Magic Johnson autograph sells for ($125 to $1.5 million at auction), why game use and the exclusive deal matter, and how to check one.",
+    "description": "A signed Magic Johnson jersey sold for $144, while signed jerseys he wore in games brought $26,896 and $1.5 million. See photo and ball prices, and how to check one.",
     "who": "Magic Johnson was the first pick in the 1979 draft and spent his NBA career with the Los Angeles Lakers. He won five titles, three MVP awards and three Finals MVP awards, and went into the Hall of Fame in 2002.",
     "whoUrl": "https://www.nba.com/news/history-nba-legend-magic-johnson",
     "summary": "Single-signed photos, balls and signatures sold for $125 to $526.80 between 2012 and 2025. A photo-matched, signed game-worn jersey brought $26,895.60 in 2014, and a signed game-worn jersey from Game 6 of the 1980 Finals brought $1.5 million in 2021. A signed item is worth far more when it came from a game or tells a story.",
     "sales": [
       {
-        "item": "Signed game-worn jersey from Game 6 of the 1980 NBA Finals (the report calls it signed; the story did not give authentication details)",
-        "price": "$1,500,000",
-        "when": "August 2021",
-        "where": "Heritage Auctions (premium not stated)",
-        "url": "https://bleacherreport.com/articles/10010840-magic-johnsons-signed-game-worn-jersey-from-1980-nba-finals-sells-for-15m"
+        "item": "Signed Lakers jersey with a \"3x MVP\" inscription, basic PSA/DNA certification",
+        "price": "$144",
+        "when": "February 2023",
+        "where": "Robert Edward Auctions (premium not stated)",
+        "url": "https://collectrea.com/archives/2023/February/2228/magic-johnson-signed-los-angeles-lakers-jersey-with-3x-mvp-inscription-psadna",
+        "group": "Signed jersey, no game use mentioned"
       },
       {
         "item": "1988-89 Lakers game-worn home jersey, photo-matched, signed on the front number, PSA/DNA pre-certified",
         "price": "$26,896",
         "when": "May 2014",
         "where": "SCP Auctions (includes premium)",
-        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/1988-89-magic-johnson-autographed-los-angeles-lakers-game-worn-home-jersey-photomatched-5963052"
+        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/1988-89-magic-johnson-autographed-los-angeles-lakers-game-worn-home-jersey-photomatched-5963052",
+        "group": "Signed jerseys worn in games"
       },
       {
-        "item": "1980-81 Topps Bird / Erving / Johnson rookie card signed by all three, PSA/DNA Gem Mint 10 signatures on an EX-MT 6 card",
-        "price": "$3,480",
-        "when": "Fall 2023",
-        "where": "Robert Edward Auctions (premium not stated)",
-        "url": "https://collectrea.com/archives/2023/Fall/3554/signed-1980-1981-topps-basketball-larry-birdjulius-ervingmagic-johnson-rookie-psa-ex-mt-6-with-gem-mint-10-signature"
+        "item": "Signed game-worn jersey from Game 6 of the 1980 NBA Finals (the report calls it signed; the story did not give authentication details)",
+        "price": "$1,500,000",
+        "when": "August 2021",
+        "where": "Heritage Auctions (premium not stated)",
+        "url": "https://bleacherreport.com/articles/10010840-magic-johnsons-signed-game-worn-jersey-from-1980-nba-finals-sells-for-15m",
+        "group": "Signed jerseys worn in games"
       },
       {
         "item": "Framed 16 x 20 photo of his 1992 All-Star Game MVP, with a handwritten paragraph on his return after his HIV diagnosis (one of a kind, Steiner certificate, PSA/DNA pre-certified)",
         "price": "$527",
         "when": "December 2018",
         "where": "SCP Auctions (includes premium)",
-        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/magic-johnson-signed-inscribed-1992-nba-all-star-game-1-of-1-story-photo-16x20-with-handwritten-paragraph-steiner-coa-5977750"
-      },
-      {
-        "item": "Photo of Magic Johnson and Larry Bird, both signed in blue ink, PSA/DNA label",
-        "price": "$437",
-        "when": "March 2012",
-        "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/325483503841458/cat/0"
+        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/magic-johnson-signed-inscribed-1992-nba-all-star-game-1-of-1-story-photo-16x20-with-handwritten-paragraph-steiner-coa-5977750",
+        "group": "Signed photos, basketballs and signatures"
       },
       {
         "item": "New Spalding Game Ball Series basketball signed with \"Showtime\", PSA/DNA pre-certified",
         "price": "$328",
         "when": "November 2013",
         "where": "SCP Auctions (includes premium)",
-        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/magic-johnson-signed-spalding-nba-game-ball-series-with-inscription-showtime-5960192"
+        "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/magic-johnson-signed-spalding-nba-game-ball-series-with-inscription-showtime-5960192",
+        "group": "Signed photos, basketballs and signatures"
       },
       {
         "item": "16 x 20 Lakers photo signed in silver, Tri-Star hologram, PSA/DNA pre-certified",
         "price": "$310",
         "when": "July 2025",
         "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/350174207210796/cat/0"
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/350174207210796/cat/0",
+        "group": "Signed photos, basketballs and signatures"
       },
       {
         "item": "Limited edition (31/300) 1992 All-Star Weekend basketball signed in silver, Upper Deck hologram, PSA/DNA pre-certified",
         "price": "$148",
         "when": "December 2012",
         "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/327901003971573/cat/0"
-      },
-      {
-        "item": "Signed Lakers jersey with a \"3x MVP\" inscription, basic PSA/DNA certification",
-        "price": "$144",
-        "when": "February 2023",
-        "where": "Robert Edward Auctions (premium not stated)",
-        "url": "https://collectrea.com/archives/2023/February/2228/magic-johnson-signed-los-angeles-lakers-jersey-with-3x-mvp-inscription-psadna"
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/327901003971573/cat/0",
+        "group": "Signed photos, basketballs and signatures"
       },
       {
         "item": "Signature on a 5 x 3 card, PSA/DNA Gem Mint 10",
         "price": "$138",
         "when": "October 2023",
         "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/347543106760977/cat/0"
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/347543106760977/cat/0",
+        "group": "Signed photos, basketballs and signatures"
       },
       {
         "item": "8 x 10 Lakers promo photo inscribed \"Take Care\", PSA/DNA pre-certified",
         "price": "$125",
         "when": "December 2022",
         "where": "RR Auction (includes premium)",
-        "url": "https://www.rrauction.com/auctions/lot-detail/li/346722006491967/cat/0"
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/346722006491967/cat/0",
+        "group": "Signed photos, basketballs and signatures"
+      },
+      {
+        "item": "1980-81 Topps Bird / Erving / Johnson rookie card signed by all three, PSA/DNA Gem Mint 10 signatures on an EX-MT 6 card",
+        "price": "$3,480",
+        "when": "Fall 2023",
+        "where": "Robert Edward Auctions (premium not stated)",
+        "url": "https://collectrea.com/archives/2023/Fall/3554/signed-1980-1981-topps-basketball-larry-birdjulius-ervingmagic-johnson-rookie-psa-ex-mt-6-with-gem-mint-10-signature",
+        "group": "Signed together with other stars"
+      },
+      {
+        "item": "Photo of Magic Johnson and Larry Bird, both signed in blue ink, PSA/DNA label",
+        "price": "$437",
+        "when": "March 2012",
+        "where": "RR Auction (includes premium)",
+        "url": "https://www.rrauction.com/auctions/lot-detail/li/325483503841458/cat/0",
+        "group": "Signed together with other stars"
       }
     ],
     "ranges": [],
@@ -2574,7 +2625,34 @@ export const MORE_SIGNERS = [
       "https://prnewswire.com/news-releases/magic-johnsons-first-ever-exclusive-memorabilia-deal-announced-300809469.html": "PR Newswire: Magic Johnson's first-ever exclusive memorabilia deal announced (2019)",
       "https://www.yahoo.com/news/con-man-bilked-fortune-memorabilia-100530317.html": "Yahoo News: man pleads guilty in celebrity memorabilia scam (2025)",
       "https://sportscollectorsdigest.com/fake-dominique-wilkins-autographs-1990s-fleer-basketball-cards-targeted-in-new-forgery-scandal": "Sports Collectors Digest: suspected forgery scandal over 1990s Fleer basketball cards (2026)"
-    }
+    },
+    "answer": {
+      "heading": "How much is a signed Magic Johnson jersey worth?",
+      "points": [
+        {
+          "text": "A signed Lakers jersey with a \"3x MVP\" inscription, with no mention of game use, sold for $144 in February 2023. It is the only sale of that kind we could confirm, so treat it as one example and not a set price.",
+          "url": "https://collectrea.com/archives/2023/February/2228/magic-johnson-signed-los-angeles-lakers-jersey-with-3x-mvp-inscription-psadna"
+        },
+        {
+          "text": "A 1988-89 Lakers home jersey he wore in games, matched to photos and signed on the front number, sold for $26,896 in May 2014.",
+          "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/1988-89-magic-johnson-autographed-los-angeles-lakers-game-worn-home-jersey-photomatched-5963052"
+        },
+        {
+          "text": "A jersey from Game 6 of the 1980 NBA Finals sold for $1.5 million in August 2021. The report calls it signed but does not say how the signature was checked.",
+          "url": "https://bleacherreport.com/articles/10010840-magic-johnsons-signed-game-worn-jersey-from-1980-nba-finals-sells-for-15m"
+        },
+        {
+          "text": "Those last two were worn in games. Without proof of game use, they do not tell you what your signed jersey is worth.",
+          "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/1988-89-magic-johnson-autographed-los-angeles-lakers-game-worn-home-jersey-photomatched-5963052"
+        }
+      ]
+    },
+    "related": [
+      {
+        "slug": "larry-bird",
+        "text": "Larry Bird autograph values"
+      }
+    ]
   },
   {
     "slug": "wilt-chamberlain",
