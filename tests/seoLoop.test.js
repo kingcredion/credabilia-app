@@ -384,3 +384,125 @@ test('a one-off catch-up can read a longer stretch of history, within a limit', 
   assert.equal(await startDate({days: 100000}), '2026-06-19', 'capped at 120 days');
   assert.equal(await startDate({days: 'abc'}), '2026-10-11', 'nonsense falls back to the daily window');
 });
+
+test('the SEO autopilot changes guides within stored limits, judges them later, and every change can be put back', async t => {
+  const { member, operator, as, raw, db, service, ingest, log, claim, finish } = await briefDb(t);
+  const value = async (expression, params = []) => (await db.query('select ' + expression + ' as value', params)).rows[0].value;
+  const work = () => value('public.seo_autopilot_claim()'), save = run => value('public.seo_autopilot_finish($1)', [JSON.stringify(run)]);
+  const view = () => value('public.admin_seo_autopilot()'), flip = on => value('public.admin_seo_autopilot_switch($1)', [on]), undo = change => value('public.admin_seo_autopilot_undo($1)', [change]);
+  const wording = 'select page,title,description,focus from public.seo_page_overrides order by page';
+  const shown = async () => Object.fromEntries((await raw(wording)).rows.map(r => [r.page, r]));
+  const busy = async page => (await raw('select seo_internal.autopilot_busy($1,current_date) as value', [page])).rows[0].value;
+  const site = 'https://credabilia.com', guide = slug => '/autograph/' + slug;
+  const [aliG, mantleG, ruth, kobe, ted] = ['muhammad-ali', 'mickey-mantle', 'babe-ruth', 'kobe-bryant', 'ted-williams'].map(guide);
+  const words = 'What these autographs sell for, why, and how to check one before buying or selling.';
+  const suggestion = (page, title) => ({ page: site + page, title, description: words, query: '', content: '' });
+  const date = day(3), next = day(2);
+
+  for (const [user, role] of [[null, 'anon'], [member, 'authenticated'], [operator, 'authenticated']]) {
+    await as(user, role);
+    for (const call of [work, () => save({}), () => value('public.seo_autopilot_styles()')]) await assert.rejects(call, /permission denied/);
+    for (const table of ['autopilot', 'autopilot_changes', 'autopilot_log', 'autopilot_runs']) await assert.rejects(() => db.query('select * from seo_internal.' + table), /permission denied/);
+    // Anyone may read the stored wording, as they can read the page. Nobody outside the database's own functions can write it.
+    assert.deepEqual((await db.query(wording)).rows, []);
+    await assert.rejects(() => db.query("insert into public.seo_page_overrides(page,title,change_id) values('/autograph/babe-ruth','Babe Ruth Autograph Value Guide',1)"), /permission denied/);
+    if (user !== operator) for (const call of [view, () => flip(false), () => undo(1)]) await assert.rejects(call, /permission denied|Not authorized/);
+  }
+  assert.deepEqual(await view(), { enabled: true, changes: [], log: [] });
+
+  await service();
+  const rows = [observation(day(10), '', 1, 41, 17), observation(date, '', 5, 380, 14.3)];
+  for (const page of [aliG, mantleG, ruth, kobe, ted]) rows.push(observation(date, site + page, 0, 60, 11));
+  await log('ok', await ingest(rows));
+  assert.deepEqual(await work(), { enabled: true, data_day: date, due: [], actions: [], skipped: [] }, 'nothing to do before the review is ready');
+  const input = await claim();
+  assert.deepEqual(input.title_styles, {});
+  await finish(date, { model: 'm', articles: [], evidence: input.pages, actions: [
+    suggestion(aliG, 'Muhammad Ali Autograph Value Guide'), suggestion(mantleG, 'Mickey Mantle Autograph Value Guide'), suggestion(ruth, 'Babe Ruth Autograph Value Guide'),
+    suggestion(kobe, 'Kobe Bryant Autograph Value Guide'), suggestion(ted, 'Ted Williams Autograph Value Guide'), suggestion('/sell', 'Sell Your Collectibles') ] });
+  const first = await work();
+  assert.deepEqual(first.actions.map(a => a.page), [aliG, mantleG, ruth, kobe, ted]);
+  assert.deepEqual(first.skipped, [{ page: site + '/sell', reason: 'only autograph guides are changed automatically' }]);
+
+  // The run may send anything. Only suggested guides, wording within the stored limits, and three a day get through.
+  const change = (page, title, more = {}) => ({ page, title, description: '', focus: '', style: 'plain', note: '', ...more });
+  const done = await save({ data_day: date, verdicts: [{ id: 1, status: 'kept', verdict: { why: 'too early' } }], held: first.skipped, changes: [
+    change(aliG, 'Muhammad Ali Autograph Value Guide', { description: words, focus: 'glove', style: 'item' }), change(guide('pele'), 'Pele Autograph Value Guide'),
+    change(mantleG, 'Mickey Mantle Autographs From $500'), change(ruth, 'Babe Ruth Autograph Value Guide'), change(kobe, 'How Much Is a Kobe Bryant Autograph Worth', { style: 'question' }),
+    change(ted, 'Ted Williams Autograph Value Guide') ] });
+  assert.deepEqual(done, { pages: [aliG, ruth, kobe] });
+  await as(null, 'anon');
+  assert.equal((await db.query(wording)).rows.length, 3, 'the public site can read the stored wording');
+  assert.deepEqual(await shown(), {
+    [ruth]: { page: ruth, title: 'Babe Ruth Autograph Value Guide', description: null, focus: null },
+    [kobe]: { page: kobe, title: 'How Much Is a Kobe Bryant Autograph Worth', description: null, focus: null },
+    [aliG]: { page: aliG, title: 'Muhammad Ali Autograph Value Guide', description: words, focus: 'glove' } });
+  await as(operator);
+  let screen = await view();
+  assert.deepEqual(screen.changes.map(c => [c.page, c.status, c.shown]), [[kobe, 'live', true], [ruth, 'live', true], [aliG, 'live', true]]);
+  assert.deepEqual(screen.log.filter(l => l.kind === 'held').map(l => [l.page, l.detail]).sort(), [
+    [ted, 'three guides were already changed today'], [mantleG, 'the wording broke a stored limit'], [site + '/sell', 'only autograph guides are changed automatically']].sort());
+  assert.equal(await busy(aliG), 'its last change is still being measured');
+  await service();
+  assert.deepEqual((await work()).actions, [], 'one run per day of Google data');
+  assert.deepEqual(await save({ data_day: date, changes: [change(ted, 'Ted Williams Autograph Value Guide')] }), { pages: [] });
+  assert.equal((await raw("select count(*)::int n from seo_internal.edits where source='autopilot'")).rows[0].n, 3);
+
+  // Sixteen days of results later, each change is read beside the guides nobody changed.
+  await raw('update seo_internal.autopilot_changes set applied_on=applied_on-19');
+  await raw('update seo_internal.edits set changed_on=changed_on-19');
+  await service();
+  const later = await work();
+  assert.deepEqual(later.due.map(d => d.page), [aliG, ruth, kobe]);
+  assert.deepEqual(Object.keys(later.due[0]).sort(), ['guide', 'id', 'others', 'page']);
+  assert.deepEqual(later.due[0].guide.after, { clicks: 0, impressions: 60, position: 11 });
+  assert.equal(later.due[0].others.after.impressions, 120, 'only the two guides nobody changed are the comparison');
+  const [aliChange, ruthChange, kobeChange] = later.due.map(d => d.id);
+  assert.deepEqual(await save({ verdicts: [{ id: aliChange, status: 'reverted', verdict: { why: 'fewer clicks' } }, { id: ruthChange, status: 'flat', verdict: { why: 'no difference' } },
+    { id: kobeChange, status: 'kept', verdict: { why: 'more clicks' } }, { id: kobeChange, status: 'reverted', verdict: {} }, { id: 999, status: 'deleted' }] }), { pages: [aliG] });
+  assert.deepEqual(Object.keys(await shown()), [ruth, kobe], 'the change that did worse is gone; the guide shows its own wording again');
+  assert.equal(await busy(aliG), 'a change was put back recently');
+  assert.equal(await busy(kobe), 'its last change worked, so it is left alone');
+  assert.equal(await busy(ruth), null, 'a change that made no difference may be followed by another angle');
+  assert.deepEqual(await value('public.seo_autopilot_styles()'), { plain: { kept: 0, flat: 1, reverted: 0 }, item: { kept: 0, flat: 0, reverted: 1 }, question: { kept: 1, flat: 0, reverted: 0 } });
+
+  // The next review is not offered guides that are resting or kept, and a second change remembers what it replaced.
+  await ingest([observation(next, '', 2, 300, 12), ...[aliG, mantleG, ruth, kobe, ted].map(page => observation(next, site + page, 0, 50, 10))]);
+  await raw('update seo_internal.briefs set run_day=run_day-1');
+  await service();
+  const second = await claim();
+  assert.deepEqual(second.pages.map(p => p.page).sort(), [site + ruth, site + mantleG, site + ted].sort());
+  assert.deepEqual(second.title_styles.question, { kept: 1, flat: 0, reverted: 0 });
+  await finish(next, { model: 'm', articles: [], evidence: second.pages, actions: [suggestion(ruth, 'What Is a Babe Ruth Autograph Worth')] });
+  assert.deepEqual(await save({ data_day: next, changes: [change(ruth, 'Babe Ruth Autograph Value Guide')] }), { pages: [] }, 'the same wording again is not a change');
+  await raw('delete from seo_internal.autopilot_runs where data_day=$1', [next]);
+  await service();
+  assert.deepEqual(await save({ data_day: next, changes: [change(ruth, 'What Is a Babe Ruth Autograph Worth', { style: 'question' })] }), { pages: [ruth] });
+  assert.equal((await shown())[ruth].title, 'What Is a Babe Ruth Autograph Worth');
+
+  await as(member);
+  await assert.rejects(() => undo(kobeChange), /Not authorized/);
+  await as(operator);
+  await assert.rejects(() => undo(ruthChange), /no longer showing/, 'only the change a guide shows now can be undone');
+  const newest = (await view()).changes[0];
+  assert.deepEqual([newest.page, newest.status, newest.before.title], [ruth, 'live', 'Babe Ruth Autograph Value Guide']);
+  await undo(newest.id);
+  assert.equal((await shown())[ruth].title, 'Babe Ruth Autograph Value Guide', 'undo puts back exactly what was there before');
+  await undo(kobeChange);
+  assert.deepEqual(Object.keys(await shown()), [ruth]);
+  await assert.rejects(() => undo(kobeChange), /no longer showing/);
+
+  // Off means off: nothing is claimed and nothing is saved.
+  assert.equal(await flip(false), false);
+  await service();
+  assert.deepEqual(await work(), { enabled: false });
+  await raw('delete from seo_internal.autopilot_runs');
+  await service();
+  assert.deepEqual(await save({ data_day: next, changes: [change(ted, 'Ted Williams Autograph Value Guide')] }), { pages: [] });
+  assert.deepEqual(Object.keys(await shown()), [ruth]);
+  await as(operator);
+  screen = await view();
+  assert.equal(screen.enabled, false);
+  assert.deepEqual(screen.log.slice(0, 3).map(l => l.kind), ['off', 'undone', 'undone']);
+  assert.equal((await raw("select schedule from cron.job where jobname='seo-autopilot'")).rows[0].schedule, '55 8,14 * * *');
+});

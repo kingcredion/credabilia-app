@@ -739,6 +739,9 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async adminListReports() { requireUser(); return []; },
     async adminSeoReport() { requireUser(); return {sync:null,newest_day:null,last_7_days:null,previous_7_days:null,low_ctr:[],striking_distance:[],no_clicks:[],top_queries:[],listing_issues:[],suggestions:[]}; },
     async adminSeoBrief() { requireUser(); return {latest:null, saved:null, tracked:[], first_seen:{}, closed:[]}; },
+    async adminSeoAutopilot() { requireUser(); return {enabled:false, changes:[], log:[]}; },
+    async setSeoAutopilot(on) { requireUser(); return !!on; },
+    async undoSeoAutopilot() { requireUser(); },
     async refreshSeo(step) { requireUser(); return step === 'sync' ? {state:'recent'} : {state:'no_data'}; },
     // Practice preview only: two made-up episodes so the podcast pages can be seen. The real ones come from the show's feed.
     async podcastEpisodes() { return DEMO_PODCAST_EPISODES.map(({ body, sources, related, audio_url, spotify_url, ...list }) => list); },

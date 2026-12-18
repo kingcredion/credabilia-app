@@ -103,8 +103,10 @@ test('the handler searches listings, stories and videos by the signer\'s names',
   const asked = [];
   const handler = createHandler({ env: () => 'x', fetcher: async url => { asked.push(decodeURIComponent(url)); return { ok: true, json: async () => [] }; } });
   await run(handler, 'muhammad-ali');
-  assert.equal(asked.length, 3);
-  for (const url of asked) assert.match(url, /title\.ilike\.\*Muhammad Ali\*,title\.ilike\.\*Cassius Clay\*/);
+  // Three searches by name, then the guide's own stored search wording (src/seoOverrides.js).
+  assert.equal(asked.length, 4);
+  for (const url of asked.slice(0, 3)) assert.match(url, /title\.ilike\.\*Muhammad Ali\*,title\.ilike\.\*Cassius Clay\*/);
+  assert.match(asked[3], /seo_page_overrides\?select=title,description,focus&page=eq\.\/autograph\/muhammad-ali&limit=1/);
 });
 
 test('stories link to the matching guide, guides are routed before the app, reserved and in the sitemap', () => {

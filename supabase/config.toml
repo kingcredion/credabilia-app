@@ -87,3 +87,11 @@ verify_jwt = false
 [functions.seo-daily-brief]
 # Cron uses the Google sync credential. Both RPCs require the caller's service role.
 verify_jwt = true
+
+[functions.seo-autopilot]
+# Called only by the daily database job, with the service key.
+verify_jwt = true
+
+[functions.support-chat]
+# The handler checks the member token itself. It is deployed without the gateway check, and must stay that way.
+verify_jwt = false

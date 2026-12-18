@@ -44,6 +44,7 @@ import { ItemArt, money, RatingStars } from './ItemArt.jsx';
 import { MessageThread } from './MessageThread.jsx';
 import { InboxLayout } from './InboxLayout.jsx';
 import { SeoBrief, SeoRefresh } from './SeoBrief.jsx';
+import { SeoAutopilot } from './SeoAutopilot.jsx';
 import { useInbox } from './useInbox.js';
 import { SoldItemPage } from './SoldItemPage.jsx';
 import { trackItemListed, trackSignUpIfNew } from './analytics.js';
@@ -1832,6 +1833,7 @@ function AdminSeo() {
       <div className="evidence-box"><span className="field-note">Average position</span><strong>{now.position ?? '–'}</strong><span className="field-note">Lower is better · averaged across search results</span></div>
     </div>}
     <SeoBrief service={service} report={report} refreshed={refreshed}/>
+    <SeoAutopilot service={service} refreshed={refreshed}/>
     <div className="evidence-box"><h3>Pages seen without a click</h3><p className="field-note">Whole pages with at least 20 impressions and no clicks in 28 days, across all searches.</p>{list(report.no_clicks || [], r => <>{path(r.page)} · {r.impressions} impressions · position {r.avg_position}</>)}</div>
     <div className="evidence-box"><h3>Search phrases with low click rates</h3><p className="field-note">One phrase on one page, with at least 20 impressions, under 2% clicks and average position 15 or better in 28 days.</p>{list(report.low_ctr, r => <>{path(r.page)} · “{r.query}” · {r.impressions} impressions, {r.clicks} clicks, position {r.avg_position}</>)}</div>
     <div className="evidence-box"><h3>Within reach</h3><p className="field-note">Phrases in positions 8–20 with at least 10 impressions over 28 days.</p>{list(report.striking_distance, r => <>{path(r.page)} · “{r.query}” · position {r.avg_position}, {r.impressions} impressions</>)}</div>

@@ -564,6 +564,9 @@ export function makeService() {
     async trackSeoEdit(day, page) { unwrap(await client.rpc('admin_track_seo_edit', { p_day: day, p_page: page })); },
     async closeSeoSuggestion(day, kind, target, status) { unwrap(await client.rpc('admin_close_seo_suggestion', { p_day: day, p_kind: kind, p_target: target, p_status: status })); },
     async refreshSeo(step) { return unwrap(await client.rpc('admin_seo_refresh', { p_step: step })); },
+    async adminSeoAutopilot() { return unwrap(await client.rpc('admin_seo_autopilot')); },
+    async setSeoAutopilot(on) { return unwrap(await client.rpc('admin_seo_autopilot_switch', { p_on: on })); },
+    async undoSeoAutopilot(id) { unwrap(await client.rpc('admin_seo_autopilot_undo', { p_id: id })); },
     // Podcast episode pages: anyone can read them; only staff can open an episode to search engines, close it, or hide it (the feed sync saves the episodes themselves).
     async podcastEpisodes() { return unwrap(await client.rpc('podcast_episodes_list')); },
     async podcastEpisode(slug) { return unwrap(await client.rpc('podcast_episode', { p_slug: slug })); },

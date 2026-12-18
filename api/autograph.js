@@ -9,6 +9,7 @@ import { ISSUERS } from '../src/certificates.js';
 import { SITE, escapeHtml, safeHttps, breadcrumb, page, sendHtml } from '../src/guideShell.js';
 import { ITEM_PAGES, itemValuePage, allSalesSummary } from '../src/itemValues.js';
 import { ARTICLES, articlePage } from '../src/autographArticles.js';
+import { withOverride } from '../src/seoOverrides.js';
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/, STORY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/, LISTING_ID = /^[0-9a-f-]{36}$/i;
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -136,12 +137,14 @@ export function createHandler({ env, fetcher = fetch }) {
     const s = SIGNERS.find(x => x.slug === raw);
     if (!s) return sendHtml(res, 404, NOT_FOUND, 'public, max-age=300');
     const f = titleFilter(s.match);
-    const [listings, stories, videos] = await Promise.all([
+    // The SEO autopilot's stored change for this guide, if any. It is applied through the rules in src/seoOverrides.js, or not at all.
+    const [listings, stories, videos, changes] = await Promise.all([
       read(`listings?select=id,title,price_cents&status=eq.active&${f}&order=created_at.desc&limit=8`),
       read(`kingdom_articles?select=slug,title&${f}&order=published_on.desc&limit=5`),
       read(`youtube_videos?select=video_id,title&${f}&order=published_at.desc&limit=4`),
+      read(`seo_page_overrides?select=title,description,focus&page=eq.${encodeURIComponent(signerPath(s.slug))}&limit=1`),
     ]);
-    return sendHtml(res, 200, signerPage(s, { listings, stories, videos }), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
+    return sendHtml(res, 200, signerPage(withOverride(s, changes[0]), { listings, stories, videos }), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
   };
 }
 
