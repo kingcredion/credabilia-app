@@ -8,6 +8,7 @@ import { BATCH4_SIGNERS } from './signerGuidesBatch4.js';
 import { BATCH5_SIGNERS } from './signerGuidesBatch5.js';
 import { BATCH6_SIGNERS } from './signerGuidesBatch6.js';
 import { BATCH7_SIGNERS } from './signerGuidesBatch7.js';
+import { BATCH8_SIGNERS } from './signerGuidesBatch8.js';
 
 export const signerPath = slug => `/autograph/${slug}`;
 
@@ -456,4 +457,4 @@ const FIRST_FIVE = [
 ];
 
 // The first five are above; the rest are in signerGuidesMore.js and signerGuidesBatch3.js.
-export const SIGNERS = [...FIRST_FIVE, ...MORE_SIGNERS, ...BATCH3_SIGNERS, ...BATCH4_SIGNERS, ...BATCH5_SIGNERS, ...BATCH6_SIGNERS, ...BATCH7_SIGNERS];
+export const SIGNERS = [...FIRST_FIVE, ...MORE_SIGNERS, ...BATCH3_SIGNERS, ...BATCH4_SIGNERS, ...BATCH5_SIGNERS, ...BATCH6_SIGNERS, ...BATCH7_SIGNERS, ...BATCH8_SIGNERS];
