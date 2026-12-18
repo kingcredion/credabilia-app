@@ -461,6 +461,11 @@ test('the SEO autopilot changes guides within stored limits, judges them later, 
   await raw(`insert into public.seo_search_daily(day,page,query,clicks,impressions,avg_position) select applied_on-5,p,'',0,10,12 from seo_internal.autopilot_changes c,unnest(array[$1,$2]) p where c.id=$3`, [site + mantleG, site + ted, later.due[0].id]);
   await service();
   assert.equal((await work()).due[0].others.after.impressions, 120, 'only the two guides nobody changed are the comparison');
+  // Between looks nothing is read.
+  await raw('update seo_internal.autopilot_changes set applied_on=applied_on-6');
+  await service();
+  assert.deepEqual((await work()).due, []);
+  await raw('update seo_internal.autopilot_changes set applied_on=applied_on+6');
   // A guide with too few searches is read again at 30 and 44 days.
   for (const [age, look] of [[33, 30], [60, 44]]) {
     await raw('update seo_internal.autopilot_changes set applied_on=applied_on-$1::int', [age - 19]);
@@ -581,6 +586,13 @@ test('trends decide what gets attention first, and a rising search can only choo
   const offer = await work();
   assert.equal((await queue('Yogi Berra')).trend_on, today);
   assert.equal((await queue('Prince')).trend_on, null);
+  // At the size of the real list and a busy fortnight the scan stays quick: the database stops a request at 8 seconds.
+  await raw(`insert into public.signer_queue(name,category,interest_rank,status) select 'Person'||chr(97+i%26)||' Number'||chr(97+(i/26)%26)||chr(97+i/676),'Test',5000+i,'queued' from generate_series(0,1399) i`);
+  await raw(`insert into public.seo_search_daily(day,page,query,clicks,impressions,avg_position) select (select max(day) from public.seo_search_daily where page='' and query=''),$1,'how much is a signed item number '||i||' worth today',0,1,9 from generate_series(1,3000) i`, [site + '/autograph']);
+  const started = Date.now();
+  await raw(`select seo_internal.trends_scan((select max(day) from public.seo_search_daily where page='' and query=''))`);
+  assert.ok(Date.now() - started < 4000, 'the scan took ' + (Date.now() - started) + ' ms');
+  await raw(`delete from public.signer_queue where category='Test'`); await raw(`delete from public.seo_search_daily where query like 'how much is a signed item number %'`);
   assert.deepEqual(offer.actions.map(a => a.page), [ruth]);
   // Searches naming a kind of item, the most searched first. "mickey mantle autograph" names none; Babe Ruth's is too rare and already has a suggestion.
   assert.deepEqual(offer.trends, [{ page: aliG, query: gloves }, { page: mantleG, query: card }]);
