@@ -50,6 +50,8 @@ test('the opening answer only restates rows of the guide\'s own sales table', ()
   assert.equal(focusFor('how much is a signed curry jersey worth'), 'jersey');
   assert.equal(focusFor('wayne gretzky rookie card signed'), 'card');
   assert.equal(focusFor('stephen curry autograph value'), '');
+  assert.equal(focusFor('how much is a signed mickey mantle baseball card worth'), 'card', 'a baseball card is a card');
+  assert.equal(focusFor('babe ruth signed baseball value'), 'baseball');
   assert.equal(focusFor('Lead with the signed shirt auction results. Explain why rare signed cards are not useful comparisons for shirt owners.'), 'jersey');
 });
 
@@ -150,6 +152,30 @@ test('the daily run only carries what the site accepted, and stops when switched
   for (const [, init] of r.calls.fetch) assert.ok(!/authorization|cookie|apikey/i.test(JSON.stringify(init.headers)));
   const ping = r.calls.fetch.find(c => c[0].includes('indexnow'));
   assert.deepEqual(JSON.parse(ping[1].body).urlList, ['https://credabilia.com/autograph/wayne-gretzky']);
+});
+
+test('a rising search can only choose the question a guide opens with', async () => {
+  const mantle = '/autograph/mickey-mantle', aliPage = '/autograph/muhammad-ali', gretzky = '/autograph/wayne-gretzky';
+  const rising = 'how much is a signed mickey mantle baseball card worth';
+  const work = { enabled: true, data_day: '2026-12-16', due: [], skipped: [],
+    actions: [{ page: gretzky, title: 'T', description: 'D', query: 'q', content: 'c' }],
+    trends: [{ page: gretzky, query: 'gretzky signed puck' }, { page: aliPage, query: 'muhammad ali signed gloves worth' }, { page: mantle, query: rising }, { page: '/admin', query: 'x' }, { page: mantle }] };
+  const r = run({ work, checks: {
+    [gretzky]: { accepted: { title: 'Wayne Gretzky Autograph Value by Item and Grade' } },
+    [aliPage]: { accepted: {}, rejected: { focus: 'hand-written' } },
+    // Whatever else the answer carries, only the kind of item is taken from a rising search.
+    [mantle]: { accepted: { title: 'Mickey Mantle Cards From Five Dollars', description: 'x', focus: 'card' } },
+  } });
+  assert.deepEqual(await (await r.send()).json(), { changed: 2, judged: 0, held: 0 });
+  const sent = r.calls.rpc[1][1].p_run;
+  assert.deepEqual(sent.changes.map(c => c.page), [gretzky, mantle]);
+  assert.deepEqual(sent.changes[1], { page: mantle, title: '', description: '', focus: 'card', style: 'plain', note: 'rising search: ' + rising });
+  assert.deepEqual(sent.passed, [{ page: aliPage, query: 'muhammad ali signed gloves worth' }], 'a search the rules turned down is noted, and is not a held suggestion');
+  assert.deepEqual(sent.held, []);
+  // The guide the review already changed is not asked about again.
+  assert.equal(r.calls.fetch.filter(c => c[0].endsWith('/api/seo-check')).length, 3);
+  const asked = JSON.parse(r.calls.fetch.filter(c => c[0].endsWith('/api/seo-check'))[2][1].body);
+  assert.deepEqual(asked, { page: mantle, title: '', description: '', query: rising, hint: '' });
 });
 
 test('the limits live in the database, where the autopilot cannot change them', () => {

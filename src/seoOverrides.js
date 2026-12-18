@@ -65,7 +65,8 @@ export function focusSales(signer, key) {
 }
 // The kind of item a phrase is about: the one it names first ("lead with the signed shirts ... cards are not useful comparisons" is about shirts).
 export const focusFor = query => {
-  const text = plainText(query);
+  // A "baseball card" is a card.
+  const text = plainText(query).replace(/\b(?:base|foot|basket)ball (?=cards?\b)/gi, '');
   return Object.keys(FOCUSES).map(key => [key, text.search(FOCUSES[key].ask)]).filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1])[0]?.[0] || '';
 };
 

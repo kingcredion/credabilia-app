@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'supabase/functions/seo-autopilot/**'
+      - 'supabase/functions/seo-trends/**'
       - 'supabase/functions/seo-daily-brief/**'
       - 'supabase/functions/support-chat/**'
       - 'supabase/functions/dealer-admin/**'
@@ -50,6 +51,6 @@ jobs:
       - name: Upload the functions
         if: steps.token.outputs.ready == 'true'
         run: |
-          for name in seo-autopilot seo-daily-brief support-chat dealer-admin; do
+          for name in seo-autopilot seo-trends seo-daily-brief support-chat dealer-admin; do
             supabase functions deploy "$name" --project-ref "$PROJECT_REF"
           done

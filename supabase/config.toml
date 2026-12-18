@@ -95,3 +95,7 @@ verify_jwt = true
 [functions.support-chat]
 # The handler checks the member token itself. It is deployed without the gateway check, and must stay that way.
 verify_jwt = false
+
+[functions.seo-trends]
+# Called only by the daily database job, with the service key.
+verify_jwt = true

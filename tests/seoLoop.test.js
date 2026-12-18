@@ -408,13 +408,13 @@ test('the SEO autopilot changes guides within stored limits, judges them later, 
     await assert.rejects(() => db.query("insert into public.seo_page_overrides(page,title,change_id) values('/autograph/babe-ruth','Babe Ruth Autograph Value Guide',1)"), /permission denied/);
     if (user !== operator) for (const call of [view, () => flip(false), () => undo(1)]) await assert.rejects(call, /permission denied|Not authorized/);
   }
-  assert.deepEqual(await view(), { enabled: true, changes: [], log: [] });
+  assert.deepEqual(await view(), { enabled: true, changes: [], log: [], trends: [], news: null });
 
   await service();
   const rows = [observation(day(10), '', 1, 41, 17), observation(date, '', 5, 380, 14.3)];
   for (const page of [aliG, mantleG, ruth, kobe, ted]) rows.push(observation(date, site + page, 0, 60, 11));
   await log('ok', await ingest(rows));
-  assert.deepEqual(await work(), { enabled: true, data_day: date, due: [], actions: [], skipped: [] }, 'nothing to do before the review is ready');
+  assert.deepEqual(await work(), { enabled: true, data_day: date, due: [], actions: [], skipped: [], trends: [] }, 'nothing to do before the review is ready');
   const input = await claim();
   assert.deepEqual(input.title_styles, {});
   await finish(date, { model: 'm', articles: [], evidence: input.pages, actions: [
@@ -505,4 +505,92 @@ test('the SEO autopilot changes guides within stored limits, judges them later, 
   assert.equal(screen.enabled, false);
   assert.deepEqual(screen.log.slice(0, 3).map(l => l.kind), ['off', 'undone', 'undone']);
   assert.equal((await raw("select schedule from cron.job where jobname='seo-autopilot'")).rows[0].schedule, '55 8,14 * * *');
+});
+
+test('trends decide what gets attention first, and a rising search can only choose a guide\'s opening question', async t => {
+  const { member, operator, as, raw, db, service, ingest, log, claim, finish } = await briefDb(t);
+  const value = async (expression, params = []) => (await db.query('select ' + expression + ' as value', params)).rows[0].value;
+  const note = (name, why = null) => value('public.seo_add_trend($1,$2)', [name, why]);
+  const scan = () => value('public.seo_trends_claim()'), found = run => value('public.seo_trends_finish($1)', [JSON.stringify(run)]);
+  const work = () => value('public.seo_autopilot_claim()'), save = run => value('public.seo_autopilot_finish($1)', [JSON.stringify(run)]);
+  const queue = async name => (await raw('select status,trend_on::text,trend_note from public.signer_queue where name=$1', [name])).rows[0];
+  const site = 'https://credabilia.com', today = day(0), date = day(3);
+  const [aliG, mantleG, ruth, ted] = ['muhammad-ali', 'mickey-mantle', 'babe-ruth', 'ted-williams'].map(slug => '/autograph/' + slug);
+  const gloves = 'muhammad ali signed gloves worth', card = 'how much is a signed mickey mantle baseball card worth';
+  await raw(`insert into public.signer_queue(name,category,interest_rank,status,slug) values
+    ('Mickey Mantle','Baseball',1,'live','mickey-mantle'),('Muhammad Ali','Boxing',2,'live','muhammad-ali'),
+    ('Shaquille O''Neal','Basketball',20,'queued',null),('Pelé','Soccer',30,'queued',null),('Kurt Cobain','Music',40,'skipped',null),
+    ('Stan Musial','Baseball',50,'queued',null),('Yogi Berra','Baseball',60,'queued',null),('Prince','Music',70,'queued',null)`);
+
+  for (const [user, role] of [[null, 'anon'], [member, 'authenticated'], [operator, 'authenticated']]) {
+    await as(user, role);
+    for (const call of [() => note('Pelé'), scan, () => found({})]) await assert.rejects(call, /permission denied/);
+    for (const table of ['trends', 'trend_runs', 'autopilot_passed']) await assert.rejects(() => db.query('select * from seo_internal.' + table), /permission denied/);
+  }
+
+  // Claude notes what it saw. The name is matched however it is spelled, and only its place in line changes.
+  await service();
+  assert.equal(await note('shaquille oneal', 'Elected to a hall of fame'), 'queue');
+  assert.deepEqual(await queue("Shaquille O'Neal"), { status: 'queued', trend_on: today, trend_note: 'Elected to a hall of fame' });
+  assert.equal(await note('PELE'), 'queue');
+  assert.equal(await note('Pelé', 'again'), 'duplicate');
+  assert.equal(await note('Mickey Mantle', 'A signed card set a record'), 'guide');
+  assert.equal(await note('Kurt Cobain'), 'skipped');
+  assert.equal(await note('Somebody New'), 'unlisted');
+  for (const bad of ['<b>Stan Lee</b>', 'x', '', null, 'someone@example.test']) assert.equal(await note(bad), 'invalid');
+  assert.deepEqual(await queue('Kurt Cobain'), { status: 'skipped', trend_on: null, trend_note: null });
+  assert.equal((await raw('select count(*)::int n from public.seo_page_overrides')).rows[0].n, 0, 'a trend writes nothing on a page');
+
+  // Astra's news search: one run a day, told which names we already have, at most eight names kept.
+  const first = await scan();
+  assert.deepEqual([first.enabled, first.day], [true, today]);
+  assert.deepEqual([...first.known].sort(), ['Kurt Cobain', 'Mickey Mantle', 'Pelé', "Shaquille O'Neal", 'Somebody New'].sort());
+  assert.deepEqual(await scan(), { enabled: true, done: true });
+  assert.deepEqual(await found({ issue: null, trends: [{ name: 'Stan Musial', reason: 'An anniversary' }, { name: 'Mickey Mantle', reason: 'Seen in the news' }, { name: 42 }, { name: '<i>x</i>' },
+    ...Array.from({ length: 10 }, (_, i) => ({ name: 'Extra Person ' + 'abcdefghij'[i] }))] }), { saved: 6 });
+  assert.equal((await queue('Stan Musial')).trend_note, 'An anniversary');
+  assert.deepEqual(await found({ trends: [{ name: 'Yogi Berra' }] }), { saved: 0 }, 'a finished run cannot be added to');
+  assert.equal((await queue('Yogi Berra')).trend_on, null);
+
+  // Our own Google data. A waiting name people already find us for moves up; a short name inside another phrase does not.
+  const rows = [observation(day(10), '', 1, 41, 17), observation(date, '', 5, 380, 14.3)];
+  for (const [page, shown] of [[aliG, 90], [mantleG, 40], [ruth, 60], [ted, 50]]) rows.push(observation(date, site + page, 0, shown, 11));
+  rows.push(observation(date, site + aliG, 0, 22, 9, gloves), observation(date, site + mantleG, 0, 9, 8, card), observation(date, site + mantleG, 0, 30, 8, 'mickey mantle autograph'),
+    observation(date, site + ruth, 0, 5, 8, 'babe ruth signed baseball'), observation(date, site + '/autograph', 0, 6, 12, 'yogi berra signed baseball value'),
+    observation(date, site + '/autograph', 0, 40, 12, 'prince fielder autograph'));
+  await log('ok', await ingest(rows));
+  const input = await claim();
+  assert.equal(input.pages[0].page, site + mantleG, 'the guide in the news is reviewed first, ahead of busier ones');
+  await finish(date, { model: 'm', articles: [], evidence: input.pages, actions: [{ page: site + ruth, title: 'Babe Ruth Autograph Value Guide', description: '', query: '', content: '' }] });
+  const offer = await work();
+  assert.equal((await queue('Yogi Berra')).trend_on, today);
+  assert.equal((await queue('Prince')).trend_on, null);
+  assert.deepEqual(offer.actions.map(a => a.page), [ruth]);
+  // Searches naming a kind of item, the most searched first. "mickey mantle autograph" names none; Babe Ruth's is too rare and already has a suggestion.
+  assert.deepEqual(offer.trends, [{ page: aliG, query: gloves }, { page: mantleG, query: card }]);
+
+  const done = await save({ data_day: date, passed: [{ page: aliG, query: gloves }, { page: '/admin', query: 'x' }, { page: aliG }], changes: [
+    { page: mantleG, title: 'Mickey Mantle Autograph Value Guide', description: 'Any wording sent with a rising search is dropped, whatever it says, however long.', focus: 'card', style: 'plain', note: 'rising search: ' + card },
+    { page: ted, title: '', description: '', focus: 'bat', style: 'plain', note: 'rising search: made up' }] });
+  assert.deepEqual(done, { pages: [mantleG] });
+  assert.deepEqual((await raw('select page,title,description,focus from public.seo_page_overrides')).rows, [{ page: mantleG, title: null, description: null, focus: 'card' }]);
+  assert.deepEqual((await raw('select page,query from seo_internal.autopilot_passed')).rows, [{ page: aliG, query: gloves }]);
+  await raw('delete from seo_internal.autopilot_runs');
+  await service();
+  assert.deepEqual((await work()).trends, [], 'a guide being measured and a search the rules turned down are not offered again');
+  assert.deepEqual(await value('public.seo_autopilot_styles()'), {});
+
+  await as(operator);
+  const screen = await value('public.admin_seo_autopilot()');
+  assert.deepEqual(screen.changes.map(c => [c.page, c.after.focus, c.note]), [[mantleG, 'card', 'rising search: ' + card]]);
+  assert.deepEqual(screen.log.filter(l => l.kind === 'held'), [], 'a rising search that changes nothing is not reported as held back');
+  assert.deepEqual(screen.news, { day: today, found: 6, issue: null });
+  const byName = Object.fromEntries(screen.trends.map(x => [x.name, [x.source, x.place, x.page]]));
+  assert.deepEqual(byName['Mickey Mantle'], ['astra', 'guide', mantleG]);
+  assert.deepEqual(byName["Shaquille O'Neal"], ['claude', 'queue', null]);
+  assert.deepEqual(byName['Yogi Berra'], ['search', 'queue', null]);
+  assert.deepEqual(byName['Kurt Cobain'], ['claude', 'skipped', null]);
+  assert.deepEqual(byName['Somebody New'], ['claude', 'unlisted', null]);
+  assert.equal(screen.trends.length, new Set(screen.trends.map(x => x.name)).size, 'each name is listed once');
+  assert.equal((await raw("select schedule from cron.job where jobname='seo-trends'")).rows[0].schedule, '25 8 * * *');
 });

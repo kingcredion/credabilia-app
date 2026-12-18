@@ -739,7 +739,7 @@ const demoReview = r => { const purchase = state.purchases.find(p => p.id === r.
     async adminListReports() { requireUser(); return []; },
     async adminSeoReport() { requireUser(); return {sync:null,newest_day:null,last_7_days:null,previous_7_days:null,low_ctr:[],striking_distance:[],no_clicks:[],top_queries:[],listing_issues:[],suggestions:[]}; },
     async adminSeoBrief() { requireUser(); return {latest:null, saved:null, tracked:[], first_seen:{}, closed:[]}; },
-    async adminSeoAutopilot() { requireUser(); return {enabled:false, changes:[], log:[]}; },
+    async adminSeoAutopilot() { requireUser(); return {enabled:false, changes:[], log:[], trends:[], news:null}; },
     async setSeoAutopilot(on) { requireUser(); return !!on; },
     async undoSeoAutopilot() { requireUser(); },
     async refreshSeo(step) { requireUser(); return step === 'sync' ? {state:'recent'} : {state:'no_data'}; },

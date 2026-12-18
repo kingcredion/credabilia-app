@@ -1,6 +1,8 @@
 # SEO Autopilot: build handoff (for Claude Fable 5.2)
 
 > **Status, 2026-12-18.** Phase 1 is live: automatic guide edits (search title, description, opening question), the daily run, judging beside untouched guides, auto put-back, and the Admin > SEO card with the switch and undo. The first run changed the Wayne Gretzky, Lionel Messi and Stephen Curry guides; their first verdicts are due once Google's data reaches 16 days after the change. Still to do: redeploy `seo-daily-brief` so the review sees `title_styles` (the GitHub workflow does it once the `SUPABASE_ACCESS_TOKEN` repo secret exists), then phase 2 (trend watching, new sections, new pages).
+>
+> **Trends, 2026-12-18 (phase 2a, live).** Three sources feed `seo_internal.trends`: our own Search Console data (scanned on every autopilot run), Astra's daily news search with web search (`supabase/functions/seo-trends`, 08:25 UTC, works with the current OpenAI key), and notes from Claude: `select public.seo_add_trend('Name','why');` after looking at Google Trends in a browser. A trend never writes on a page. A name with a guide is reviewed first the next morning; a name on the waiting list gets `signer_queue.trend_on` (pick the next batch with `order by trend_on desc nulls last, interest_rank`); a rising search naming a kind of item may choose a guide's opening question, answered from that guide's own sales. Not built: new guides written with no person involved (needs guides stored in the database and a price-checking fetcher).
 
 Written 2026-12-18 by the Opus 5.5 session that built the SEO loop, the 152 autograph guides and the price pages. Read this whole file before writing code.
 
