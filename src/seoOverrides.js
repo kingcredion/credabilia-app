@@ -63,7 +63,11 @@ export function focusSales(signer, key) {
   return signer.sales.filter(x => main(x) && SIGNED.test(x.item) && !LOT.test(x.item) && (group || !(SHARED.test(x.item) || NAMES.test(x.item))) && cents(x.price) != null)
     .sort((a, b) => cents(a.price) - cents(b.price));
 }
-export const focusFor = query => Object.keys(FOCUSES).find(key => FOCUSES[key].ask.test(plainText(query))) || '';
+// The kind of item a phrase is about: the one it names first ("lead with the signed shirts ... cards are not useful comparisons" is about shirts).
+export const focusFor = query => {
+  const text = plainText(query);
+  return Object.keys(FOCUSES).map(key => [key, text.search(FOCUSES[key].ask)]).filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1])[0]?.[0] || '';
+};
 
 // The opening question and its answer. Every figure is a row of the guide's sales table, restated whole with its source.
 export function focusAnswer(signer, key) {

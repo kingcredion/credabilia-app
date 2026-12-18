@@ -50,6 +50,7 @@ test('the opening answer only restates rows of the guide\'s own sales table', ()
   assert.equal(focusFor('how much is a signed curry jersey worth'), 'jersey');
   assert.equal(focusFor('wayne gretzky rookie card signed'), 'card');
   assert.equal(focusFor('stephen curry autograph value'), '');
+  assert.equal(focusFor('Lead with the signed shirt auction results. Explain why rare signed cards are not useful comparisons for shirt owners.'), 'jersey');
 });
 
 test('a stored change is applied through the rules, or not at all', () => {
