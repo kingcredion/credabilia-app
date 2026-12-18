@@ -41,23 +41,24 @@ export function createHandler({ createClient, env, fetchFn = fetch }) {
     } catch { return reply({ error: 'Could not start.' }, 503); }
     if (!work?.enabled) return reply({ off: true });
 
-    const verdicts = list(work.due).filter(d => Number.isInteger(d?.id)).map(d => ({ id: d.id, ...judge(d) }));
+    const verdicts = list(work.due).filter(d => Number.isInteger(d?.id)).map(d => ({ id: d.id, ...judge(d) })).filter(v => v.status !== 'wait');
     const changes = [], held = list(work.skipped).map(s => ({ page: text(s?.page, 200), reason: text(s?.reason, 300) })).filter(s => s.page);
     const reviewed = list(work.actions).slice(0, 3).map(action => ({ ...action, reviewed: true }));
     // A rising search can only choose which kind of item a guide opens with. Ones the rules turn down are noted so they are not asked again tomorrow.
     const rising = list(work.trends).slice(0, 8).map(t => ({ page: t?.page, query: text(t?.query, 120) })).filter(t => t.query);
     const passed = [];
+    let asked = 0, answered = 0;
     for (const action of [...reviewed, ...rising]) {
       if (changes.length >= 3) break;
       if (!GUIDE.test(action?.page || '') || changes.some(c => c.page === action.page)) continue;
+      const answer = await ask(action, fetchFn);
+      asked++; if (answer) answered++;
       if (!action.reviewed) {
-        const answer = await ask(action, fetchFn);
         const focus = answer?.known ? text(answer.accepted.focus, 12) : '';
         if (focus) changes.push({ page: action.page, title: '', description: '', focus, style: 'plain', note: 'rising search: ' + action.query });
         else if (answer) passed.push({ page: action.page, query: action.query });
         continue;
       }
-      const answer = await ask(action, fetchFn);
       if (!answer) { held.push({ page: action.page, reason: 'the site could not check the wording today' }); continue; }
       const accepted = { title: text(answer.accepted.title, 65), description: text(answer.accepted.description, 165), focus: text(answer.accepted.focus, 12) };
       const turnedDown = Object.entries(answer.rejected || {}).map(([part, why]) => `${part} (${why})`).join(', ').slice(0, 200);
@@ -67,11 +68,14 @@ export function createHandler({ createClient, env, fetchFn = fetch }) {
       }
       changes.push({ page: action.page, ...accepted, style: styleOf(accepted), note: turnedDown ? 'left out: ' + turnedDown : '' });
     }
+    // If the site answered nothing at all, only the verdicts are saved and the day stays open: the afternoon run tries again.
+    const unreachable = asked > 0 && !answered;
+    if (unreachable) held.length = 0;
     if (!verdicts.length && !changes.length && !held.length && !passed.length) return reply({ idle: true });
 
     let pages;
     try {
-      const { data, error } = await db.rpc('seo_autopilot_finish', { p_run: { data_day: work.data_day, verdicts, changes, held, passed } });
+      const { data, error } = await db.rpc('seo_autopilot_finish', { p_run: { data_day: unreachable ? null : work.data_day, verdicts, changes, held, passed } });
       if (error) throw error;
       pages = list(data?.pages).filter(p => GUIDE.test(p));
     } catch { return reply({ error: 'Could not save.' }, 503); }

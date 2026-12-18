@@ -26,6 +26,14 @@ test('wording the autopilot may store carries no numbers, claims or other subjec
   for (const s of SIGNERS) assert.ok(checkWording('title', `${s.name.replace(/^The /, '')} Autograph Value Guide`.padEnd(15, '.'), s).text || s.name.length > 40 || /\d/.test(s.name), s.slug);
 });
 
+test('wording may only name items the guide covers', () => {
+  assert.equal(checkWording('title', 'Stephen Curry Signed Guitar and Autograph Values', curry).reason, 'item not in the guide');
+  assert.equal(checkWording('description', 'Compare Stephen Curry autograph prices for signed helmets and hockey pucks, and learn what moves the value.', curry).reason, 'item not in the guide');
+  assert.ok(checkWording('title', 'Stephen Curry Signed Basketball and Jersey Values', curry).text);
+  // No guide's own wording is refused by this rule.
+  for (const s of SIGNERS) for (const kind of ['title', 'description']) if (s[kind]) assert.notEqual(checkWording(kind, s[kind].replace(/[$\d,]+/g, ''), s).reason, 'item not in the guide', s.slug);
+});
+
 test('the opening answer only restates rows of the guide\'s own sales table', () => {
   let guides = 0;
   for (const s of SIGNERS) for (const key of Object.keys(FOCUSES)) {
@@ -95,20 +103,32 @@ test('the check endpoint answers what may change and nothing else', () => {
   assert.equal(signerForPage('/autograph/../admin'), null);
 });
 
-test('a change is judged beside the guides nobody touched', () => {
+test('a change is judged beside the guides nobody touched, and only on proof', () => {
   const w = (clicks, impressions, position = 9) => ({ clicks, impressions, position });
-  const others = { before: w(20, 2000), after: w(40, 4000) };
-  // The whole site doubled. A guide that only doubled with it did not win.
-  assert.equal(judge({ guide: { before: w(4, 400), after: w(8, 800) }, others }).status, 'flat');
-  assert.equal(judge({ guide: { before: w(4, 400), after: w(22, 800) }, others }).status, 'kept');
-  assert.equal(judge({ guide: { before: w(10, 400), after: w(4, 800) }, others }).status, 'reverted');
-  // Too few searches says nothing either way.
-  assert.equal(judge({ guide: { before: w(0, 40), after: w(3, 60) }, others }).status, 'flat');
-  // Falling down the results while the other guides held their ground.
-  assert.equal(judge({ guide: { before: w(2, 400, 8), after: w(1, 150, 19) }, others }).status, 'reverted');
+  const others = { before: w(60, 3000), after: w(120, 6000) }, status = (before, after, rest = {}) => judge({ guide: { before, after }, others, ...rest }).status;
+  // The whole site doubled. A guide that only doubled with it did not win; one that did far more or far less is clear.
+  assert.equal(status(w(30, 1000), w(45, 1500)), 'flat');
+  assert.equal(status(w(30, 1000), w(110, 1500)), 'kept');
+  assert.equal(status(w(30, 1000), w(12, 1500)), 'reverted');
+  // A handful of clicks is luck as often as not: measure for longer, and at the last look leave it as no clear difference.
+  assert.equal(status(w(0, 120), w(3, 300)), 'wait');
+  assert.equal(status(w(0, 120), w(3, 300), { look: 30 }), 'wait');
+  assert.equal(status(w(0, 120), w(3, 300), { look: 44 }), 'flat');
+  assert.equal(judge({}).status, 'wait'); assert.equal(judge({ look: 44 }).status, 'flat');
+  // Falling down the results and shown far less is put back. A guide that is shown more than before is not, however much the others grew.
+  assert.equal(status(w(2, 400, 8), w(1, 100, 19)), 'reverted');
+  assert.equal(judge({ guide: { before: w(2, 150, 9), after: w(8, 500, 15) }, others: { before: w(5, 400), after: w(60, 5000, 12) } }).status, 'wait');
   // The other guides' click rate rose threefold; so did this one's. Not a win.
-  assert.equal(judge({ guide: { before: w(5, 500), after: w(15, 500) }, others: { before: w(10, 3000), after: w(30, 3000) } }).status, 'flat');
-  assert.equal(judge({}).status, 'flat');
+  assert.equal(judge({ guide: { before: w(10, 1000), after: w(30, 1000) }, others: { before: w(30, 3000), after: w(90, 3000) } }).status, 'flat');
+
+  // A change that did nothing must almost never be called a win (locked in for good) or a loss (undone). Fixed random numbers, so this never flickers.
+  let seed = 7; const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const clicks = mean => { let k = 0, p = random(); const limit = Math.exp(-mean); while (p > limit) { k++; p *= random(); } return k; };
+  for (const [before, after, rate] of [[100, 300, 0.015], [150, 600, 0.03], [300, 1500, 0.015], [1000, 1500, 0.03]]) {
+    const seen = { kept: 0, reverted: 0 };
+    for (let i = 0; i < 3000; i++) { const s = judge({ guide: { before: w(clicks(before * rate), before), after: w(clicks(after * rate), after) }, others: { before: w(clicks(3000 * rate), 3000), after: w(clicks(6000 * rate), 6000) } }).status; if (s in seen) seen[s]++; }
+    assert.ok(seen.kept < 60 && seen.reverted < 90, `${before} to ${after}: ${JSON.stringify(seen)} of 3000`);
+  }
   assert.equal(styleOf({ title: 'How Much Is a Lionel Messi Autograph Worth?' }), 'question');
   assert.equal(styleOf({ title: 'Stephen Curry Signed Jersey and Autograph Values', focus: 'jersey' }), 'item');
   assert.equal(styleOf({ title: 'Wayne Gretzky Autograph Value by Item and Grade' }), 'plain');
@@ -134,7 +154,7 @@ test('the daily run only carries what the site accepted, and stops when switched
   assert.equal((await run({ work: {} }).send('POST', '')).status, 401);
 
   const a = page => ({ page, title: 'T ' + page, description: 'D', query: 'q', content: 'c' });
-  const work = { enabled: true, data_day: '2026-12-16', due: [{ id: 7, page: '/autograph/babe-ruth', guide: { before: { clicks: 0, impressions: 10 }, after: { clicks: 0, impressions: 12 } }, others: {} }],
+  const work = { enabled: true, data_day: '2026-12-16', due: [{ id: 8, look: 16, page: '/autograph/pele', guide: {}, others: {} }, { id: 7, look: 44, page: '/autograph/babe-ruth', guide: { before: { clicks: 0, impressions: 10 }, after: { clicks: 0, impressions: 12 } }, others: {} }],
     actions: [a('/autograph/wayne-gretzky'), a('/autograph/lionel-messi'), a('/autograph/stephen-curry'), a('/autograph/pele'), a('/admin')],
     skipped: [{ page: 'https://credabilia.com/', reason: 'only autograph guides are changed automatically' }] };
   const r = run({ work, checks: {
@@ -152,6 +172,16 @@ test('the daily run only carries what the site accepted, and stops when switched
   for (const [, init] of r.calls.fetch) assert.ok(!/authorization|cookie|apikey/i.test(JSON.stringify(init.headers)));
   const ping = r.calls.fetch.find(c => c[0].includes('indexnow'));
   assert.deepEqual(JSON.parse(ping[1].body).urlList, ['https://credabilia.com/autograph/wayne-gretzky']);
+});
+
+test('when the site cannot be reached the day stays open and only the verdicts are saved', async () => {
+  const work = { enabled: true, data_day: '2026-12-16', skipped: [], actions: [{ page: '/autograph/pele', title: 'T' }], trends: [], due: [] };
+  const idle = run({ work });
+  assert.deepEqual(await (await idle.send()).json(), { idle: true });
+  assert.equal(idle.calls.rpc.length, 1);
+  const judged = run({ work: { ...work, due: [{ id: 7, look: 44 }] } });
+  await judged.send();
+  assert.deepEqual(judged.calls.rpc[1][1].p_run, { data_day: null, verdicts: [{ id: 7, status: 'flat', verdict: { why: 'Too few searches to tell, so it stays.' } }], changes: [], held: [], passed: [] });
 });
 
 test('a rising search can only choose the question a guide opens with', async () => {

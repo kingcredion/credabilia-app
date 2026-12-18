@@ -61,7 +61,7 @@ test('no member can take "kingdom" or "kingcredion" as a store name, and earlier
     // The Kingdom newsroom migrations are not needed for store names, and the test setup cannot apply them.
     const files = (await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(f => f.endsWith('.sql') && !/_kingdom_(?!slugs)|newsroom/.test(f)).sort();
     assert.ok(files.includes('202611280180_reserve_kingdom_slugs.sql'));
-    for (const file of files) { const text = await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'); if (/cron.(un)?schedule/.test(text)) continue; await db.exec(text); }
+    for (const file of files) { const text = await readFile(new URL('../supabase/migrations/' + file, import.meta.url), 'utf8'); if (/cron.(un)?schedule|seo_internal\.autopilot/.test(text)) continue; await db.exec(text); }
     const user = '99999999-0000-4000-8000-000000000001';
     await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())', [user, 'seller@example.test']);
     await db.query("select set_config('request.jwt.claim.sub',$1,false)", [user]); await db.exec('set role authenticated');

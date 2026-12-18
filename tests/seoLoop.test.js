@@ -454,9 +454,21 @@ test('the SEO autopilot changes guides within stored limits, judges them later, 
   await service();
   const later = await work();
   assert.deepEqual(later.due.map(d => d.page), [aliG, ruth, kobe]);
-  assert.deepEqual(Object.keys(later.due[0]).sort(), ['guide', 'id', 'others', 'page']);
+  assert.deepEqual(Object.keys(later.due[0]).sort(), ['guide', 'id', 'look', 'others', 'page']);
+  assert.equal(later.due[0].look, 16);
   assert.deepEqual(later.due[0].guide.after, { clicks: 0, impressions: 60, position: 11 });
-  assert.equal(later.due[0].others.after.impressions, 120, 'only the two guides nobody changed are the comparison');
+  assert.equal(later.due[0].others.after.impressions, 0, 'a guide Google did not show before the change is no comparison: new guides would look like growth');
+  await raw(`insert into public.seo_search_daily(day,page,query,clicks,impressions,avg_position) select applied_on-5,p,'',0,10,12 from seo_internal.autopilot_changes c,unnest(array[$1,$2]) p where c.id=$3`, [site + mantleG, site + ted, later.due[0].id]);
+  await service();
+  assert.equal((await work()).due[0].others.after.impressions, 120, 'only the two guides nobody changed are the comparison');
+  // A guide with too few searches is read again at 30 and 44 days.
+  for (const [age, look] of [[33, 30], [60, 44]]) {
+    await raw('update seo_internal.autopilot_changes set applied_on=applied_on-$1::int', [age - 19]);
+    await service();
+    assert.equal((await work()).due[0].look, look);
+    await raw('update seo_internal.autopilot_changes set applied_on=applied_on+$1::int', [age - 19]);
+  }
+  await service();
   const [aliChange, ruthChange, kobeChange] = later.due.map(d => d.id);
   assert.deepEqual(await save({ verdicts: [{ id: aliChange, status: 'reverted', verdict: { why: 'fewer clicks' } }, { id: ruthChange, status: 'flat', verdict: { why: 'no difference' } },
     { id: kobeChange, status: 'kept', verdict: { why: 'more clicks' } }, { id: kobeChange, status: 'reverted', verdict: {} }, { id: 999, status: 'deleted' }] }), { pages: [aliG] });
@@ -559,8 +571,12 @@ test('trends decide what gets attention first, and a rising search can only choo
     observation(date, site + ruth, 0, 5, 8, 'babe ruth signed baseball'), observation(date, site + '/autograph', 0, 6, 12, 'yogi berra signed baseball value'),
     observation(date, site + '/autograph', 0, 40, 12, 'prince fielder autograph'));
   await log('ok', await ingest(rows));
+  for (const name of ['Ted Williams', 'Babe Ruth']) await raw(`insert into public.signer_queue(name,category,status,slug) values($1,'Baseball','live',$2)`, [name, name.toLowerCase().replace(' ', '-')]);
+  await service();
+  assert.equal(await note('Ted Williams'), 'guide'); assert.equal(await note('Babe Ruth'), 'guide');
   const input = await claim();
-  assert.equal(input.pages[0].page, site + mantleG, 'the guide in the news is reviewed first, ahead of busier ones');
+  assert.deepEqual(input.pages.map(p => p.page), [ruth, ted, aliG, mantleG].map(p => site + p), 'two guides in the news come first; a third waits its turn behind busier pages');
+  assert.ok(!('news' in input.pages[0]) && !('place' in input.pages[0]));
   await finish(date, { model: 'm', articles: [], evidence: input.pages, actions: [{ page: site + ruth, title: 'Babe Ruth Autograph Value Guide', description: '', query: '', content: '' }] });
   const offer = await work();
   assert.equal((await queue('Yogi Berra')).trend_on, today);

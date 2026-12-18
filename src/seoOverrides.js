@@ -16,6 +16,20 @@ const fold = v => v.normalize('NFD').replace(/\p{M}/gu, '').replace(/[’']/g, '
 // The word a reader would look for: "Ripken" in "Cal Ripken Jr.", "Beatles" in "The Beatles", "Pele" in "Pelé".
 const nameWord = name => fold(name).replace(/^the /, '').split(/[ .,-]+/).filter(w => w.length > 2 && !/^(jr|sr|ii|iii|iv)$/.test(w)).pop() || fold(name);
 
+// Wording may only promise what the guide covers: a title about signed guitars needs a guide that talks about guitars. Words with an everyday
+// meaning ("check", "baseball player", "auction record") count only where they clearly name an item.
+const THINGS = [
+  /\b(?:trading |rookie )?cards?\b|\brookies?\b/i, /\b(?:jerseys?|shirts?|kits?)\b/i, /\bgloves?\b/i, /\bhelmets?\b/i, /\bbaseballs\b|\bsigned baseball\b(?! cards?)/i,
+  /\bbasketballs\b|\bsigned basketball\b(?! cards?)/i, /\bfootballs\b|\bsigned football\b(?! cards?)/i, /\bbats?\b/i, /\bpucks?\b/i, /\bsticks?\b/i,
+  /\b(?:photos?|photographs?|pictures?)\b/i, /\bguitars?\b/i, /\b(?:albums?|vinyl|LPs?)\b/i, /\bposters?\b/i, /\b(?:shoes?|sneakers?|boots?|cleats?)\b/i, /\bletters?\b/i,
+  /\bcontracts?\b/i, /\bbooks?\b/i, /\bcomics?\b/i, /\bscripts?\b/i, /\bbelts?\b/i, /\btrunks?\b/i, /\brobes?\b/i, /\b(?:caps?|hats?)\b/i, /\b(?:drawings?|sketch(?:es)?)\b/i,
+  /\blyrics?\b/i, /\bdrumheads?\b/i, /\btickets?\b/i, /\bprograms?\b/i,
+];
+const covers = s => JSON.stringify([s.description, s.teaser, s.summary, s.sales?.map(x => x.item), s.ranges, s.rarity, s.factors, s.checks]);
+// A guide's sales rows say "baseball" for one signed baseball; plurals and "signed baseball" in the wording are met by that.
+const LOOSE = new Map([[THINGS[4], /\bbaseballs?\b/i], [THINGS[5], /\bbasketballs?\b/i], [THINGS[6], /\bfootballs?\b/i]]);
+const strays = (text, signer) => { const named = THINGS.filter(thing => thing.test(text)); if (!named.length) return false; const own = covers(signer); return named.some(thing => !(LOOSE.get(thing) || thing).test(own)); };
+
 export function checkWording(kind, value, signer) {
   const text = plainText(value), [min, max] = LIMITS[kind];
   if (!text) return { reason: 'empty' };
@@ -24,6 +38,7 @@ export function checkWording(kind, value, signer) {
   if (BANNED.test(text)) return { reason: 'claim' };
   if (!fold(text).includes(nameWord(signer.name))) return { reason: 'name' };
   if (kind === 'title' && !SUBJECT.test(text)) return { reason: 'subject' };
+  if (strays(text, signer)) return { reason: 'item not in the guide' };
   if (/(.)\1{4}/.test(text) || text === text.toUpperCase()) return { reason: 'style' };
   return { text };
 }

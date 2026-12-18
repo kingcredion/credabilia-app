@@ -8,7 +8,7 @@ const day = value => value ? new Date(String(value).length === 10 ? value + 'T12
 // One line per change: what happened and when, then the reason the run recorded (or a plain default).
 export const autopilotStatus = change => {
   const [what, fallback] = ({
-    live: [`Changed ${day(change.applied_on)}`, 'Being measured for about three weeks.'],
+    live: [`Changed ${day(change.applied_on)}`, 'Being measured: three weeks, or up to seven when few people search for it.'],
     kept: [`Kept ${day(change.decided_on)}`, 'It brought more clicks, so it is left alone.'],
     flat: [`Checked ${day(change.decided_on)}`, 'No clear difference, so it stays and another angle may be tried.'],
     reverted: [`Put back ${day(change.decided_on)}`, 'The old wording did better.'],
