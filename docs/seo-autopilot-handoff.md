@@ -1,5 +1,7 @@
 # SEO Autopilot: build handoff (for Claude Fable 5.2)
 
+> **Status, 2026-12-18.** Phase 1 is live: automatic guide edits (search title, description, opening question), the daily run, judging beside untouched guides, auto put-back, and the Admin > SEO card with the switch and undo. The first run changed the Wayne Gretzky, Lionel Messi and Stephen Curry guides; their first verdicts are due once Google's data reaches 16 days after the change. Still to do: redeploy `seo-daily-brief` so the review sees `title_styles` (the GitHub workflow does it once the `SUPABASE_ACCESS_TOKEN` repo secret exists), then phase 2 (trend watching, new sections, new pages).
+
 Written 2026-12-18 by the Opus 5.5 session that built the SEO loop, the 152 autograph guides and the price pages. Read this whole file before writing code.
 
 ## What David (founder, owner) wants, in his words and decisions

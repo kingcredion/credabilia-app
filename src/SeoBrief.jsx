@@ -167,7 +167,7 @@ export function SeoBrief({ service, report, refreshed = 0 }) {
     {!!tracked.length && <div className="seo-tracking"><h4>Changes we’re tracking</h4>
       <p className="field-note">Seven complete days on either side of each change. Other factors can affect search results.</p>
       {tracked.map(t => <article key={t.page+t.data_day}><strong>{path(t.page)}</strong>
-        <p className="field-note">{t.source === 'operator' ? 'Marked updated' : 'Matching copy first seen'} · {t.changed_on}</p>
+        <p className="field-note">{t.source === 'operator' ? 'Marked updated' : t.source === 'autopilot' ? 'Updated by the autopilot' : 'Matching copy first seen'} · {t.changed_on}</p>
         {comparisonLines(t).map(line => <p key={line}>{line}</p>)}</article>)}
     </div>}
   </div>;
