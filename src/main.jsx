@@ -30,7 +30,7 @@ const collectSpeedInsights = !uncounted && import.meta.env.PROD && /^(www\.)?cre
 
 // The seller landing page (credabilia.app root and /sell) is a simple page: it loads on its own, without the ~700 KB marketplace code that every other page needs.
 const isSellRoute = (isSellHost(window.location.hostname) && window.location.pathname === '/') || window.location.pathname === '/sell';
-// Where the founder video's QR code, the /yt link and the YouTube ad land: the same light loading, with a photo picker instead of a sign-in box.
+// "Two ways to sell". YouTube visitors were sent here 12/16 to 12/18 and now open the home page (vercel.json): the same light loading, with a photo picker instead of a sign-in box.
 const isStartRoute = /^\/sell\/start\/?$/.test(window.location.pathname);
 const Page = React.lazy(() => isStartRoute ? import('./StartPage.jsx').then(module => ({ default: module.StartPage })) : isSellRoute ? import('./SellPage.jsx').then(module => ({ default: module.SellPage })) : import('./App.jsx'));
 

@@ -2,7 +2,19 @@
   "redirects": [
     {
       "source": "/yt",
-      "destination": "/sell/start?utm_source=youtube&utm_medium=video&utm_campaign=founder_ad_qr",
+      "destination": "/?utm_source=youtube&utm_medium=video&utm_campaign=founder_ad_qr",
+      "permanent": false
+    },
+    {
+      "source": "/sell/start",
+      "has": [
+        {
+          "type": "query",
+          "key": "utm_medium",
+          "value": "paid_video"
+        }
+      ],
+      "destination": "/",
       "permanent": false
     },
     {

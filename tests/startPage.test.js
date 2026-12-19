@@ -53,10 +53,14 @@ test('photos waiting for an account are kept for a day, and the right page opens
   assert.ok(app.includes(`sessionStorage.getItem('${JOIN_MANAGED_KEY}')`) && app.includes("readWaiting('list')") && handled.includes("readWaiting('managed')"));
 });
 
-test('the start page loads without the marketplace code, and the /yt link and QR code land on it', () => {
+test('the start page loads without the marketplace code, and YouTube visitors go to the home page instead', () => {
   const main = read('../src/main.jsx');
   assert.ok(main.includes("import('./StartPage.jsx')"));
   assert.ok(!/from '\.\/(App|service)\.jsx?'/.test(page), 'the sign-in code loads only when it is needed');
   assert.ok(read('../vite.config.js').includes('indexOf("/sell/start")'));
-  assert.ok(JSON.parse(read('../vercel.json')).redirects.find(r => r.source === '/yt').destination.startsWith('/sell/start?utm_source=youtube'));
+  // Since 2026-12-18 the QR code, the /yt link and the paid ads (whose address is /sell/start?...&utm_medium=paid_video) open the home page: 91 landings on this page brought no sign-up.
+  const { redirects } = JSON.parse(read('../vercel.json'));
+  assert.ok(redirects.find(r => r.source === '/yt').destination.startsWith('/?utm_source=youtube'));
+  const paid = redirects.find(r => r.source === '/sell/start');
+  assert.deepEqual([paid.has, paid.destination, paid.permanent], [[{ type: 'query', key: 'utm_medium', value: 'paid_video' }], '/', false]);
 });

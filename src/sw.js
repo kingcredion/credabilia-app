@@ -7,7 +7,7 @@ import { registerRoute, NavigationRoute } from 'workbox-routing';
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), {
   // Pages the server writes, and short links it redirects (/yt is the YouTube link; see vercel.json and retiredUrls.js). Without these the installed app shell answers in their place.
-  denylist: [/^\/kingdom(?:\.html$|\/|\?|$)/, /^\/autograph(?:\/|\?|$)/, /^\/certificate\/[a-z0-9-]/, /^\/(?:yt|kingcredion|founding|home|refundpolicy)\/?$/i],
+  denylist: [/^\/kingdom(?:\.html$|\/|\?|$)/, /^\/autograph(?:\/|\?|$)/, /^\/certificate\/[a-z0-9-]/, /^\/(?:yt|kingcredion|founding|home|refundpolicy)\/?$/i, /^\/sell\/start\/?$/],
 }));
 
 // registerType:'autoUpdate' (vite.config.js) only actually updates anyone if the new worker
