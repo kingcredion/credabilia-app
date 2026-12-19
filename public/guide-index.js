@@ -6,12 +6,16 @@
     if (!az || !tools) return;
     var sections = [].slice.call(az.querySelectorAll('section')), links = [].slice.call(az.querySelectorAll('nav a'));
     var search = tools.querySelector('input'), buttons = [].slice.call(tools.querySelectorAll('button')), status = document.getElementById('people-count');
-    var group = '', waiting = false;
+    var group = '', waiting = false, picked = '';
     var plain = function (text) { return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); };
     var mark = function () {
       waiting = false;
       var open = sections.filter(function (s) { return !s.hidden; }), now = open[0];
       open.forEach(function (s) { if (s.getBoundingClientRect().top <= 80) now = s; });
+      // The page can end before the last letters reach the top: there, light the letter that was tapped, or the last one.
+      if (open.length && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+        now = open.filter(function (s) { var top = s.getBoundingClientRect().top; return s.id === picked && top >= 0 && top < innerHeight; })[0] || open[open.length - 1];
+      }
       links.forEach(function (a) { if (now && a.hash === '#' + now.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     };
     var later = function () { if (!waiting) { waiting = true; requestAnimationFrame(mark); } };
@@ -32,6 +36,7 @@
       status.textContent = total ? total + (total === 1 ? ' guide' : ' guides') : 'No guide for that name yet. We add new ones often.';
       mark();
     };
+    links.forEach(function (a) { a.addEventListener('click', function () { picked = a.hash.slice(1); later(); }); });
     search.addEventListener('input', filter);
     buttons.forEach(function (b) {
       b.addEventListener('click', function () {
