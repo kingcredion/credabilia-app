@@ -1,7 +1,7 @@
 // "What is a signed baseball worth?" and the like: one page per kind of item, built only from the real, sourced sales already in the autograph guides
-// (src/signerGuides.js). Nothing here is a new price: each sale is sorted by the first object its description names, then summed up per signer, with a link to the
+// (content/signer-guides). Nothing here is a new price: each sale is sorted by the first object its description names, then summed up per signer, with a link to the
 // guide that holds the sale and its source. Written for searches like "signed baseball value", "signed jersey worth" and "are autographed photos worth anything".
-import { SIGNERS, signerPath } from './signerGuides.js';
+import { signerPath } from './signerGuides.js';
 import { SPORT_RINGS } from './guideNeighbors.js';
 import { SITE, escapeHtml, safeHttps, breadcrumb, page } from './guideShell.js';
 
@@ -44,7 +44,7 @@ const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
 const quantile = (sorted, q) => { const i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); };
 
 // Every priced sale of one kind, with its signer.
-export function salesOf(kind, signers = SIGNERS) {
+export function salesOf(kind, signers) {
   const out = [];
   for (const s of signers) for (const sale of s.sales || []) {
     const value = dollars(sale.price);
@@ -107,7 +107,7 @@ export const ITEM_PAGES = [
 
 const table = rows => `<table><thead><tr><th>Signer</th><th>Sales</th><th>Middle price</th><th>Range</th></tr></thead><tbody>${rows}</tbody></table>`;
 
-export function itemValuePage(p, signers = SIGNERS) {
+export function itemValuePage(p, signers) {
   const sales = salesOf(p.kind, signers);
   const values = sales.map(s => s.value).sort((a, b) => a - b);
   const bySigner = new Map();
@@ -147,10 +147,10 @@ ${table(signerRows.map(r => `<tr><td><a href="${signerPath(r.signer.slug)}">${es
 }
 
 // The newest review date of any guide: these pages change whenever a guide does.
-export const latest = (signers = SIGNERS) => signers.map(s => s.reviewed).filter(Boolean).sort().pop() || '';
+export const latest = (signers) => signers.map(s => s.reviewed).filter(Boolean).sort().pop() || '';
 
 // The numbers behind "How much is an autograph worth?" on /autograph: every priced sale in every guide.
-export function allSalesSummary(signers = SIGNERS) {
+export function allSalesSummary(signers) {
   const values = [];
   for (const s of signers) for (const sale of s.sales || []) { const v = dollars(sale.price); if (v && !BUNDLE.test(sale.item || '')) values.push(v); }
   values.sort((a, b) => a - b);

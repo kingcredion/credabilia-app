@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ITEM_PAGES, itemValuePage, kindOf, salesOf, dollars, allSalesSummary } from '../src/itemValues.js';
 import { ARTICLES, articlePage } from '../src/autographArticles.js';
-import { SIGNERS } from '../src/signerGuides.js';
+import { SIGNERS } from './signers.js';
 import { EXTRA_PAGES, signersIndexPage } from '../api/autograph.js';
 import { sitemapUrls } from '../middleware.js';
 
@@ -24,8 +24,8 @@ test('a sale counts as the first object its description names, and only when it 
 
 test('every item page is a complete, indexable page with real numbers', () => {
   for (const p of ITEM_PAGES) {
-    const html = itemValuePage(p);
-    assert.ok(salesOf(p.kind).length >= 20, p.slug);
+    const html = itemValuePage(p, SIGNERS);
+    assert.ok(salesOf(p.kind, SIGNERS).length >= 20, p.slug);
     assert.ok(html.includes(`<link rel="canonical" href="https://credabilia.com/autograph/${p.slug}">`));
     assert.ok(!/noindex|undefined|NaN|\[object/.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), p.slug);
     assert.match(html, /"@type":"FAQPage"/);
@@ -35,12 +35,12 @@ test('every item page is a complete, indexable page with real numbers', () => {
 test('the extra pages never clash with a signer, and all are in the sitemap', () => {
   const signerSlugs = new Set(SIGNERS.map(s => s.slug));
   for (const e of EXTRA_PAGES) assert.ok(!signerSlugs.has(e.slug), e.slug);
-  const locs = sitemapUrls({}).map(u => u.loc);
+  const locs = sitemapUrls({ signer_guides: SIGNERS }).map(u => u.loc);
   for (const e of EXTRA_PAGES) assert.ok(locs.includes(`https://credabilia.com/autograph/${e.slug}`), e.slug);
 });
 
 test('the guide index answers "how much is an autograph worth" from the real sales', () => {
-  const html = signersIndexPage(), sum = allSalesSummary();
+  const html = signersIndexPage(SIGNERS), sum = allSalesSummary(SIGNERS);
   assert.ok(sum.n > 1000);
   assert.match(html, /<h1>How much is an autograph worth\?<\/h1>/);
   for (const p of ITEM_PAGES) assert.ok(html.includes(`href="/autograph/${p.slug}"`));
@@ -58,7 +58,7 @@ test('every article cites real pages and renders cleanly', () => {
 
 test('every guide link shows the wide logo when it is shared', async () => {
   const { existsSync } = await import('node:fs');
-  for (const html of [signersIndexPage(), itemValuePage(ITEM_PAGES[0]), articlePage(ARTICLES[0])]) {
+  for (const html of [signersIndexPage(SIGNERS), itemValuePage(ITEM_PAGES[0], SIGNERS), articlePage(ARTICLES[0])]) {
     const img = html.match(/<meta property="og:image" content="https:\/\/credabilia\.com([^"]+)">/)[1];
     assert.ok(existsSync(new URL('../public' + img, import.meta.url)), img);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);

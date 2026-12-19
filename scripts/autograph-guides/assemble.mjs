@@ -1,5 +1,6 @@
-// Checks every researched guide in ./guides against the site's rules and writes the good ones into a batch file.
-// Usage: node assemble.mjs <batch number>   (writes src/signerGuidesBatch<n>.js; then add it to SIGNERS in src/signerGuides.js).
+// Checks every researched guide in ./guides against the site's rules and writes the good ones to content/signer-guides, one file each.
+// Usage: node assemble.mjs   (a guide that is already there keeps its place in the order; a new one goes last). Add new sports names to src/guideNeighbors.js.
+// After the site is deployed the database copies them within the hour (sync_signer_guides; run it twice by hand to copy at once).
 // Each JSON also needs "group": "Sports", "Music" or "Movies and TV" (and "band": true for a group act).
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
@@ -18,9 +19,9 @@ for (const file of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
   for (const url of cited) { if (!https(url)) problems.push('not https: ' + url); else if (!s.titles[url]) problems.push('no title: ' + url); }
   if (problems.length) bad.push([file, [...new Set(problems)]]); else good.push(s);
 }
-const n = Number(process.argv[2]);
-if (!(n > 3)) throw new Error('Give the batch number (4 or higher): earlier batches are already written.');
-const out = new URL(`../../src/signerGuidesBatch${n}.js`, import.meta.url);
-writeFileSync(out, `// Researched autograph guides, same shape and rules as signerGuides.js.\nexport const BATCH${n}_SIGNERS = ` + JSON.stringify(good, null, 2) + ';\n');
+const out = new URL('../../content/signer-guides/', import.meta.url);
+const placed = new Map(readdirSync(out).map(f => JSON.parse(readFileSync(new URL(f, out), 'utf8'))).map(g => [g.slug, g.position]));
+let last = Math.max(0, ...placed.values());
+for (const { position, ...s } of good) writeFileSync(new URL(s.slug + '.json', out), JSON.stringify({ position: placed.get(s.slug) ?? ++last, ...s }, null, 1) + '\n');
 console.log('written', good.length, good.map(s => `${s.slug}(${s.sales.length} sales, issuers ${s.issuers.join('/')})`).join(', '));
 for (const [file, problems] of bad) console.log('NOT written', file, problems.slice(0, 8));

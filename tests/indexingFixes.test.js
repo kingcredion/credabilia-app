@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { signerPage } from '../api/autograph.js';
 import { guidePage, GUIDES } from '../api/certificate-guide.js';
-import { SIGNERS } from '../src/signerGuides.js';
+import { SIGNERS } from './signers.js';
 import { guideRing } from '../src/guideNeighbors.js';
 import { redirectTarget } from '../src/retiredUrls.js';
 import { STATIC_PAGES } from '../src/seoText.js';
@@ -18,7 +18,7 @@ test('every guide links to others of its kind and is linked from as many, never 
     for (const x of ring) { assert.equal(x.group || 'Sports', s.group || 'Sports'); linkedFrom.set(x.slug, (linkedFrom.get(x.slug) || 0) + 1); }
   }
   for (const s of SIGNERS) assert.ok(linkedFrom.get(s.slug) >= 2, s.slug);
-  const mantle = signerPage(SIGNERS.find(s => s.slug === 'mickey-mantle'));
+  const mantle = signerPage(SIGNERS.find(s => s.slug === 'mickey-mantle'), { signers: SIGNERS });
   assert.match(mantle, /<h2>More autograph guides<\/h2>/);
   assert.match(mantle, /<a href="\/autograph\/ted-williams">Ted Williams autograph value<\/a>/);
 });

@@ -3,7 +3,7 @@
 // answer under the question is built here, from the sales the guide already lists, each with its source. These same rules run twice: when the autopilot
 // asks what it may change (api/seo-check.js) and again every time a guide is shown (api/autograph.js), so nothing stored in the database can put an
 // unchecked claim on a page. The autopilot cannot change this file.
-import { SIGNERS, signerPath } from './signerGuides.js';
+import { signerPath } from './signerGuides.js';
 
 const LIMITS = { title: [15, 65], description: [60, 165] };
 // Letters, spaces and plain punctuation only: no digits, currency signs, markup, links or addresses.
@@ -101,7 +101,7 @@ export function focusAnswer(signer, key) {
   };
 }
 
-export const signerForPage = page => { const m = /^\/autograph\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(page || ''); return m ? SIGNERS.find(s => s.slug === m[1]) || null : null; };
+export const slugOfPage = page => /^\/autograph\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(page || '')?.[1] || null;
 const defaultTitle = s => s.title || `${s.name} Autograph Value: What It's Worth & How to Check It`;
 
 // What of a proposed change these rules accept, and why the rest was turned down. A hand-written opening (s.answer) is never replaced.
@@ -132,9 +132,8 @@ export function withOverride(signer, stored) {
 }
 
 // The autopilot's question: what may I change on this page? `query` (the search phrase behind the suggestion) and `hint` (the suggested edit, in words)
-// only ever pick a kind of item from the list above.
-export function checkProposal({ page, title, description, query, hint } = {}) {
-  const signer = signerForPage(page);
+// only ever pick a kind of item from the list above. `signer` is the guide at that address, or null.
+export function checkProposal({ page, title, description, query, hint } = {}, signer = null) {
   if (!signer) return { page: plainText(page).slice(0, 200), known: false, accepted: {}, rejected: {} };
   const { accepted, rejected } = reviewOverride(signer, { title, description, focus: focusFor(query) || focusFor(title) || focusFor(hint) });
   return { page: signerPath(signer.slug), known: true, accepted, rejected, current: { title: defaultTitle(signer), description: signer.description || '', opening: !!signer.answer } };

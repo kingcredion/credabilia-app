@@ -3,7 +3,7 @@ import { CATEGORIES } from './src/domain.js';
 import { DETAIL_FIELDS } from './src/listingDetails.js';
 import { categoryFromSlug, categoryPath } from './src/seoRoutes.js';
 import { GUIDE_LIST, guidePath } from './src/certificateGuides.js';
-import { SIGNERS, signerPath } from './src/signerGuides.js';
+import { signerPath, createGuideStore } from './src/signerGuides.js';
 import { ITEM_PAGES, latest } from './src/itemValues.js';
 import { ARTICLE_DATA } from './src/autographArticleData.js';
 import { shorten, listingSeo, issuerName, SITE_NAME, HOME_DESCRIPTION, HOME_ABOUT, STATIC_PAGES, CATEGORY_INTRO, categoryDescription } from './src/seoText.js';
@@ -83,6 +83,9 @@ const kingdomSitemapData = () => cached('kingdom_sitemap_entries', async () => {
     return res.ok ? await res.json() : null;
   } catch { return null; }
 });
+// The autograph guides (signer_guides), dated by their last review. Without them the rest of the sitemap still goes out, uncached, so they are back on the next read.
+const signerGuides = async () => { try { return await createGuideStore({ url: SUPABASE_URL, key: SUPABASE_KEY }).list(); } catch { return null; } };
+const signerSitemapData = () => cached('signer_sitemap_entries', signerGuides);
 const podcastEpisodes = () => cached('podcast_episodes_list', () => callRpc('podcast_episodes_list', {}));
 const listingIndex = (category = null, limit = 60, exclude = null) => cached(`index|${category}|${limit}|${exclude}`, () => callRpc('seo_listing_index', { p_category: category, p_limit: limit, p_exclude: exclude }));
 
@@ -317,10 +320,11 @@ export function sitemapUrls(data, origin = SITE_ORIGIN) {
   urls.push({ loc: `${origin}/certificate/guides` });
   for (const g of GUIDE_LIST) urls.push({ loc: `${origin}${guidePath(g.slug)}` });
   // The autograph guides (api/autograph.js), dated by their last review.
-  if (SIGNERS.length) urls.push({ loc: `${origin}/autograph` });
-  for (const s of SIGNERS) urls.push({ loc: `${origin}${signerPath(s.slug)}`, lastmod: s.reviewed });
+  const signers = Array.isArray(data?.signer_guides) ? data.signer_guides : [];
+  urls.push({ loc: `${origin}/autograph` });
+  for (const s of signers) urls.push({ loc: `${origin}${signerPath(s.slug)}`, lastmod: s.reviewed });
   // The item price pages (built from every guide, so dated by the newest one) and the how-to articles, also under /autograph/.
-  for (const p of ITEM_PAGES) urls.push({ loc: `${origin}${signerPath(p.slug)}`, lastmod: latest() });
+  for (const p of ITEM_PAGES) urls.push({ loc: `${origin}${signerPath(p.slug)}`, lastmod: latest(signers) });
   for (const a of ARTICLE_DATA) urls.push({ loc: `${origin}${signerPath(a.slug)}`, lastmod: a.reviewed });
   for (const c of data?.categories || []) if (c.count > 0 && CATEGORIES.includes(c.category)) urls.push({ loc: `${origin}${categoryPath(c.category)}`, lastmod: day(c.lastmod) });
   for (const item of data?.listings || []) urls.push({ loc: `${origin}/item/${item.id}`, lastmod: day(item.updated_at || item.created_at) });
@@ -353,7 +357,7 @@ export function buildSitemapFiles(data, origin = SITE_ORIGIN, limit = SITEMAP_UR
   const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` + names.map(n => `  <sitemap>\n    <loc>${escapeHtml(`${origin}/sitemaps/${n}`)}</loc>\n  </sitemap>`).join('\n') + '\n</sitemapindex>\n';
   return { index, files };
 }
-const xmlResponse = (xml, status = 200) => new Response(xml, { status, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+const xmlResponse = (xml, status = 200, cache = 'public, max-age=3600') => new Response(xml, { status, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': cache } });
 
 // Google Merchant Center product feed (RSS 2.0 + the g: namespace Google requires). Every item here is one-of-a-kind seller-owned memorabilia, so identifier_exists is always false and
 // brand/mpn/gtin are deliberately omitted -- submitting those (or leaving identifier_exists at its true default) gets items disapproved for claiming a barcode/brand they don't have.
@@ -409,11 +413,11 @@ export default async function middleware(request) {
   if (url.pathname === '/sitemap.xml' || url.pathname.startsWith('/sitemaps/')) {
     const data = await sitemapData();
     if (!data) return new Response('Sitemap temporarily unavailable', { status: 503, headers: { 'retry-after': '300', 'cache-control': 'no-store' } });
-    const [episodes, stories] = await Promise.all([podcastSitemapData(), kingdomSitemapData()]);
-    const built = buildSitemapFiles({ ...data, podcast_episodes: episodes || [], kingdom_articles: stories || [] }, SITE_ORIGIN);
-    if (url.pathname === '/sitemap.xml') return xmlResponse(built.index || built.files.main);
+    const [episodes, stories, signers] = await Promise.all([podcastSitemapData(), kingdomSitemapData(), signerSitemapData()]), cache = signers ? undefined : 'no-store';
+    const built = buildSitemapFiles({ ...data, podcast_episodes: episodes || [], kingdom_articles: stories || [], signer_guides: signers || [] }, SITE_ORIGIN);
+    if (url.pathname === '/sitemap.xml') return xmlResponse(built.index || built.files.main, 200, cache);
     const name = url.pathname.slice('/sitemaps/'.length);
-    return built.files[name] ? xmlResponse(built.files[name]) : new Response('Not found', { status: 404 });
+    return built.files[name] ? xmlResponse(built.files[name], 200, cache) : new Response('Not found', { status: 404 });
   }
   if (url.pathname === '/products.xml') {
     const xml = await buildMerchantFeed(url.origin);

@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SIGNERS } from '../src/signerGuides.js';
-import { FOCUSES, checkProposal, checkWording, focusAnswer, focusFor, focusSales, reviewOverride, signerForPage, withOverride } from '../src/seoOverrides.js';
+import { SIGNERS, guideRows } from './signers.js';
+import { FOCUSES, checkProposal, checkWording, focusAnswer, focusFor, focusSales, reviewOverride, slugOfPage, withOverride } from '../src/seoOverrides.js';
 import { signerPage, sourcesOf, createHandler as guideHandler } from '../api/autograph.js';
-import seoCheck from '../api/seo-check.js';
+import { createHandler as checkHandler } from '../api/seo-check.js';
 import { judge, styleOf } from '../supabase/functions/seo-autopilot/judge.js';
 import { createHandler } from '../supabase/functions/seo-autopilot/handler.js';
 
@@ -83,8 +83,8 @@ test('the guide page reads its stored change and survives a missing one', async 
   const page = async rows => {
     let html = '';
     const res = { setHeader() {}, end(body) { html = body; } };
-    const fetcher = async url => ({ ok: true, json: async () => url.includes('seo_page_overrides') ? rows : [] });
-    await guideHandler({ env: () => 'x', fetcher })({ query: { signer: 'stephen-curry' } }, res);
+    const fetcher = async url => ({ ok: true, json: async () => guideRows(url) || (url.includes('seo_page_overrides') ? rows : []) });
+    await guideHandler({ env: () => 'https://x.test', fetcher })({ query: { signer: 'stephen-curry' } }, res);
     return html;
   };
   assert.match(await page([{ title: 'How Much Is a Stephen Curry Autograph Worth?', description: null, focus: null }]), /<title>How Much Is a Stephen Curry Autograph Worth\? \| Credabilia<\/title>/);
@@ -92,15 +92,17 @@ test('the guide page reads its stored change and survives a missing one', async 
   assert.match(await page([{ title: 'Curry autographs from $1', description: null, focus: null }]), /<title>Stephen Curry Autograph Value: What It&#39;s Worth/);
 });
 
-test('the check endpoint answers what may change and nothing else', () => {
-  const call = (method, body) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } }; seoCheck({ method, body }, res); return res; };
-  const good = JSON.parse(call('POST', { page: '/autograph/stephen-curry', title: 'Stephen Curry Signed Jersey and Autograph Values', description: '', query: 'how much is a signed curry jersey worth' }).body);
+test('the check endpoint answers what may change and nothing else', async () => {
+  const read = async url => ({ ok: true, json: async () => guideRows(url) }), down = async () => { throw new Error('down'); };
+  const call = async (method, body, fetcher = read) => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } }; await checkHandler({ env: () => 'https://x.test', fetcher })({ method, body }, res); return res; };
+  const good = JSON.parse((await call('POST', { page: '/autograph/stephen-curry', title: 'Stephen Curry Signed Jersey and Autograph Values', description: '', query: 'how much is a signed curry jersey worth' })).body);
   assert.deepEqual(good.accepted, { title: 'Stephen Curry Signed Jersey and Autograph Values', focus: 'jersey' });
-  assert.equal(JSON.parse(call('POST', { page: '/sell', title: 'x' }).body).known, false);
-  assert.equal(call('GET').statusCode, 405); assert.equal(call('POST', 'not json').statusCode, 400);
-  assert.deepEqual(checkProposal({ page: '/autograph/wayne-gretzky', title: 'Wayne Gretzky Autograph Value by Item and Grade', hint: 'Add a section about what an autographed card is worth.' }).accepted,
+  assert.equal(JSON.parse((await call('POST', { page: '/sell', title: 'x' })).body).known, false);
+  assert.equal((await call('GET')).statusCode, 405); assert.equal((await call('POST', 'not json')).statusCode, 400);
+  assert.equal((await call('POST', { page: '/autograph/stephen-curry', title: 'x' }, down)).statusCode, 503, 'an outage is not "no such guide"');
+  assert.deepEqual(checkProposal({ page: '/autograph/wayne-gretzky', title: 'Wayne Gretzky Autograph Value by Item and Grade', hint: 'Add a section about what an autographed card is worth.' }, SIGNERS.find(s => s.slug === 'wayne-gretzky')).accepted,
     { title: 'Wayne Gretzky Autograph Value by Item and Grade', focus: 'card' });
-  assert.equal(signerForPage('/autograph/../admin'), null);
+  assert.equal(slugOfPage('/autograph/../admin'), null);
 });
 
 test('a change is judged beside the guides nobody touched, and only on proof', () => {

@@ -2,11 +2,11 @@
 // public.kingdom_articles so a story that passes the automatic source check is live without a rebuild.
 // Hand-built stories (static_page rows, e.g. the Lennon article) keep their own HTML file and only
 // appear in the archive list; vercel.json routes their addresses to those files.
-import { SIGNERS, signerPath } from '../src/signerGuides.js';
+import { signerPath, createGuideStore } from '../src/signerGuides.js';
 import { neighbors } from '../src/guideNeighbors.js';
 const SITE = 'https://credabilia.com';
 // The autograph guides for people a story is about: any guide whose signer is named in the story's title.
-export const guidesFor = title => SIGNERS.filter(s => s.match.some(name => String(title || '').toLowerCase().includes(name.toLowerCase())));
+export const guidesFor = (title, signers) => signers.filter(s => (s.match || []).some(name => String(title || '').toLowerCase().includes(name.toLowerCase())));
 const STYLE = `*{box-sizing:border-box}body{margin:0;background:#f9f7ee;color:#19342e;font:18px/1.6 system-ui,sans-serif}header{background:#0b2923;color:#faf5de;border-bottom:3px solid #bd9754}header div,main{max-width:52rem;margin:auto;padding:2rem clamp(1.25rem,5vw,3rem)}header a{color:#f2d193;font-weight:650}h1,h2{font-family:Georgia,serif;line-height:1.1;text-wrap:balance}h1{font-size:clamp(2.6rem,7vw,4.6rem);margin:2rem 0 1rem}h2{font-size:clamp(1.6rem,4vw,2.35rem);margin:.55rem 0}article{padding:1.5rem 0;border-bottom:1px solid #d0c7ad}time{color:#53665c;font-size:.9rem}h2 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}p{margin:.7rem 0}`;
 const STORY_STYLE = `*{box-sizing:border-box}body{margin:0;background:#faf8f1;color:#192f2b;font:18px/1.65 system-ui,sans-serif}header{background:#0b2923;padding:1rem max(6vw,calc((100vw - 46rem)/2));border-bottom:3px solid #cda85d}header a{color:#f5dd9d;text-decoration:none;font-weight:700}main{max-width:46rem;margin:auto;padding:3rem 1.3rem 5rem}h1,h2{font-family:Georgia,serif;line-height:1.1;text-wrap:balance}h1{font-size:clamp(2.4rem,7vw,3.8rem);margin:.6rem 0 1.4rem}h2{font-size:clamp(1.45rem,4vw,1.9rem);margin:2.2rem 0 .4rem}small,small a,.note{color:#53665c}a{color:#1d5a4c}p a{white-space:nowrap}.note{font-size:.9rem;border-top:1px solid #d6ccb0;margin-top:3rem;padding-top:1rem}`;
 
@@ -72,7 +72,7 @@ ${body}
 
 // A story with videos shows them under its title: full videos first, then Shorts, at most three.
 // It ends with the two stories on either side of it by date (the newest and oldest meet), so every story is linked from others and not only from the archive.
-export function storyPage(story, videos = [], stories = []) {
+export function storyPage(story, videos = [], stories = [], signers = []) {
   const more = neighbors(story, (Array.isArray(stories) ? stories : []).filter(s => s?.slug && s.title), 2);
   const clips = usableVideos(videos).sort((a, b) => (a.is_short - b.is_short) || String(a.published_at).localeCompare(String(b.published_at))).slice(0, 3);
   const watch = clips.length ? `<div class="yt-row" aria-label="Watch the video">${clips.map(v => videoFigure(v, escapeHtml(v.title))).join('')}</div>` : '';
@@ -96,7 +96,7 @@ export function storyPage(story, videos = [], stories = []) {
 <h1>${escapeHtml(story.title)}</h1>
 ${watch}${sections}
 <p class="note">Source links appear alongside each paragraph.${clips.length ? ` More videos on <a href="/kingdom/videos">The Memorabilia Kingdom videos page</a>.` : ''}</p>
-${guidesFor(story.title).map(g => `<p><a href="${signerPath(g.slug)}">What a ${escapeHtml(g.name)} autograph is worth, and how to check one &rarr;</a></p>`).join('')}
+${guidesFor(story.title, signers).map(g => `<p><a href="${signerPath(g.slug)}">What a ${escapeHtml(g.name)} autograph is worth, and how to check one &rarr;</a></p>`).join('')}
 ${more.length ? `<h2>More stories</h2><ul>${more.map(s => `<li><a href="/kingdom/${escapeHtml(s.slug)}">${escapeHtml(s.title)}</a></li>`).join('')}</ul>` : ''}
 </article></main>${MARKET_FOOTER}${clips.length ? PLAY_SCRIPT : ''}</body></html>\n`;
 }
@@ -106,6 +106,7 @@ const NOT_FOUND = `<!doctype html><html lang="en"><head><meta charset="utf-8"><m
 export function createHandler({ env, fetcher = fetch }) {
   const supabaseUrl = env('VITE_SUPABASE_URL'), key = env('VITE_SUPABASE_PUBLISHABLE_KEY');
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
+  const guides = createGuideStore({ url: supabaseUrl, key, fetcher });
   const send = (res, status, html, cache) => { res.statusCode = status; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', cache); res.end(html); };
   return async (req, res) => {
     const raw = Array.isArray(req.query?.slug) ? req.query.slug[0] : req.query?.slug;
@@ -131,15 +132,16 @@ export function createHandler({ env, fetcher = fetch }) {
         if (!r.ok) throw Error('videos ' + r.status);
         return send(res, 200, videosPage(await r.json(), new Map((Array.isArray(titles) ? titles : []).map(s => [s.slug, s.title]))), 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400');
       }
-      const [r, videos, stories] = await Promise.all([
+      const [r, videos, stories, signers] = await Promise.all([
         fetcher(`${supabaseUrl}/rest/v1/kingdom_articles?select=slug,title,description,published_on,sections&static_page=eq.false&slug=eq.${raw}`, { headers }),
         optional(`youtube_videos?select=video_id,title,description,published_at,is_short&story_slug=eq.${raw}&order=published_at.asc&limit=6`),
         optional('kingdom_articles?select=slug,title&order=published_on.desc,created_at.desc'),
+        guides.list().catch(() => []),
       ]);
       if (!r.ok) throw Error('story ' + r.status);
       const [story] = await r.json();
       if (!story) return send(res, 404, NOT_FOUND, 'public, max-age=60, s-maxage=60');
-      return send(res, 200, storyPage(story, videos, stories), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
+      return send(res, 200, storyPage(story, videos, stories, signers), 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400');
     } catch (error) {
       console.error('kingdom failed', error?.message);
       return send(res, 503, NOT_FOUND.replace('Story not found', 'The Kingdom is briefly unavailable'), 'no-store');

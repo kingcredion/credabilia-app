@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { signerPage, signersIndexPage, sourcesOf, createHandler } from '../api/autograph.js';
-import { SIGNERS, signerPath } from '../src/signerGuides.js';
+import { signerPath } from '../src/signerGuides.js';
+import { SIGNERS, guideRows } from './signers.js';
 import { GUIDE_LIST } from '../src/certificateGuides.js';
 import { guidesFor } from '../api/kingdom.js';
 import { sitemapUrls } from '../middleware.js';
@@ -64,7 +65,7 @@ test('a guide can open with the question searchers ask, split its sales into lik
     'magic-johnson': ['Magic Johnson Autograph and Signed Jersey Values', 'How much is a signed Magic Johnson jersey worth?', ['Signed jersey, no game use mentioned', 'Signed jerseys worn in games', 'Signed photos, basketballs and signatures', 'Signed together with other stars'], 'larry-bird'],
   };
   for (const [slug, [title, heading, groups, link]] of Object.entries(expect)) {
-    const s = by(slug), html = signerPage(s);
+    const s = by(slug), html = signerPage(s, { signers: SIGNERS });
     assert.ok(html.includes(`<title>${title} | Credabilia</title>`), `${slug} title`);
     assert.ok(html.includes(`<meta name="description" content="${s.description}">`), `${slug} description`);
     // The question and its answer come first, before the biography and the sales table.
@@ -78,7 +79,7 @@ test('a guide can open with the question searchers ask, split its sales into lik
     assert.equal((html.match(/<table>/g) || []).length, groups.length, `${slug}: one table per group`);
     if (link) assert.ok(html.includes(`href="/autograph/${link}"`), `${slug} links ${link}`);
   }
-  assert.ok(signerPage(by('babe-ruth')).includes('href="/autograph/mickey-mantle">Mickey Mantle autograph values</a>'));
+  assert.ok(signerPage(by('babe-ruth'), { signers: SIGNERS }).includes('href="/autograph/mickey-mantle">Mickey Mantle autograph values</a>'));
   // The answer paragraphs only restate prices that the sales and ranges already carry.
   for (const slug of Object.keys(expect)) {
     const s = by(slug), known = [...s.sales.map(x => x.price), ...s.ranges.map(x => x.range)].join(' ');
@@ -112,9 +113,9 @@ test('the Ali and Ledger guides answer "is it real?" near the top and group ever
 });
 
 test('the index lists every guide; the handler serves guides, 404s unknown ones and survives failed reads', async () => {
-  const index = signersIndexPage();
+  const index = signersIndexPage(SIGNERS);
   for (const s of SIGNERS) assert.ok(index.includes(`href="${signerPath(s.slug)}"`), s.slug);
-  const handler = createHandler({ env: () => 'x', fetcher: async () => { throw new Error('down'); } });
+  const handler = createHandler({ env: () => 'https://x.test', fetcher: async url => { const rows = guideRows(url); if (rows) return { ok: true, json: async () => rows }; throw new Error('down'); } });
   assert.equal((await run(handler)).statusCode, 200);
   const ali = await run(handler, 'muhammad-ali');
   assert.equal(ali.statusCode, 200);
@@ -122,11 +123,15 @@ test('the index lists every guide; the handler serves guides, 404s unknown ones 
   const missing = await run(handler, 'nobody');
   assert.equal(missing.statusCode, 404);
   assert.match(missing.body, /noindex/);
+  // When the guides themselves cannot be read, the answer is "try again later", never "does not exist".
+  const down = createHandler({ env: () => 'https://x.test', fetcher: async () => { throw new Error('down'); } });
+  for (const at of [undefined, 'muhammad-ali', 'signed-baseball-value']) { const res = await run(down, at); assert.equal(res.statusCode, 503); assert.equal(res.headers['Cache-Control'], 'no-store'); assert.equal(res.headers['Retry-After'], '300'); assert.match(res.body, /briefly unavailable/); }
+  assert.equal((await run(down, 'how-to-tell-if-an-autograph-is-real')).statusCode, 200, 'an article needs no guide');
 });
 
 test('the handler searches listings, stories and videos by the signer\'s names', async () => {
   const asked = [];
-  const handler = createHandler({ env: () => 'x', fetcher: async url => { asked.push(decodeURIComponent(url)); return { ok: true, json: async () => [] }; } });
+  const handler = createHandler({ env: () => 'https://x.test', fetcher: async url => { const rows = guideRows(url); if (!rows) asked.push(decodeURIComponent(url)); return { ok: true, json: async () => rows || [] }; } });
   await run(handler, 'muhammad-ali');
   // Three searches by name, then the guide's own stored search wording (src/seoOverrides.js).
   assert.equal(asked.length, 4);
@@ -135,12 +140,12 @@ test('the handler searches listings, stories and videos by the signer\'s names',
 });
 
 test('stories link to the matching guide, guides are routed before the app, reserved and in the sitemap', () => {
-  assert.deepEqual(guidesFor('One Babe Ruth Ball Is in the Smithsonian').map(g => g.slug), ['babe-ruth']);
-  assert.deepEqual(guidesFor("Space Jam at 30: What Michael Jordan's Signature Sells For, Plus Kobe Bryant's Jersey").map(g => g.slug).sort(), ['kobe-bryant', 'michael-jordan']);
-  assert.deepEqual(guidesFor('A story about nobody famous'), []);
+  assert.deepEqual(guidesFor('One Babe Ruth Ball Is in the Smithsonian', SIGNERS).map(g => g.slug), ['babe-ruth']);
+  assert.deepEqual(guidesFor("Space Jam at 30: What Michael Jordan's Signature Sells For, Plus Kobe Bryant's Jersey", SIGNERS).map(g => g.slug).sort(), ['kobe-bryant', 'michael-jordan']);
+  assert.deepEqual(guidesFor('A story about nobody famous', SIGNERS), []);
   const sources = vercel.rewrites.map(r => r.source);
   assert.ok(sources.indexOf('/autograph/:signer([a-z0-9-]+)') < sources.indexOf('/(.*)'));
-  const locs = sitemapUrls({}).map(u => u.loc);
+  const locs = sitemapUrls({ signer_guides: SIGNERS }).map(u => u.loc);
   assert.ok(locs.includes('https://credabilia.com/autograph'));
   assert.ok(locs.includes('https://credabilia.com/autograph/mike-tyson'));
 });
@@ -156,14 +161,14 @@ test("the site footer links the guides, and the service worker lets the server a
   const served = path => rules.some(r => r.test(path));
   for (const path of ["/autograph", "/autograph/babe-ruth", "/certificate/guides", "/certificate/psa", "/kingdom"]) assert.ok(served(path), path);
   for (const path of ["/", "/certificate", "/certificate?number=1", "/autographs", "/podcast"]) assert.ok(!served(path), path);
-  assert.match(signersIndexPage(), /<header><a class="logo" href="\/"><img src="\/brand\/credabilia-logo/);
+  assert.match(signersIndexPage(SIGNERS), /<header><a class="logo" href="\/"><img src="\/brand\/credabilia-logo/);
 });
 
 test("every signer is findable by safe names, grouped on the index, and worded correctly", async () => {
   const { searchable } = await import("../api/autograph.js");
   for (const s of SIGNERS) assert.ok(s.match.length && s.match.every(searchable), s.slug + " " + JSON.stringify(s.match));
   assert.ok(!searchable("CR7") && !searchable("2Pac") && !searchable("**"));
-  const index = signersIndexPage();
+  const index = signersIndexPage(SIGNERS);
   for (const heading of ["Sports", "Music", "Movies and TV"]) assert.ok(index.includes(`<button type="button" data-group="${heading}"`) && index.includes(`<li data-group="${heading}">`), heading);
   assert.match(signerPage(SIGNERS.find(s => s.slug === "elvis-presley")), /What an Elvis Presley autograph sells for/);
   assert.match(signerPage(SIGNERS.find(s => s.slug === "the-beatles")), /How to check a Beatles autograph/);

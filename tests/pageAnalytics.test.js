@@ -9,14 +9,14 @@ import { trackItemListed } from '../src/analytics.js';
 import { storyPage, archivePage, videosPage } from '../api/kingdom.js';
 import { signerPage, signersIndexPage } from '../api/autograph.js';
 import { guidePage, GUIDES } from '../api/certificate-guide.js';
-import { SIGNERS } from '../src/signerGuides.js';
+import { SIGNERS } from './signers.js';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const TAG = '<script src="/page-analytics.js" defer></script>';
 
 test('every page the server writes carries the Analytics tag once', async () => {
   const story = { slug: 'a', title: 'A', description: 'd', published_on: '2026-12-01', sections: [] };
-  const pages = { story: storyPage(story), archive: archivePage([story]), videos: videosPage([]), signer: signerPage(SIGNERS[0]), index: signersIndexPage(), guide: guidePage(Object.values(GUIDES)[0]), lennon: await read('public/kingdom/john-lennon-guitar.html') };
+  const pages = { story: storyPage(story), archive: archivePage([story]), videos: videosPage([]), signer: signerPage(SIGNERS[0]), index: signersIndexPage(SIGNERS), guide: guidePage(Object.values(GUIDES)[0]), lennon: await read('public/kingdom/john-lennon-guitar.html') };
   for (const [name, html] of Object.entries(pages)) assert.equal(html.split(TAG).length, 2, name);
 });
 

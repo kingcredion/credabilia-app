@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { enrichPages } from '../supabase/functions/seo-daily-brief/pages.js';
 import { signerPage } from '../api/autograph.js';
-import { SIGNERS } from '../src/signerGuides.js';
+import { SIGNERS } from './signers.js';
 
 const site = 'https://credabilia.com';
 const rows = paths => paths.map(path => ({ page: site + path }));

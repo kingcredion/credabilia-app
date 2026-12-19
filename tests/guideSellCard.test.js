@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { signerPage, signersIndexPage, EXTRA_PAGES, createHandler } from '../api/autograph.js';
 import { guidePage, GUIDES } from '../api/certificate-guide.js';
-import { SIGNERS } from '../src/signerGuides.js';
+import { SIGNERS, guideRows } from './signers.js';
 
 const count = (html, text) => html.split(text).length - 1;
 
@@ -20,20 +20,20 @@ test('every signer guide asks "Have one?" right after its price summary, long be
   assert.ok(named('elvis-presley').includes('<strong>Have an Elvis Presley autograph?</strong>'));
   const card = html => html.match(/id="sell-card"[\s\S]*?<strong>(.*?)<\/strong>/)[1];
   assert.equal(card(named('tom-hanks')), 'Have a Tom Hanks autograph?');
-  assert.equal(card(EXTRA_PAGES.find(p => p.slug === 'signed-baseball-value').render()), 'Have a signed baseball to sell?');
+  assert.equal(card(EXTRA_PAGES.find(p => p.slug === 'signed-baseball-value').render(SIGNERS)), 'Have a signed baseball to sell?');
   assert.equal(card(guidePage(Object.values(GUIDES).find(g => g.id === 'psa'))), 'Selling something with a PSA/DNA certificate?');
-  assert.equal(card(signersIndexPage()), 'Have something signed to sell?');
+  assert.equal(card(signersIndexPage(SIGNERS)), 'Have something signed to sell?');
   assert.ok(named('the-beatles').includes('<strong>Have a Beatles autograph?</strong>'));
 });
 
 test('the floating card is on every guide, hidden until its script shows it, and never on a missing page', async () => {
-  for (const html of [signersIndexPage(), guidePage(Object.values(GUIDES)[0]), ...EXTRA_PAGES.map(p => p.render())]) {
+  for (const html of [signersIndexPage(SIGNERS), guidePage(Object.values(GUIDES)[0]), ...EXTRA_PAGES.map(p => p.render(SIGNERS))]) {
     assert.equal(count(html, '<aside class="sell-card" id="sell-card" aria-label="Sell yours" hidden>'), 1);
     assert.equal(count(html, '<script src="/guide-cta.js" defer></script>'), 1);
     assert.ok(html.includes('aria-label="Close"'));
   }
   const res = { setHeader() {}, end(body) { this.body = body; } };
-  await createHandler({ env: () => '', fetcher: async () => ({ ok: false }) })({ query: { signer: 'nobody-here' } }, res);
+  await createHandler({ env: () => 'https://x.test', fetcher: async url => ({ ok: true, json: async () => guideRows(url) || [] }) })({ query: { signer: 'nobody-here' } }, res);
   assert.equal(res.statusCode, 404);
   assert.ok(!res.body.includes('id="sell-card"') && !res.body.includes('guide-cta.js'));
 });

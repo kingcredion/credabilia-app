@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { fileUnder, byLastName } from '../src/signerOrder.js';
-import { SIGNERS, signerPath } from '../src/signerGuides.js';
+import { signerPath } from '../src/signerGuides.js';
+import { SIGNERS } from './signers.js';
 import { signersIndexPage } from '../api/autograph.js';
 
 test('people are filed the way collectors look them up', () => {
@@ -16,7 +17,7 @@ test('people are filed the way collectors look them up', () => {
 });
 
 test('the list shows everyone once, in order, and every letter in the strip leads to a section', () => {
-  const html = signersIndexPage(), list = html.slice(html.indexOf('id="people-list"'));
+  const html = signersIndexPage(SIGNERS), list = html.slice(html.indexOf('id="people-list"'));
   const places = byLastName(SIGNERS).flatMap(l => l.signers).map(({ signer }) => list.indexOf('href="' + signerPath(signer.slug) + '"'));
   assert.equal(places.length, SIGNERS.length);
   assert.ok(places.every((p, i) => p > 0 && (i === 0 || p > places[i - 1])));
