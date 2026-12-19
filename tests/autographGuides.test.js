@@ -164,7 +164,7 @@ test("every signer is findable by safe names, grouped on the index, and worded c
   for (const s of SIGNERS) assert.ok(s.match.length && s.match.every(searchable), s.slug + " " + JSON.stringify(s.match));
   assert.ok(!searchable("CR7") && !searchable("2Pac") && !searchable("**"));
   const index = signersIndexPage();
-  for (const heading of ["Sports", "Music", "Movies and TV"]) assert.match(index, new RegExp("<h2>" + heading + "</h2>"));
+  for (const heading of ["Sports", "Music", "Movies and TV"]) assert.ok(index.includes(`<button type="button" data-group="${heading}"`) && index.includes(`<li data-group="${heading}">`), heading);
   assert.match(signerPage(SIGNERS.find(s => s.slug === "elvis-presley")), /What an Elvis Presley autograph sells for/);
   assert.match(signerPage(SIGNERS.find(s => s.slug === "the-beatles")), /How to check a Beatles autograph/);
 });

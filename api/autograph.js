@@ -6,10 +6,11 @@ import { SIGNERS, signerPath } from '../src/signerGuides.js';
 import { guideRing } from '../src/guideNeighbors.js';
 import { guideFor } from '../src/certificateGuides.js';
 import { ISSUERS } from '../src/certificates.js';
-import { SITE, escapeHtml, safeHttps, breadcrumb, page, sendHtml } from '../src/guideShell.js';
+import { SITE, escapeHtml, safeHttps, breadcrumb, page, sellBox, sendHtml } from '../src/guideShell.js';
 import { ITEM_PAGES, itemValuePage, allSalesSummary } from '../src/itemValues.js';
 import { ARTICLES, articlePage } from '../src/autographArticles.js';
 import { withOverride } from '../src/seoOverrides.js';
+import { byLastName } from '../src/signerOrder.js';
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/, STORY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/, LISTING_ID = /^[0-9a-f-]{36}$/i;
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -38,7 +39,8 @@ const salesTables = sales => {
 export function signerPage(s, { listings = [], stories = [], videos = [] } = {}) {
   const path = signerPath(s.slug);
   // "an Elvis Presley autograph", "a Beatles autograph".
-  const short = s.name.replace(/^The /, ''), one = `${/^[AEIOU]/.test(short) ? 'an' : 'a'} ${escapeHtml(short)}`;
+  const short = s.name.replace(/^The /, ''), an = /^[AEIOU]/.test(short) ? 'an' : 'a', one = `${an} ${escapeHtml(short)}`;
+  const have = `Have ${an} ${short} autograph?`;
   const title = `${s.title || `${s.name} Autograph Value: What It's Worth & How to Check It`} | Credabilia`;
   const description = s.description || `What ${/^[AEIOU]/.test(short) ? 'an' : 'a'} ${short} autograph sells for, why, what makes one worth more, and how to check one is real, with real sale prices and sources.`;
   const items = listings.filter(l => LISTING_ID.test(l?.id || '') && l.title).slice(0, 8);
@@ -55,10 +57,11 @@ export function signerPage(s, { listings = [], stories = [], videos = [] } = {})
   const body = `<small><a href="/autograph">Autograph guides</a></small>
 <h1>${escapeHtml(s.name)} autographs: what they're worth and how to check one</h1>
 ${opening}
+${sellBox(have)}
 ${check}
 <h2>What ${one} autograph sells for</h2>
 <p>Real sales, from everyday pieces to records. Prices include the buyer's premium where the source says so.</p>
-${salesTables(s.sales)}
+<div class="sales">${salesTables(s.sales)}</div>
 ${s.ranges?.length ? `<h2>Typical prices by item</h2><ul>${s.ranges.map(r => `<li><strong>${escapeHtml(r.type)}:</strong> ${escapeHtml(r.range)}. ${escapeHtml(r.basis)}${cite(r.url)}</li>`).join('')}</ul>` : ''}
 <p class="note">These are past sales and published prices, not an appraisal. What one item is worth depends on the item itself, its condition and its authentication.</p>
 <h2>Why: how rare they are</h2>
@@ -80,7 +83,7 @@ ${more.length ? `<h2>More autograph guides</h2><ul>${more.map(x => `<li><a href=
 <h2>Sources</h2>
 <ol class="sources">${sourcesOf(s).map(x => `<li>${safeHttps(x.url) ? `<a href="${escapeHtml(safeHttps(x.url))}" rel="noopener nofollow">${escapeHtml(x.title)}</a>` : escapeHtml(x.title)}</li>`).join('')}</ol>
 <p class="note">Last reviewed ${escapeHtml(s.reviewed)}. Found something wrong or out of date? Email support@credabilia.com.</p>`;
-  return page({ title, description, path, body, jsonLd: [
+  return page({ title, description, path, body, have, jsonLd: [
     { '@context': 'https://schema.org', '@type': 'Article', headline: `${s.name} autographs: what they're worth and how to check one`, description, dateModified: s.reviewed, url: SITE + path,
       about: { '@type': s.band ? 'MusicGroup' : 'Person', name: s.name, ...(safeHttps(s.wikipedia) ? { sameAs: safeHttps(s.wikipedia) } : {}) }, publisher: { '@type': 'Organization', name: 'Credabilia', url: SITE } },
     breadcrumb([['Home', SITE + '/'], ['Autograph guides', SITE + '/autograph'], [s.name, SITE + path]]),
@@ -90,6 +93,19 @@ ${more.length ? `<h2>More autograph guides</h2><ul>${more.map(x => `<li><a href=
 // The pages under /autograph/ that are not about one signer: the item price pages and the how-to articles. Their slugs never clash with a signer's.
 export const EXTRA_PAGES = [...ITEM_PAGES.map(p => ({ slug: p.slug, heading: p.heading, render: () => itemValuePage(p) })), ...ARTICLES.map(a => ({ slug: a.slug, heading: a.heading, render: () => articlePage(a) }))];
 
+// The A to Z list of people: filed by last name, the letter you are in stays at the top while you scroll, and a strip of letters down the side jumps to each one.
+const GROUPS = ['Sports', 'Music', 'Movies and TV', 'Books and art'];
+const AZ_STYLE = `<style>.az-tools input{width:100%;font:inherit;padding:.7rem 1rem;border:2px solid #cda85d;border-radius:12px;background:#fff;color:#192f2b}.az-kinds{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 .4rem}.az-kinds button{font:inherit;font-size:.95rem;padding:.45rem .95rem;border:1px solid #cda85d;border-radius:999px;background:#fff;color:#0b2923;cursor:pointer}.az-kinds button[aria-pressed=true]{background:#0b2923;color:#faf5de}
+.az{display:grid;grid-template-columns:minmax(0,1fr) 2rem;gap:.6rem}.az h3{position:sticky;top:0;z-index:2;margin:0;padding:.35rem 0;background:#faf8f1;border-bottom:2px solid #cda85d;font:700 1.5rem/1.2 Georgia,serif;color:#0b2923}.az section{scroll-margin-top:0}.az ul{list-style:none;margin:0 0 1.2rem;padding:0}.az li{margin:0;padding:.65rem 0;border-bottom:1px solid #e2d9c2;line-height:1.4}.az li a{display:block;font-size:1.1rem;text-decoration:none}.az li a b{font-weight:800}.az li span{font-size:.92rem;color:#53665c}.az [hidden],.az-tools[hidden]{display:none}
+.az nav{position:sticky;top:.5rem;align-self:start;display:flex;flex-direction:column;height:min(calc(100vh - 7.5rem),40rem)}.az nav a{flex:1;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;text-decoration:none;border-radius:8px}.az nav a[aria-current]{background:#0b2923;color:#f0cf7a}.az nav a.is-empty{visibility:hidden}</style>`;
+const peopleList = () => {
+  const letters = byLastName(SIGNERS), id = letter => `people-${letter === '#' ? '0' : letter.toLowerCase()}`;
+  return `${AZ_STYLE}<div class="az-tools" id="people-tools" hidden><input type="search" aria-label="Find a person" placeholder="Find a person" autocomplete="off"><div class="az-kinds" role="group" aria-label="Show"><button type="button" data-group="" aria-pressed="true">Everyone</button>${GROUPS.map(g => `<button type="button" data-group="${escapeHtml(g)}" aria-pressed="false">${escapeHtml(g)}</button>`).join('')}</div></div>
+<p class="note" id="people-count" role="status">${SIGNERS.length} guides</p>
+<div class="az" id="people-list"><div>${letters.map(({ letter, signers }) => `<section id="${id(letter)}"><h3>${letter}</h3><ul>${signers.map(({ signer: s, before, last }) => `<li data-group="${escapeHtml(s.group || 'Sports')}"><a href="${signerPath(s.slug)}">${escapeHtml(before)}<b>${escapeHtml(last)}</b></a><span>${escapeHtml(s.teaser[0].toUpperCase() + s.teaser.slice(1))}</span></li>`).join('')}</ul></section>`).join('')}</div>
+<nav aria-label="Jump to a letter">${letters.map(({ letter }) => `<a href="#${id(letter)}">${letter}</a>`).join('')}</nav></div><script src="/guide-index.js" defer></script>`;
+};
+
 export function signersIndexPage() {
   const sum = allSalesSummary(), f = sum.fmt;
   const title = 'How Much Is an Autograph Worth? Real Prices for Famous Signatures | Credabilia';
@@ -98,6 +114,7 @@ export function signersIndexPage() {
   const articles = ARTICLES.map(a => `<li><a href="${signerPath(a.slug)}">${escapeHtml(a.heading)}</a></li>`).join('');
   const body = `<h1>How much is an autograph worth?</h1>
 <div class="box"><p><strong>Short answer:</strong> ${escapeHtml(answer)}</p><p class="note">Every price in these guides is a real sale with its source. Some include the auction's buyer's premium and some do not.</p></div>
+<p><a class="cta" href="#people">Find a person, A to Z</a></p>
 <h2>What decides the price</h2>
 <ol class="steps">
 <li><strong>Who signed it.</strong> Demand for the person, and how many of their signatures exist. Stars who signed little, or died young, sell for more.</li>
@@ -109,9 +126,9 @@ export function signersIndexPage() {
 <h2>Prices by item</h2>
 <ul>${ITEM_PAGES.map(p => `<li><a href="${signerPath(p.slug)}">${escapeHtml(p.heading)}</a></li>`).join('')}</ul>
 ${articles ? `<h2>Is it real?</h2><ul>${articles}<li><a href="/certificate/guides">How to verify a certificate from PSA/DNA, JSA, Beckett and others</a></li></ul>` : ''}
-<h2>Autograph values by person</h2>
-<p>What each person's autograph really sells for, why some are rare, and how to check one before you buy.</p>
-${['Sports', 'Music', 'Movies and TV', 'Books and art'].map(group => ({ group, list: SIGNERS.filter(s => (s.group || 'Sports') === group) })).filter(x => x.list.length).map(({ group, list }) => `<h2>${group}</h2><ul>${list.map(s => `<li><a href="${signerPath(s.slug)}"><strong>${escapeHtml(s.name)}</strong></a>: ${escapeHtml(s.teaser)}</li>`).join('')}</ul>`).join('')}
+<h2 id="people">Autograph values by person, A to Z</h2>
+<p>What each person's autograph really sells for, why some are rare, and how to check one before you buy. Listed by last name.</p>
+${peopleList()}
 <p>Selling one? See <a href="/sell/where-to-sell-sports-memorabilia">where to sell sports memorabilia</a>, or list it on Credabilia and pay a fee only when it sells.</p>
 <p><a class="cta" href="/">Browse the marketplace</a><a class="cta" href="/sell">Sell your memorabilia</a></p>`;
   return page({ title, description, path: '/autograph', body, jsonLd: [

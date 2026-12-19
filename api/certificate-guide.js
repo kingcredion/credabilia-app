@@ -70,7 +70,7 @@ ${links.length ? `<h2>Official ${escapeHtml(short)} links</h2><ul>${links.map(l 
 <h2>Other certificate guides</h2><ul>${neighbors(g, GUIDES).map(x => `<li><a href="${guidePath(x.slug)}">${escapeHtml(x.short)} certificates</a></li>`).join('')}</ul>
 <p>Want to know what a signature is worth? See the <a href="/autograph">autograph guides</a>.</p>
 <p class="note">Last reviewed ${escapeHtml(reviewed || UPDATED)}. Statements about ${escapeHtml(short)}'s methods are the company's own unless we say otherwise. Found something out of date? Email support@credabilia.com.</p>`;
-  return page({ title, description, path, body, jsonLd: [
+  return page({ title, description, path, body, have: `Selling something with a ${short} certificate?`, jsonLd: [
     { '@context': 'https://schema.org', '@type': 'Article', headline: heading, description, dateModified: reviewed || UPDATED, url: SITE + path, about: { '@type': 'Organization', name: issuer.name, url: safeHttps(issuer.website) || undefined }, publisher: { '@type': 'Organization', name: 'Credabilia', url: SITE } },
     breadcrumb([['Home', SITE + '/'], ['Certificate guides', SITE + '/certificate/guides'], [short, SITE + path]]),
   ] });

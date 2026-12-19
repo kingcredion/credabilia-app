@@ -139,7 +139,7 @@ ${table(signerRows.map(r => `<tr><td><a href="${signerPath(r.signer.slug)}">${es
 <h2>Other item guides</h2>
 <ul>${ITEM_PAGES.filter(x => x.slug !== p.slug).map(x => `<li><a href="${signerPath(x.slug)}">${escapeHtml(x.heading)}</a></li>`).join('')}<li><a href="/autograph">How much is an autograph worth?</a></li></ul>
 <p><a class="cta" href="/">Browse the marketplace</a><a class="cta" href="/sell">Sell your ${escapeHtml(p.noun.replace(/ or .*/, ''))}</a></p>`;
-  return page({ title: `${p.title} | Credabilia`, description, path, body, jsonLd: [
+  return page({ title: `${p.title} | Credabilia`, description, path, body, have: `Have a ${p.noun} to sell?`, jsonLd: [
     { '@context': 'https://schema.org', '@type': 'Article', headline: p.heading, description, url: SITE + path, dateModified: latest(signers), publisher: { '@type': 'Organization', name: 'Credabilia', url: SITE } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: p.heading, acceptedAnswer: { '@type': 'Answer', text: answer } }] },
     breadcrumb([['Home', SITE + '/'], ['Autograph guides', SITE + '/autograph'], [p.heading, SITE + path]]),
