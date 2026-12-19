@@ -2748,7 +2748,7 @@ export const BATCH3_SIGNERS = [
       "jsa",
       "bas"
     ],
-    "reviewed": "2026-12-13",
+    "reviewed": "2026-12-18",
     "wikipedia": "https://en.wikipedia.org/wiki/Heath_Ledger",
     "teaser": "died in 2008, so the supply is fixed; signed Joker photos bring thousands, far more than other signed photos.",
     "description": "Heath Ledger autographs: sales here run from $230 for a signed photo to $10,236 for a signed Joker photo. See what moves the price and how to check one.",
@@ -2894,24 +2894,82 @@ export const BATCH3_SIGNERS = [
         "url": "https://www.autographworld.com/hub/heath-ledger-autographs/0000315246"
       }
     ],
+    "check": {
+      "heading": "How can you tell if a Heath Ledger autograph is real?",
+      "text": "First make sure it is handwritten: tilt the photo under a light, because real ink usually reflects light differently from the printed picture. Then ask the seller for the certificate number and for how, when and where it was signed, and look the number up with the company that issued it. Be most careful with Joker photos. He died about six months before The Dark Knight reached theaters, which left little time to sign one.",
+      "url": "https://www.taminoautographs.com/blogs/autograph-blog/facsimile-autograph-how-to-detect-printed-signatures"
+    },
     "checks": [
       {
+        "group": "Is it handwritten or printed?",
+        "lead": "Tilt it under a light.",
+        "text": "Hold the photo at about 45 degrees. Real ink usually reflects light differently from the printed picture around it. A magnifying glass helps.",
+        "url": "https://www.taminoautographs.com/blogs/autograph-blog/facsimile-autograph-how-to-detect-printed-signatures"
+      },
+      {
+        "group": "Is it handwritten or printed?",
+        "lead": "Look where strokes cross.",
+        "text": "Under strong magnification, ink laid over ink shows a darker double layer. Printing does not.",
+        "url": "https://www.taminoautographs.com/blogs/autograph-blog/facsimile-autograph-how-to-detect-printed-signatures"
+      },
+      {
+        "group": "Is it handwritten or printed?",
+        "lead": "Search for another copy.",
+        "text": "If the same signature sits in exactly the same place on other copies of the photo, it was printed.",
+        "url": "https://www.taminoautographs.com/blogs/autograph-blog/facsimile-autograph-how-to-detect-printed-signatures"
+      },
+      {
+        "group": "Is it handwritten or printed?",
+        "lead": "A personal note helps.",
+        "text": "Signing machines are almost never used for notes like \"To John\". All four Joker photos in the sales above were inscribed. A forger can add a note too, so it is a good sign and not proof.",
+        "url": "https://paulfrasercollectibles.com/blogs/news/how-to-spot-autopen-autographs"
+      },
+      {
+        "group": "What to ask the seller for",
+        "lead": "Clear photos of the whole item.",
+        "text": "eBay makes autograph sellers show a clear photo of the actual item and its certificate. Ask any seller for the same, plus the back and a close-up of the signature taken at an angle to the light.",
+        "url": "https://www.ebay.com/help/policies/prohibited-restricted-items/autographed-items-policy?id=4283"
+      },
+      {
+        "group": "What to ask the seller for",
+        "lead": "The certificate number.",
+        "text": "Look it up with the company that issued it before you pay, and make sure the record describes this photo. Fake letters from real companies exist.",
+        "url": "https://www.si.com/collectibles/inside-the-hobby/the-art-of-authentication"
+      },
+      {
+        "group": "What to ask the seller for",
+        "lead": "How, when and where he signed it.",
+        "text": "A clear history adds weight. RR Auction's 2024 Joker photo was traced to Ledger's limo driver.",
+        "url": "https://www.rrauction.com/auctions/lot-detail/349253907010781-heath-ledger-signed-photograph-as-the-joker/"
+      },
+      {
+        "group": "What to ask the seller for",
+        "lead": "Why it is cheap, if it is.",
+        "text": "A price far below the market is a warning sign. Certified Joker photos sold for $3,858 to $10,236 at RR Auction.",
+        "url": "https://www.si.com/collectibles/inside-the-hobby/the-art-of-authentication"
+      },
+      {
+        "group": "His signature and his certificates",
         "text": "Look for PSA/DNA, JSA or Beckett certification and confirm the number with the authenticator. Major auction lots here carried PSA/DNA or Beckett, and that certification covers the writing only, not added sketches.",
         "url": "https://www.rrauction.com/auctions/lot-detail/350765207290810-heath-ledger-rare-signed-photograph-as-the-joker-big-smile/"
       },
       {
+        "group": "His signature and his certificates",
         "text": "Be very careful with Joker photos. Some collectors argue that most are fake; that is hobbyist opinion rather than measured data, and others dispute it.",
         "url": "https://live.autographmagazine.com/forum/topics/heath-ledger-joker-autographs"
       },
       {
+        "group": "His signature and his certificates",
         "text": "Collectors report that his signature varied, especially late in life, so compare against several documented examples from the same period.",
         "url": "https://live.autographmagazine.com/forum/topics/heath-ledger-signature-study?id=3524372:Topic:265203&page=2"
       },
       {
+        "group": "His signature and his certificates",
         "text": "Do not rely on any certificate alone. In one collector thread, a photo that members judged fake still received a genuine opinion from another authentication firm.",
         "url": "https://live.autographmagazine.com/forum/topics/heath-ledger-signature-study?id=3524372:Topic:265203&page=2"
       },
       {
+        "group": "His signature and his certificates",
         "text": "A dealer's blog notes that signed Ledger items became more common after his death, including posters for a film not yet released in his lifetime.",
         "url": "https://www.paulfrasercollectibles.com/blogs/autographs/sure-sign-how-to-make-sure-your-autographs-are-the-real-deal"
       }
@@ -2924,6 +2982,7 @@ export const BATCH3_SIGNERS = [
       "We could not confirm any sale of a signed check, contract or script."
     ],
     "titles": {
+      "https://www.ebay.com/help/policies/prohibited-restricted-items/autographed-items-policy?id=4283": "eBay: Autographed items policy",
       "https://en.wikipedia.org/wiki/Heath_Ledger": "Wikipedia: Heath Ledger",
       "https://www.rrauction.com/auctions/lot-detail/34266500583861-heath-ledger": "RR Auction: Ledger as the Joker signed photo, lot 861 (2020)",
       "https://www.rrauction.com/auctions/lot-detail/350765207290810-heath-ledger-rare-signed-photograph-as-the-joker-big-smile/": "RR Auction: rare signed Joker photograph, lot 810 (2025)",
@@ -2941,7 +3000,10 @@ export const BATCH3_SIGNERS = [
       "https://propstore.com/product/dark-knight-the-2008/heath-ledger-joker-autographed-photo/": "Prop Store: Heath Ledger Joker autographed photo (2020)",
       "https://live.autographmagazine.com/forum/topics/heath-ledger-joker-autographs": "Autograph Live forum: Heath Ledger Joker autographs",
       "https://live.autographmagazine.com/forum/topics/heath-ledger-signature-study?id=3524372:Topic:265203&page=2": "Autograph Live forum: Heath Ledger signature study",
-      "https://www.paulfrasercollectibles.com/blogs/autographs/sure-sign-how-to-make-sure-your-autographs-are-the-real-deal": "Paul Fraser Collectibles: how to make sure autographs are real"
+      "https://www.paulfrasercollectibles.com/blogs/autographs/sure-sign-how-to-make-sure-your-autographs-are-the-real-deal": "Paul Fraser Collectibles: how to make sure autographs are real",
+      "https://www.taminoautographs.com/blogs/autograph-blog/facsimile-autograph-how-to-detect-printed-signatures": "Tamino Autographs (dealer blog): How to detect printed signatures (2021)",
+      "https://www.si.com/collectibles/inside-the-hobby/the-art-of-authentication": "Sports Illustrated: The art of authentication (2024)",
+      "https://paulfrasercollectibles.com/blogs/news/how-to-spot-autopen-autographs": "Paul Fraser Collectibles (dealer blog): How to spot autopen autographs (2021)"
     },
     "group": "Movies and TV"
   },

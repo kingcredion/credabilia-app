@@ -86,6 +86,31 @@ test('a guide can open with the question searchers ask, split its sales into lik
   }
 });
 
+test('the Ali and Ledger guides answer "is it real?" near the top and group every check below', () => {
+  const by = slug => SIGNERS.find(s => s.slug === slug);
+  const expect = {
+    'muhammad-ali': ['How can you tell if a Muhammad Ali signature is authentic?', ['Look at the signature', 'Check the certificate', 'Check the story and the price']],
+    'heath-ledger': ['How can you tell if a Heath Ledger autograph is real?', ['Is it handwritten or printed?', 'What to ask the seller for', 'His signature and his certificates']],
+  };
+  for (const [slug, [heading, groups]] of Object.entries(expect)) {
+    const s = by(slug), html = signerPage(s), at = html.indexOf(`<h2>${heading}</h2>`);
+    assert.ok(at > 0 && at < html.indexOf('<table>'), slug + ': the answer comes before the sales');
+    assert.ok(html.includes('href="#check"') && html.includes('<h2 id="check">'), slug);
+    assert.deepEqual([...new Set(s.checks.map(c => c.group))], groups);
+    const places = groups.map(g => html.indexOf(`<h3>${g}</h3>`));
+    assert.ok(places.every((p, i) => p > html.indexOf('<h2 id="check">') && (i === 0 || p > places[i - 1])), slug);
+    for (const c of s.checks) { assert.ok(c.lead || slug === 'heath-ledger', c.text); if (c.url) assert.ok(s.titles[c.url], `${slug}: ${c.url} is in the source list`); }
+    assert.ok(s.titles[s.check.url]);
+    // Prices in the checks are ones the sales already carry.
+    const known = s.sales.map(v => v.price);
+    for (const price of [s.check.text, ...s.checks.map(c => c.text)].flatMap(v => v.match(/\$[\d,]*\d/g) || [])) assert.ok(known.includes(price), `${slug}: ${price}`);
+    assert.ok(html.includes('<h2>What we could not confirm</h2>'), slug);
+  }
+  // A guide without these fields is unchanged: one plain list, no extra question.
+  const curry = signerPage(by('stephen-curry'));
+  assert.ok(!curry.includes('href="#check"') && curry.includes('<h2 id="check">How to check a Stephen Curry autograph</h2>\n<ul>'));
+});
+
 test('the index lists every guide; the handler serves guides, 404s unknown ones and survives failed reads', async () => {
   const index = signersIndexPage();
   for (const s of SIGNERS) assert.ok(index.includes(`href="${signerPath(s.slug)}"`), s.slug);

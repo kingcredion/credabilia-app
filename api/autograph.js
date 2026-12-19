@@ -15,12 +15,14 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/, STORY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 // A statement followed by a small link to where it comes from.
 const cite = url => { const href = safeHttps(url); return href ? ` <a class="note" href="${escapeHtml(href)}" rel="noopener nofollow">(${escapeHtml(host(href))})</a>` : ''; };
-const points = items => `<ul>${items.map(p => `<li>${escapeHtml(p.text)}${cite(p.url)}</li>`).join('')}</ul>`;
+const points = items => `<ul>${items.map(p => `<li>${p.lead ? `<strong>${escapeHtml(p.lead)}</strong> ` : ''}${escapeHtml(p.text)}${cite(p.url)}</li>`).join('')}</ul>`;
+// Checks that carry a `group` label ("Is it handwritten or printed?") are listed under it, in the order the groups first appear.
+const checkLists = checks => [...new Set(checks.map(c => c.group || ''))].map(g => `${g ? `<h3>${escapeHtml(g)}</h3>` : ''}${points(checks.filter(c => (c.group || '') === g))}`).join('');
 const money = cents => '$' + (cents / 100).toLocaleString('en-US', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
 
 // Every source a guide cites, once each and in the order it first appears, labelled from the guide's own titles.
 export function sourcesOf(s) {
-  const urls = [s.whoUrl, ...(s.answer?.points || []).map(x => x.url), ...s.sales.map(x => x.url), ...s.ranges.map(x => x.url), ...['rarity', 'factors', 'checks'].flatMap(k => s[k].map(x => x.url))];
+  const urls = [s.whoUrl, ...(s.answer?.points || []).map(x => x.url), s.check?.url, ...s.sales.map(x => x.url), ...s.ranges.map(x => x.url), ...['rarity', 'factors', 'checks'].flatMap(k => s[k].map(x => x.url))];
   return [...new Set(urls.filter(Boolean))].map(url => ({ url, title: s.titles?.[url] || host(url) }));
 }
 
@@ -48,9 +50,12 @@ export function signerPage(s, { listings = [], stories = [], videos = [] } = {})
   const who = `<p>${escapeHtml(s.who)}${cite(s.whoUrl)}</p>`, summary = s.summary ? `<div class="box">${escapeHtml(s.summary)}</div>` : '';
   // A guide can open with the question searchers ask ("How much is a signed glove worth?"), answered from the sales below, before the biography.
   const opening = s.answer ? `<h2>${escapeHtml(s.answer.heading)}</h2>${s.answer.points.map(p => `<p>${escapeHtml(p.text)}${cite(p.url)}</p>`).join('')}${summary}${who}` : `${who}${summary}`;
+  // Guides whose searchers ask whether a signature is real answer that briefly before the prices; every check is further down.
+  const check = s.check ? `<h2>${escapeHtml(s.check.heading)}</h2><p>${escapeHtml(s.check.text)}${cite(s.check.url)}</p><p><a href="#check">See every check, step by step</a></p>` : '';
   const body = `<small><a href="/autograph">Autograph guides</a></small>
 <h1>${escapeHtml(s.name)} autographs: what they're worth and how to check one</h1>
 ${opening}
+${check}
 <h2>What ${one} autograph sells for</h2>
 <p>Real sales, from everyday pieces to records. Prices include the buyer's premium where the source says so.</p>
 ${salesTables(s.sales)}
@@ -60,8 +65,8 @@ ${s.ranges?.length ? `<h2>Typical prices by item</h2><ul>${s.ranges.map(r => `<l
 ${points(s.rarity)}
 <h2>What makes one worth more or less</h2>
 ${points(s.factors)}
-<h2>How to check ${one} autograph</h2>
-${points(s.checks)}
+<h2 id="check">How to check ${one} autograph</h2>
+${checkLists(s.checks)}
 ${issuers.length ? `<p>Certificates you will often see on ${escapeHtml(s.name)} items, and how to check each one: ${issuers.map(x => `<a href="${x.path}">${escapeHtml(x.issuer.name)}</a>`).join(', ')}.</p>` : ''}
 ${related.length ? `<p>Related guides: ${related.map(r => `<a href="${signerPath(r.signer.slug)}">${escapeHtml(r.text)}</a>`).join(', ')}.</p>` : ''}
 <div class="box"><strong>No certificate is a guarantee.</strong> A certificate that checks out shows who gave the opinion, not that the item in your hands is the one they examined. Credabilia does not authenticate items.</div>
