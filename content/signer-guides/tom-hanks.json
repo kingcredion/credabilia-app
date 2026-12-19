@@ -1,0 +1,212 @@
+{
+ "position": 82,
+ "slug": "tom-hanks",
+ "name": "Tom Hanks",
+ "match": [
+  "Tom Hanks"
+ ],
+ "issuers": [
+  "psa",
+  "bas",
+  "jsa"
+ ],
+ "reviewed": "2026-12-15",
+ "wikipedia": "https://en.wikipedia.org/wiki/Tom_Hanks",
+ "teaser": "has signed for crowds and in his own books, so most signed photos sell for a few hundred dollars; signed props and personal letters bring far more.",
+ "description": "Tom Hanks signed photos sold for $125 to $446 at auction; a signed Forrest Gump box of chocolates made $25,000. How to check one with PSA/DNA, Beckett or JSA.",
+ "who": "Tom Hanks, born in 1956, is an American actor and filmmaker who won back-to-back Best Actor Oscars for Philadelphia and Forrest Gump. His other films include Big, Apollo 13, Saving Private Ryan and Cast Away, and he is the voice of Woody in Toy Story.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Tom_Hanks",
+ "summary": "Signed photos sold for $125 to $446 at RR Auction between 2009 and 2024, and a graded signature card made $185. Unusual pieces go much higher: $963 for a handwritten letter, $3,000 for a signed typewriter from his own collection at a charity auction, and $25,000 for a signed Forrest Gump box of chocolates. What was signed matters most, followed by the film shown and who certified the signature.",
+ "sales": [
+  {
+   "item": "Box of chocolates from Forrest Gump, signed by Hanks, bought by Ripley's Believe It or Not!",
+   "price": "$25,000",
+   "when": "Reported February 2023",
+   "where": "Auction, house not named in the news report",
+   "url": "https://irishnews.com/magazine/entertainment/2023/02/14/news/forrest_gump_chocolate_box_sells_for_20_500_in_time_for_valentine_s_day-3057581"
+  },
+  {
+   "item": "Vintage typewriter and case from Hanks's own collection, signed by him, with a signed copy of Uncommon Type",
+   "price": "$3,000",
+   "when": "2018 (year taken from the auction's web address)",
+   "where": "Charity Auctions Today, charity sale, 36 bids",
+   "url": "https://app.charityauctionstoday.com/auctions/2018justiceawards-5731/items/tomhankssignedvintagetypewriterandsignedcopyofuncommontype-119202"
+  },
+  {
+   "item": "Handwritten one-page signed letter on personal letterhead, January 13, 1994, about photos he was donating",
+   "price": "$963",
+   "when": "April 2021",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34417780606682/cat/0"
+  },
+  {
+   "item": "Framed Apollo 13 display with a DVD signed by Hanks, Ron Howard and astronaut James Lovell, plus a Lovell-signed photo",
+   "price": "$625",
+   "when": "June 2015",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/334036404555072/cat/0"
+  },
+  {
+   "item": "Signed 8x10 photo as Captain Miller in Saving Private Ryan, obtained by in-person specialist Mike Wehrmann",
+   "price": "$446",
+   "when": "November 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/349372907030638/cat/0"
+  },
+  {
+   "item": "Splash 8x10 photo signed by Tom Hanks and Daryl Hannah",
+   "price": "$270",
+   "when": "September 2016",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33641440483787/cat/0"
+  },
+  {
+   "item": "Signed 10x8 photo running on the football field in Forrest Gump, Beckett label and certificate",
+   "price": "$250",
+   "when": "August 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348990606970810/cat/6"
+  },
+  {
+   "item": "Signed 10x8 photo at the Zoltar machine in Big, Beckett label and certificate",
+   "price": "$250",
+   "when": "June 2023",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347579906680541/cat/0"
+  },
+  {
+   "item": "Signed 14x12 photo as Forrest Gump, from the John Brennan in-person collection",
+   "price": "$246",
+   "when": "October 2018",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34007210537963/cat/0"
+  },
+  {
+   "item": "Signature on a 5x3 card, sealed and graded Mint 9 by PSA/DNA",
+   "price": "$185",
+   "when": "September 2023",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347548706740765/cat/0"
+  },
+  {
+   "item": "Signed 8x10 photo as Captain Miller in Saving Private Ryan, signed in person",
+   "price": "$164",
+   "when": "June 2009",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/319150703461089/cat/0"
+  },
+  {
+   "item": "Signed 14x11 photo as Paul Edgecomb in The Green Mile, PSA/DNA label and certificate",
+   "price": "$125",
+   "when": "November 2020",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/343624405951002/cat/0"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Signed photos (Hanks alone)",
+   "range": "$125 to $446",
+   "basis": "Six RR Auction results from 2009 to 2024; three of the six landed between $246 and $250.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348990606970810/cat/6"
+  },
+  {
+   "type": "Dealer-sold signed items",
+   "range": "$65 to $95",
+   "basis": "Nine past sales listed on one dealer's page (Autograph World), with no dates or item details; a dealer figure, not an auction result.",
+   "url": "https://www.autographworld.com/hub/tom-hanks-autographs"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "Hanks has signed for crowds in person. One collector's blog describes him working a red carpet line in Boston in March 2008, signing paper, posters, DVD covers and baseballs.",
+   "url": "https://www.autographu.com/?p=3343"
+  },
+  {
+   "text": "Signed copies of his 2017 story collection, Uncommon Type, were sold as a publisher's signed first edition, so a signed book is one of the easier ways to own his autograph.",
+   "url": "https://www.abebooks.co.uk/signed-first-edition/Uncommon-Type-Stories-Tom-Hanks-Alfred/31532777286/bd"
+  },
+  {
+   "text": "Handwritten letters are a different class from photos. In a 1994 letter he said past security problems kept him from answering mail sent to his house; that letter sold for $963 against an estimate of $200 and up.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34417780606682/cat/0"
+  },
+  {
+   "text": "Signed pieces from his own typewriter collection rarely come up in the sales we found. One he donated to a charity auction drew 36 bids and reached $3,000.",
+   "url": "https://app.charityauctionstoday.com/auctions/2018justiceawards-5731/items/tomhankssignedvintagetypewriterandsignedcopyofuncommontype-119202"
+  }
+ ],
+ "factors": [
+  {
+   "text": "A tie to a famous film object changes everything. The signed Forrest Gump box of chocolates made $25,000, while signed Forrest Gump photos made about $250.",
+   "url": "https://irishnews.com/magazine/entertainment/2023/02/14/news/forrest_gump_chocolate_box_sells_for_20_500_in_time_for_valentine_s_day-3057581"
+  },
+  {
+   "text": "A bigger photo does not mean a bigger price. A 14x11 from The Green Mile brought $125, half of what smaller 10x8 photos from Big and Forrest Gump brought.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/343624405951002/cat/0"
+  },
+  {
+   "text": "The same kind of photo can sell far apart. A Saving Private Ryan 8x10 with a named in-person collector and PSA/DNA pre-certification made $446 in 2024; one sold with only the auction house's certificate made $164 in 2009.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/349372907030638/cat/0"
+  },
+  {
+   "text": "Other signers can add value when they belong to the story. An Apollo 13 display signed by Hanks, director Ron Howard and the real astronaut James Lovell made $625.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/334036404555072/cat/0"
+  },
+  {
+   "text": "Film-worn clothing is valued apart from any autograph. An Army uniform Hanks wore in Forrest Gump sold for $20,771 in 2022, and the listing mentions no signature.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/346677106491659/cat/0"
+  }
+ ],
+ "checks": [
+  {
+   "text": "PSA/DNA and Beckett are the names seen most on Hanks photos at RR Auction. Look for a label on the item and a matching certificate, then look the number up on the company's own website.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347579906680541/cat/0"
+  },
+  {
+   "text": "JSA is used too. A signed Cast Away Wilson volleyball offered by Iconic Auctions in 2025 carried a JSA sticker that can be checked on JSA's site.",
+   "url": "https://www.iconicauctions.com/Tom_Hanks_Signed_Official_Cast_Away_Wilson_Volleyb-LOT190261.aspx"
+  },
+  {
+   "text": "Do not reject a signature only because the end looks messy. A collector on the Autograph Live forum noted that the T and H stay fairly consistent while the rest of the name varies a lot, and that signatures done on the move are sloppier. This is one collector's opinion.",
+   "url": "https://live.autographmagazine.com/forum/topics/tom-hanks-autograph"
+  },
+  {
+   "text": "For a signed Uncommon Type, check where the signature sits. One bookseller describes it on a page bound in by the publisher, with a removable signed first edition sticker on the book; a sticker alone proves nothing.",
+   "url": "https://www.abebooks.co.uk/signed-first-edition/Uncommon-Type-Stories-Tom-Hanks-Alfred/31532777286/bd"
+  },
+  {
+   "text": "Read what a pre-certification covers. RR Auction says it applies to the signature and handwriting only, not to added sketches or artwork.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34007210537963/cat/0"
+  }
+ ],
+ "caveats": [
+  "We found no documented forgery, autopen or secretarial case for Tom Hanks on the pages we opened. That is not proof that none exist.",
+  "Heritage Auctions pages could not be opened. A search result pointed to a signed Forrest Gump box of chocolates selling there for a higher price in 2024, but we could not confirm it, so it is not listed as a sale.",
+  "Several RR Auction lots, including a signed 1995 Oscars program and an Apollo 13 and Forrest Gump photo pair, show no final price, so they are left out.",
+  "The $25,000 box of chocolates comes from a news report that does not name the auction house or say whether the price includes a buyer's premium.",
+  "We found no confirmed auction price for a signed copy of Uncommon Type sold on its own, or for a signed Wilson volleyball.",
+  "The notes on how he signs come from one collector's blog and one forum thread, not from a published study of his signature."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Tom_Hanks": "Wikipedia: Tom Hanks",
+  "https://irishnews.com/magazine/entertainment/2023/02/14/news/forrest_gump_chocolate_box_sells_for_20_500_in_time_for_valentine_s_day-3057581": "The Irish News: Forrest Gump chocolate box sells in time for Valentine's Day (2023)",
+  "https://app.charityauctionstoday.com/auctions/2018justiceawards-5731/items/tomhankssignedvintagetypewriterandsignedcopyofuncommontype-119202": "Charity Auctions Today: Tom Hanks Signed Vintage Typewriter and Signed Copy of Uncommon Type (2018)",
+  "https://www.rrauction.com/auctions/lot-detail/li/34417780606682/cat/0": "RR Auction: Tom Hanks handwritten signed letter, 1994 (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/li/334036404555072/cat/0": "RR Auction: Apollo 13 Display Signed by Lovell, Hanks, and Howard (2015)",
+  "https://www.rrauction.com/auctions/lot-detail/li/349372907030638/cat/0": "RR Auction: Tom Hanks Signed Photograph, Saving Private Ryan (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/li/33641440483787/cat/0": "RR Auction: Tom Hanks and Daryl Hannah Signed Photograph (2016)",
+  "https://www.rrauction.com/auctions/lot-detail/li/348990606970810/cat/6": "RR Auction: Tom Hanks Signed Photograph, Forrest Gump (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/li/347579906680541/cat/0": "RR Auction: Tom Hanks Signed Photograph, Big (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/li/34007210537963/cat/0": "RR Auction: Tom Hanks Signed Photograph, Forrest Gump (2018)",
+  "https://www.rrauction.com/auctions/lot-detail/li/347548706740765/cat/0": "RR Auction: Tom Hanks Signature, PSA Mint 9 (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/li/319150703461089/cat/0": "RR Auction: Tom Hanks Signed Photograph, Saving Private Ryan (2009)",
+  "https://www.rrauction.com/auctions/lot-detail/li/343624405951002/cat/0": "RR Auction: Tom Hanks Signed Photograph, The Green Mile (2020)",
+  "https://www.rrauction.com/auctions/lot-detail/li/346677106491659/cat/0": "RR Auction: Tom Hanks Screen-Worn Military Uniform, Forrest Gump (2022)",
+  "https://www.autographworld.com/hub/tom-hanks-autographs": "Autograph World: Tom Hanks autographs (dealer page, undated)",
+  "https://www.autographu.com/?p=3343": "Autograph U: Autograph Adventures, Tom Hanks (collector blog)",
+  "https://www.abebooks.co.uk/signed-first-edition/Uncommon-Type-Stories-Tom-Hanks-Alfred/31532777286/bd": "AbeBooks: Uncommon Type, signed first edition (bookseller listing)",
+  "https://www.iconicauctions.com/Tom_Hanks_Signed_Official_Cast_Away_Wilson_Volleyb-LOT190261.aspx": "Iconic Auctions: Tom Hanks Signed Official Cast Away Wilson Volleyball (2025)",
+  "https://live.autographmagazine.com/forum/topics/tom-hanks-autograph": "Autograph Live: Tom Hanks Autograph forum thread (2017)"
+ },
+ "group": "Movies and TV"
+}

@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/guide-source.js": {
+      "includeFiles": "content/signer-guides/**"
+    }
+  },
   "redirects": [
     {
       "source": "/yt",

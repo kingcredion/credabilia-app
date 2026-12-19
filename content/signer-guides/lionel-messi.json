@@ -1,0 +1,200 @@
+{
+ "position": 34,
+ "slug": "lionel-messi",
+ "name": "Lionel Messi",
+ "match": [
+  "Lionel Messi",
+  "Leo Messi"
+ ],
+ "issuers": [
+  "psa",
+  "bas",
+  "fanatics"
+ ],
+ "reviewed": "2026-12-13",
+ "wikipedia": "https://en.wikipedia.org/wiki/Lionel_Messi",
+ "teaser": "shirt autographs often sell in the hundreds of dollars, while worn pieces and rare signed cards run far higher.",
+ "description": "What a Lionel Messi autograph sells for, from a $220 signed photo to a $549,000 signed card, and how to check one before you buy.",
+ "who": "Lionel Messi is an Argentine forward, born in Rosario in 1987, who played for Barcelona and Paris Saint-Germain before joining Inter Miami in 2023. He has won a record eight Ballon d'Or awards and the 2022 World Cup with Argentina.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Lionel_Messi",
+ "summary": "Signed shirts sold at SCP Auctions in 2025 and 2026 brought $450 to $900, while a signed match-worn shirt and top signed cards reached five and six figures. What the item is, whether he wore it and who vouches for the signature matter most.",
+ "sales": [
+  {
+   "item": "Signed photo, 20 x 16 cm, with no authenticator named on the listing",
+   "price": "$220",
+   "when": "April 2022",
+   "where": "Dynasty Auctions",
+   "url": "https://dynasty-auctions.com/en/items/signed-photo-of-world-soccer-star-lionel-messi/"
+  },
+  {
+   "item": "Signed 2020 Argentina away store-model jersey, PSA/DNA letter",
+   "price": "$450",
+   "when": "May 2026",
+   "where": "SCP Auctions (includes premium)",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-2020-argentina-national-team-away-adidas-jersey-psa-dna-loa-9228694"
+  },
+  {
+   "item": "2015 Leaf Q Silver signed card, graded BGS 7 with a 10 autograph grade",
+   "price": "$838",
+   "when": "February 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345497406291054/cat/0"
+  },
+  {
+   "item": "Signed Barcelona jersey with a Fanatics hologram",
+   "price": "$840",
+   "when": "November 2025",
+   "where": "SCP Auctions (includes premium)",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-fc-barcelona-autographed-jersey---fanatics-authentication-8167667"
+  },
+  {
+   "item": "Signed Argentina jersey with a Fanatics hologram",
+   "price": "$840",
+   "when": "November 2025",
+   "where": "SCP Auctions (includes premium)",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-argentina-national-team-autographed-jersey---fanatics-authentication-8167666"
+  },
+  {
+   "item": "Signed Argentina national team jersey, PSA/DNA letter",
+   "price": "$900",
+   "when": "April 2025",
+   "where": "SCP Auctions (includes premium)",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-argentina-national-team-jersey---psa-dna-loa-7097442"
+  },
+  {
+   "item": "Signed replica 2022 World Cup trophy, Beckett certificate",
+   "price": "$1,020",
+   "when": "July 2025",
+   "where": "SCP Auctions (includes premium)",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-2022-fifa-world-cup-champions-replica-trophy---beckett-auth-7882540"
+  },
+  {
+   "item": "Signed Paris Saint-Germain jersey, not match-worn, from a club benefit sale",
+   "price": "$3,187.50",
+   "when": "September 2022",
+   "where": "Bonhams (includes premium)",
+   "url": "https://www.bonhams.com/auction/27602/lot/1/lionel-messi-a-unique-autographed-paris-saint-germain-jersey/"
+  },
+  {
+   "item": "Match-worn and signed Paris Saint-Germain Chinese New Year jersey with a club letter",
+   "price": "$25,500",
+   "when": "September 2022",
+   "where": "Bonhams (includes premium)",
+   "url": "https://www.bonhams.com/auction/27602/lot/2/lionel-messi-a-unique-game-worn-and-autographed-paris-saint-germain-jersey/"
+  },
+  {
+   "item": "Signed match-worn boots from his record 644th Barcelona goal, sold for charity (GBP 125,000)",
+   "price": "$175,000",
+   "when": "April 2021",
+   "where": "Christie's",
+   "url": "https://global.espn.com/football/story/_/id/37616753/messi-barcelona-scoring-record-boots-sell-175000-auction-benefit-local-children-hospital"
+  },
+  {
+   "item": "2015 Panini Flawless signed card with a boot relic, numbered 10/10, PSA 7 with a PSA/DNA 10 autograph",
+   "price": "$549,000",
+   "when": "May 2026",
+   "where": "Heritage Auctions",
+   "url": "https://www.finebooksmagazine.com/fine-books-news/world-cup-stars-messi-and-yamal-lead-sports-cards-auction"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Signed jerseys, not match-worn",
+   "range": "$450 to $900",
+   "basis": "Four SCP Auctions lots sold between April 2025 and May 2026. A one-off club benefit jersey at Bonhams went higher, at $3,187.50 in 2022.",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-argentina-national-team-jersey---psa-dna-loa-7097442"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "Demand is high and in-person signatures are hard to get, according to one commercial autograph guide, which says forgeries are common as a result.",
+   "url": "https://autographidentifier.net/autographs/lionel-messi"
+  },
+  {
+   "text": "Signed items are still being produced: the memorabilia company Icons says it has worked with Messi for years, and card makers Topps and Panini run their own signings.",
+   "url": "https://www.cardzillo.com/latest-news/so-does-messi-actually-sign-his-own-cards/"
+  },
+  {
+   "text": "Some signed cards are very limited. The Flawless card that sold in 2026 is one of only 10 numbered copies.",
+   "url": "https://talker.news/2026/05/18/ultra-rare-signed-lionel-messi-card-sells-for-more-than-500000/"
+  },
+  {
+   "text": "Signed pieces he actually wore in a known match are a different class from store shirts. The record-goal boots, signed by him and carrying his partner's signature too, were a single charity lot.",
+   "url": "https://euroweeklynews.com/2021/04/30/lionel-messis-football-boots-sell-for-world-record-in-auction/"
+  }
+ ],
+ "factors": [
+  {
+   "text": "Match wear is a big step up. In the same 2022 Bonhams sale, a signed and worn PSG jersey made $25,500 and a signed unworn one made $3,187.50.",
+   "url": "https://www.bonhams.com/auction/27602/lot/2/lionel-messi-a-unique-game-worn-and-autographed-paris-saint-germain-jersey/"
+  },
+  {
+   "text": "A career milestone tied to the item can multiply the price. The boots from his 644th Barcelona goal sold far above their GBP 50,000 to 70,000 estimate.",
+   "url": "https://global.espn.com/football/story/_/id/37616753/messi-barcelona-scoring-record-boots-sell-175000-auction-benefit-local-children-hospital"
+  },
+  {
+   "text": "On cards, the set, the numbering, a relic and the grade drive the value as much as the signature. The $549,000 card combined an on-card autograph, a match-used boot piece and a serial number of 10/10.",
+   "url": "https://www.finebooksmagazine.com/fine-books-news/world-cup-stars-messi-and-yamal-lead-sports-cards-auction"
+  },
+  {
+   "text": "Doubts about a signature can hold a card back even when the maker vouches for it. In 2025 PSA declined to authenticate Messi autographs from several Topps sets.",
+   "url": "https://sports.yahoo.com/article/report-topps-replace-leo-messi-171500964.html"
+  }
+ ],
+ "checks": [
+  {
+   "text": "Do not rely on a card maker's sticker or print run alone. PSA failed to authenticate Messi autographs from at least five Topps sets, and a Topps representative wrote that the Dynasty cards would be remade.",
+   "url": "https://sports.yahoo.com/article/report-topps-replace-leo-messi-171500964.html"
+  },
+  {
+   "text": "Why those cards failed is disputed. A Topps representative said Messi had changed his signing style, and there have also been claims, never verified, that a relative signed some items.",
+   "url": "https://www.slab-z.com/post/are-messi-autographs-authenticity-in-question-again"
+  },
+  {
+   "text": "Sticker autographs, signed apart from the card, have drawn particular doubt. Icons reports that his signing habits have stayed consistent, and no formal finding of fraud has been made.",
+   "url": "https://www.cardzillo.com/latest-news/so-does-messi-actually-sign-his-own-cards/"
+  },
+  {
+   "text": "His usual signature is fast and short, often a stylised M with a trailing line. One commercial guide warns that a slow, fully spelled-out name, a very low price or a seller with stacks of signed shirts are red flags.",
+   "url": "https://autographidentifier.net/autographs/lionel-messi"
+  },
+  {
+   "text": "For a Fanatics item, enter the hologram's two-letter prefix and number on the Fanatics verification page and check that the record matches.",
+   "url": "https://www.fanatics.com/fansecure"
+  },
+  {
+   "text": "For worn and signed pieces, ask for paperwork that ties the item to him, such as the club letter that came with the Bonhams PSG jersey.",
+   "url": "https://www.bonhams.com/auction/27602/lot/2/lionel-messi-a-unique-game-worn-and-autographed-paris-saint-germain-jersey/"
+  }
+ ],
+ "caveats": [
+  "Heritage, Julien's, Goldin, Lelands, Gotta Have Rock and Roll, PSA and Icons pages could not be opened or showed no price, so the everyday shirt prices rest mainly on SCP Auctions.",
+  "The $549,000 card figure comes from news reports that do not say whether it includes premium. One Sports Illustrated roundup dates the sale to 2025 rather than May 2026.",
+  "The boots sold for GBP 125,000. The dollar figure is ESPN's conversion, and other outlets give slightly lower amounts.",
+  "The signature description and red flags come from a commercial website, not from an authenticator. No documented history of how his signature changed over time was confirmed.",
+  "No police or court case about forged Messi autographs was found, and only one signed photo price was confirmed, for an item with no authenticator named.",
+  "PSA/DNA, Beckett and Fanatics appear on the sales listed. No JSA-certified Messi sale was confirmed."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Lionel_Messi": "Wikipedia: Lionel Messi",
+  "https://dynasty-auctions.com/en/items/signed-photo-of-world-soccer-star-lionel-messi/": "Dynasty Auctions: Signed photo of Lionel Messi (2022)",
+  "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-2020-argentina-national-team-away-adidas-jersey-psa-dna-loa-9228694": "SCP Auctions: Signed 2020 Argentina away jersey (2026)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345497406291054/cat/0": "RR Auction: 2015 Leaf Q Silver Messi autograph card (2022)",
+  "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-fc-barcelona-autographed-jersey---fanatics-authentication-8167667": "SCP Auctions: Signed Barcelona jersey (2025)",
+  "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-argentina-national-team-autographed-jersey---fanatics-authentication-8167666": "SCP Auctions: Signed Argentina jersey, Fanatics (2025)",
+  "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-argentina-national-team-jersey---psa-dna-loa-7097442": "SCP Auctions: Signed Argentina jersey, PSA/DNA (2025)",
+  "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/lionel-messi-autographed-2022-fifa-world-cup-champions-replica-trophy---beckett-auth-7882540": "SCP Auctions: Signed World Cup replica trophy (2025)",
+  "https://www.bonhams.com/auction/27602/lot/1/lionel-messi-a-unique-autographed-paris-saint-germain-jersey/": "Bonhams: Autographed Paris Saint-Germain jersey (2022)",
+  "https://www.bonhams.com/auction/27602/lot/2/lionel-messi-a-unique-game-worn-and-autographed-paris-saint-germain-jersey/": "Bonhams: Game-worn and autographed PSG jersey (2022)",
+  "https://global.espn.com/football/story/_/id/37616753/messi-barcelona-scoring-record-boots-sell-175000-auction-benefit-local-children-hospital": "ESPN: Messi's record-goal boots sell at auction (2021)",
+  "https://www.finebooksmagazine.com/fine-books-news/world-cup-stars-messi-and-yamal-lead-sports-cards-auction": "Fine Books & Collections: Messi and Yamal lead card auction (2026)",
+  "https://talker.news/2026/05/18/ultra-rare-signed-lionel-messi-card-sells-for-more-than-500000/": "Talker News: Signed Messi card sells for over $500,000 (2026)",
+  "https://euroweeklynews.com/2021/04/30/lionel-messis-football-boots-sell-for-world-record-in-auction/": "Euro Weekly News: Messi's boots sell for record (2021)",
+  "https://autographidentifier.net/autographs/lionel-messi": "Autograph Identifier: Is a Lionel Messi autograph real?",
+  "https://www.cardzillo.com/latest-news/so-does-messi-actually-sign-his-own-cards/": "Cardzillo: Does Messi actually sign his own cards? (2025)",
+  "https://sports.yahoo.com/article/report-topps-replace-leo-messi-171500964.html": "Yahoo Sports (cllct): Topps to replace Messi autograph cards (2025)",
+  "https://www.slab-z.com/post/are-messi-autographs-authenticity-in-question-again": "SLAB-Z: PSA, Topps and Messi autographs (2025)",
+  "https://www.fanatics.com/fansecure": "Fanatics: Authenticity verification"
+ },
+ "group": "Sports"
+}

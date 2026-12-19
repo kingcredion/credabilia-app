@@ -1,0 +1,305 @@
+{
+ "position": 27,
+ "slug": "elvis-presley",
+ "name": "Elvis Presley",
+ "match": [
+  "Elvis Presley"
+ ],
+ "issuers": [
+  "psa",
+  "jsa"
+ ],
+ "reviewed": "2026-12-13",
+ "wikipedia": "https://en.wikipedia.org/wiki/Elvis_Presley",
+ "teaser": "autographs are widely faked and were often signed by office staff, so who actually held the pen matters most.",
+ "description": "Elvis Presley autographs sold from $1,675 for an album page to $114,660 for the signed Graceland contract. How to spot secretarial, printed and fake signatures.",
+ "who": "Elvis Presley (1935 to 1977) was an American singer and actor known as the King of Rock and Roll. He began recording at Sun Records in 1954 and became a national star on RCA Victor in 1956.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Elvis_Presley",
+ "summary": "In the sales checked here, a signature on a card or album page brought about $1,700 to $3,600 and most signed photos about $1,700 to $8,000, with a rare G.I. Blues portrait at $14,375. Signed contracts run higher, and the first question is always whether Elvis signed it himself rather than a secretary or a printing press.",
+ "sales": [
+  {
+   "item": "1957 contract to buy Graceland, signed by Elvis, his parents and agent Virginia Grant",
+   "price": "$114,660",
+   "when": "August 2021",
+   "where": "PristineAuction.com (includes buyer's premium)",
+   "url": "https://antiquesandauctionnews.net/contract-signed-by-elvis-presley-and-his-parents-for-the-purchase-of-graceland-brings-114660"
+  },
+  {
+   "item": "William Morris Agency contract signed twice by Elvis, also signed by Col. Tom Parker",
+   "price": "$19,456",
+   "when": "June 2026",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/351215407447253-elvis-presley-and-colonel-tom-parker-twice-signed-document-william-morris-agency-contract/"
+  },
+  {
+   "item": "1956 five-year agency contract signed twice by Elvis in fountain pen",
+   "price": "$16,875",
+   "when": "September 2023",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347734406696084/cat/675"
+  },
+  {
+   "item": "11x14 G.I. Blues publicity photo inscribed to his friend Lamar Fike and signed with his initials",
+   "price": "$14,375",
+   "when": "November 2022",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/346544406488203-elvis-presley-signed-oversized-photograph-from-gi-blues/"
+  },
+  {
+   "item": "8x10 studio photo with guitar, signed in ballpoint with no personal inscription",
+   "price": "$7,995",
+   "when": "July 2018",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/339021305302085-elvis-presley-signed-photograph/"
+  },
+  {
+   "item": "1955 Sun publicity photo signed on the back by Elvis and bandmates Scotty Moore, Bill Black and D.J. Fontana",
+   "price": "$7,500",
+   "when": "June 2023",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/347462406673144-elvis-presley-signed-photograph-with-the-blue-moon-boys-1955/"
+  },
+  {
+   "item": "Oversized photo signed and inscribed to a friend in blue ballpoint",
+   "price": "$5,891",
+   "when": "December 2021",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345153506220763-elvis-presley-signed-oversized-photograph/"
+  },
+  {
+   "item": "8x10 Sun promo photo signed on the back, with some staining",
+   "price": "$5,375",
+   "when": "February 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348349606870430-elvis-presley-signed-photograph/"
+  },
+  {
+   "item": "Large poster inscribed in felt tip in 1972, also signed by Col. Tom Parker and Tom Diskin, restored",
+   "price": "$4,425",
+   "when": "November 2020",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/342741005965269-elvis-presley-signed-poster/"
+  },
+  {
+   "item": "Blue Hawaii promotional photo signed and inscribed to a couple",
+   "price": "$4,263",
+   "when": "May 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348263106935127-elvis-presley-signed-blue-hawaii-promotional-photograph/"
+  },
+  {
+   "item": "1956 album signed on the front by Elvis and Natalie Wood, record not included, with repairs",
+   "price": "$3,675",
+   "when": "May 2012",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/324624403871058-elvis-presley-and-natalie-wood/"
+  },
+  {
+   "item": "1956 pencil signature on a small sheet, with separate sheets signed by other musicians",
+   "price": "$3,569",
+   "when": "November 2025",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/350768107290676-elvis-presley-signature-july-27-1956-includes-autographs-of-d-j-fontana-hugh-jarrett-and-members-of-the-blackwood-brothers-and-the-statesmen-quartet/"
+  },
+  {
+   "item": "Color photo signed with a thank-you inscription (the print also carries a facsimile signature)",
+   "price": "$3,409",
+   "when": "March 2019",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/340773105464070-elvis-presley-signed-photograph/"
+  },
+  {
+   "item": "1955 Crossed Hands studio photo, signed, PSA/DNA authentic",
+   "price": "$3,190.80",
+   "when": "April 2023",
+   "where": "SCP Auctions (includes buyer's premium)",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/rare-1955-elvis-presley-autographed-famous-crossed-hands-studio-photo-by-william-speer-psa-dna-authentic-5998370"
+  },
+  {
+   "item": "Ballpoint signature on a small card, with a letter placing it in Nassau in 1969",
+   "price": "$2,839",
+   "when": "July 2023",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/347653506700518-elvis-presley-signature-1969/"
+  },
+  {
+   "item": "Ballpoint signature inside a Las Vegas hotel photo folder",
+   "price": "$2,756",
+   "when": "January 2022",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345386606270730-elvis-presley-signature/"
+  },
+  {
+   "item": "1956 concert souvenir photo album signed in pencil",
+   "price": "$2,289",
+   "when": "November 2022",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/346568606488209-elvis-presley-signed-program/"
+  },
+  {
+   "item": "On Stage (1970) album cover signed on the back, record not included",
+   "price": "$2,271",
+   "when": "May 2014",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/33237090428909-elvis-presley-super-scarce-uninscribed-presley-live-album/"
+  },
+  {
+   "item": "Pencil signature on an album page, with a letter describing a 1955 meeting",
+   "price": "$2,063",
+   "when": "June 2020",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/34294390585697-elvis-presley-signature/"
+  },
+  {
+   "item": "Photo inscribed in green ballpoint, mounted on cardstock, with creasing",
+   "price": "$1,795",
+   "when": "December 2016",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33684750489579/cat/0"
+  },
+  {
+   "item": "Circa 1955 portrait photo signed on the back in blue ballpoint",
+   "price": "$1,704",
+   "when": "June 2016",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/335970904788260/cat/0"
+  },
+  {
+   "item": "Ink signature on an album page",
+   "price": "$1,675",
+   "when": "July 2012",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/32656920389713-elvis-presley-signature/"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Signatures on cards and album pages",
+   "range": "$1,675 to $3,569",
+   "basis": "RR Auction results from 2012 to 2025, such as this 2025 pencil signature; the older ones may not match today's market.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/350768107290676-elvis-presley-signature-july-27-1956-includes-autographs-of-d-j-fontana-hugh-jarrett-and-members-of-the-blackwood-brothers-and-the-statesmen-quartet/"
+  },
+  {
+   "type": "Signed photos",
+   "range": "$1,704 to $7,995, with a rare G.I. Blues portrait at $14,375",
+   "basis": "RR Auction and SCP Auctions results from 2016 to 2024.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/339021305302085-elvis-presley-signed-photograph/"
+  },
+  {
+   "type": "Signed albums",
+   "range": "$2,271 to $3,675",
+   "basis": "Only two RR Auction results, from 2012 and 2014, neither with the record, and one co-signed by Natalie Wood.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/33237090428909-elvis-presley-super-scarce-uninscribed-presley-live-album/"
+  },
+  {
+   "type": "Signed contracts",
+   "range": "$16,875 to $19,456 for agency contracts; $114,660 for the Graceland purchase contract",
+   "basis": "RR Auction results from 2023 and 2026 and a 2021 PristineAuction.com sale of a one-of-a-kind document.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/351215407447253-elvis-presley-and-colonel-tom-parker-twice-signed-document-william-morris-agency-contract/"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "Elvis died in August 1977 at age 42, so there will be no new signatures.",
+   "url": "https://en.wikipedia.org/wiki/Elvis_Presley"
+  },
+  {
+   "text": "In 2012 the authenticator PSA/DNA put Elvis, with the Beatles, at the top of its most-forged list, saying fewer than half of the autographs offered for sale passed as genuine.",
+   "url": "https://www.nbcnews.com/news/elvis-presley-beatles-top-list-most-forged-autographs-1C7761678"
+  },
+  {
+   "text": "His Graceland office signed letters and fan-mail replies for him, so many period items that look official were not signed by Elvis.",
+   "url": "https://www.elvis.com.au/presley/elvis-autographs.shtml"
+  },
+  {
+   "text": "RR Auction has described Elvis as extremely scarce on albums signed without a personal inscription.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/33237090428909-elvis-presley-super-scarce-uninscribed-presley-live-album/"
+  }
+ ],
+ "factors": [
+  {
+   "text": "The type of item matters a great deal: 2012 reporting on PSA/DNA's list put a genuine cut signature around $1,500 and a contract or letter as high as $35,000.",
+   "url": "https://www.spinmagazine.com/2012/12/elvis-presley-beatles-michael-jackson-forged-autographs/"
+  },
+  {
+   "text": "A rare image and a close personal link add a lot, as with the withdrawn G.I. Blues portrait he signed for his friend Lamar Fike.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/346544406488203-elvis-presley-signed-oversized-photograph-from-gi-blues/"
+  },
+  {
+   "text": "Pose and inscription count: RR Auction pointed to the guitar pose and the lack of a personal inscription as strengths of a photo that reached $7,995.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/339021305302085-elvis-presley-signed-photograph/"
+  },
+  {
+   "text": "Check whose signature is really there: an Elvis album signed only by his musicians Scotty Moore and D.J. Fontana sold for $246.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/339456205302087/cat/0"
+  }
+ ],
+ "checks": [
+  {
+   "text": "Ask for a letter from an established authenticator that screens for secretarial signatures; a dealer reference site names PSA/DNA and JSA, which compare against known secretarial examples.",
+   "url": "https://www.autographidentifier.net/autographs/elvis-presley"
+  },
+  {
+   "text": "Look for printed signatures. Some stage scarves carry only a facsimile Elvis autograph in one corner.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/347929006760750-elvis-presley-1974-curved-corner-signature-scarf-attested-as-stage-worn/"
+  },
+  {
+   "text": "Photos and posters can have a printed signature as part of the image, sometimes next to a real one, so confirm which one is in ink on the surface.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/340773105464070-elvis-presley-signed-photograph/"
+  },
+  {
+   "text": "Do not expect identical copies: a collector who has long studied his hand says Elvis almost never signed the same way twice and sometimes ran both names together in one stroke.",
+   "url": "https://backinmemphis.blogspot.com/2016/06/meet-elvis-presley-handwriting-expert.html"
+  },
+  {
+   "text": "His signature changed between the 1950s and 1970s, so the style should fit the date claimed (from a dealer reference site).",
+   "url": "https://www.autographidentifier.net/autographs/elvis-presley"
+  },
+  {
+   "text": "Treat a certificate or backstory as only as good as its source, since certificates can be faked too (from an Elvis records collector site).",
+   "url": "https://www.elvis-atouchofgold.com/fake-elvis-autographs/"
+  }
+ ],
+ "caveats": [
+  "Forgery rates conflict: 2012 news reports say under half of Elvis autographs offered passed PSA/DNA, while fan sites quote 24 percent. PSA's own pages were not opened (the site refused the fetch).",
+  "Heritage, Julien's and Pristine Auction lot pages refused the fetch, so their results are missing apart from the Graceland contract, which comes from a trade news report.",
+  "No Beckett page about Elvis-signed items was opened, so BAS is not listed. RR Auction lots are often pre-certified by REAL (Roger Epperson).",
+  "Signatures from Elvis's Army service in Germany (1958 to 1960) are disputed among collectors; this was seen only in a forum thread and is not used above.",
+  "No signed guitar or baseball sales were confirmed; high guitar prices found in searches are for instruments he owned or played, not autographs.",
+  "Sales span 2012 to 2026, so older figures may not reflect the current market."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Elvis_Presley": "Wikipedia: Elvis Presley",
+  "https://antiquesandauctionnews.net/contract-signed-by-elvis-presley-and-his-parents-for-the-purchase-of-graceland-brings-114660": "Antiques and Auction News: Graceland purchase contract brings $114,660 (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/351215407447253-elvis-presley-and-colonel-tom-parker-twice-signed-document-william-morris-agency-contract/": "RR Auction: Twice-signed William Morris Agency contract (2026)",
+  "https://www.rrauction.com/auctions/lot-detail/li/347734406696084/cat/675": "RR Auction: Twice-signed 1956 agency contract (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/346544406488203-elvis-presley-signed-oversized-photograph-from-gi-blues/": "RR Auction: Signed oversized G.I. Blues photograph (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/339021305302085-elvis-presley-signed-photograph/": "RR Auction: Signed photograph with guitar (2018)",
+  "https://www.rrauction.com/auctions/lot-detail/347462406673144-elvis-presley-signed-photograph-with-the-blue-moon-boys-1955/": "RR Auction: Signed photograph with the Blue Moon Boys (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/345153506220763-elvis-presley-signed-oversized-photograph/": "RR Auction: Signed oversized photograph (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/348349606870430-elvis-presley-signed-photograph/": "RR Auction: Signed Sun promo photograph (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/342741005965269-elvis-presley-signed-poster/": "RR Auction: Elvis Presley signed poster (2020)",
+  "https://www.rrauction.com/auctions/lot-detail/348263106935127-elvis-presley-signed-blue-hawaii-promotional-photograph/": "RR Auction: Signed Blue Hawaii promotional photograph (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/324624403871058-elvis-presley-and-natalie-wood/": "RR Auction: Elvis Presley and Natalie Wood signed album (2012)",
+  "https://www.rrauction.com/auctions/lot-detail/350768107290676-elvis-presley-signature-july-27-1956-includes-autographs-of-d-j-fontana-hugh-jarrett-and-members-of-the-blackwood-brothers-and-the-statesmen-quartet/": "RR Auction: Elvis Presley signature dated July 1956 (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/340773105464070-elvis-presley-signed-photograph/": "RR Auction: Signed and inscribed photograph (2019)",
+  "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/rare-1955-elvis-presley-autographed-famous-crossed-hands-studio-photo-by-william-speer-psa-dna-authentic-5998370": "SCP Auctions: 1955 Crossed Hands signed studio photo (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/347653506700518-elvis-presley-signature-1969/": "RR Auction: Elvis Presley signature, 1969 (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/345386606270730-elvis-presley-signature/": "RR Auction: Signature in a Hotel Sahara folder (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/346568606488209-elvis-presley-signed-program/": "RR Auction: Signed 1956 souvenir photo album (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/33237090428909-elvis-presley-super-scarce-uninscribed-presley-live-album/": "RR Auction: Signed On Stage live album (2014)",
+  "https://www.rrauction.com/auctions/lot-detail/34294390585697-elvis-presley-signature/": "RR Auction: Pencil signature on an album page (2020)",
+  "https://www.rrauction.com/auctions/lot-detail/li/33684750489579/cat/0": "RR Auction: Elvis Presley signed photograph (2016)",
+  "https://www.rrauction.com/auctions/lot-detail/li/335970904788260/cat/0": "RR Auction: Signed circa 1955 photograph (2016)",
+  "https://www.rrauction.com/auctions/lot-detail/32656920389713-elvis-presley-signature/": "RR Auction: Elvis Presley signature on album page (2012)",
+  "https://www.nbcnews.com/news/elvis-presley-beatles-top-list-most-forged-autographs-1C7761678": "NBC News: Elvis and the Beatles top most-forged list (2012)",
+  "https://www.elvis.com.au/presley/elvis-autographs.shtml": "Elvis Australia: Real or fake Elvis autographs",
+  "https://www.spinmagazine.com/2012/12/elvis-presley-beatles-michael-jackson-forged-autographs/": "Spin: Elvis tops forged autograph list (2012)",
+  "https://www.rrauction.com/auctions/lot-detail/li/339456205302087/cat/0": "RR Auction: Album signed by Fontana and Moore (2018)",
+  "https://www.autographidentifier.net/autographs/elvis-presley": "Autograph Identifier: Elvis Presley autograph authentication",
+  "https://www.rrauction.com/auctions/lot-detail/347929006760750-elvis-presley-1974-curved-corner-signature-scarf-attested-as-stage-worn/": "RR Auction: 1974 stage scarf with facsimile autograph (2023)",
+  "https://backinmemphis.blogspot.com/2016/06/meet-elvis-presley-handwriting-expert.html": "Back in Memphis: Elvis handwriting expert Rich Consola (2016)",
+  "https://www.elvis-atouchofgold.com/fake-elvis-autographs/": "Elvis A Touch of Gold: Fake Elvis autographs"
+ },
+ "group": "Music"
+}

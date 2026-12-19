@@ -1,0 +1,269 @@
+{
+ "position": 71,
+ "slug": "john-travolta",
+ "name": "John Travolta",
+ "group": "Movies and TV",
+ "match": [
+  "John Travolta"
+ ],
+ "issuers": [
+  "psa",
+  "jsa",
+  "bas"
+ ],
+ "reviewed": "2026-12-15",
+ "wikipedia": "https://en.wikipedia.org/wiki/John_Travolta",
+ "teaser": "signed photos sell in the low hundreds; pieces shared with co-stars bring more, and mailed replies need extra care.",
+ "description": "John Travolta autographs: signed photos from $125, a Pulp Fiction photo with Uma Thurman at $795, a signed Grease poster at $64,000. What to check before you buy.",
+ "who": "John Travolta, born in Englewood, New Jersey, in 1954, became famous as Vinnie Barbarino on Welcome Back, Kotter. He starred in Saturday Night Fever and Grease, and returned to the top with Pulp Fiction. Saturday Night Fever and Pulp Fiction each brought him a Best Actor Oscar nomination.",
+ "whoUrl": "https://en.wikipedia.org/wiki/John_Travolta",
+ "summary": "Three 11 x 14 Saturday Night Fever photos signed by Travolta alone sold for $125 to $303 between 2023 and 2025. Items also signed by Olivia Newton-John, Uma Thurman or the Bee Gees sold for $275 to $875 from 2018 on. The two five-figure results are a Grease poster and a Grease script from a 2019 Julien's sale, and they are not a guide to ordinary pieces.",
+ "sales": [
+  {
+   "item": "Grease poster signed by Travolta, Olivia Newton-John, director Randal Kleiser and songwriter John Farrar",
+   "price": "$64,000",
+   "when": "November 2019",
+   "where": "Julien's Auctions, as reported by KSL",
+   "url": "https://www.ksl.com/article/46666843/olivia-newton-johns-final-grease-ensemble-fetches-405k"
+  },
+  {
+   "item": "Original Grease script signed by Travolta and Olivia Newton-John",
+   "price": "$35,200",
+   "when": "November 2019",
+   "where": "Julien's Auctions, as reported by JustCollecting",
+   "url": "https://news.justcollecting.com/olivia-newton-john-grease-bad-sandy-outfit-sold-auction-juliens/"
+  },
+  {
+   "item": "Saturday Night Fever album signed by Travolta, all three Bee Gees and Karen Lynn Gorney, Beckett pre-certified",
+   "price": "$875",
+   "when": "June 2020",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/342718005849328/cat/0"
+  },
+  {
+   "item": "Pulp Fiction 44 x 22.5 dance photo signed by Travolta and Uma Thurman, JSA certificate",
+   "price": "$795",
+   "when": "April 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348402206890846/cat/0"
+  },
+  {
+   "item": "Grease soundtrack album cover, no record, signed by Travolta and Olivia Newton-John, Beckett pre-certified",
+   "price": "$483",
+   "when": "December 2018",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34035470541886/cat/0"
+  },
+  {
+   "item": "Pulp Fiction 20 x 16 dance photo signed by Travolta and Uma Thurman, PSA/DNA pre-certified",
+   "price": "$405",
+   "when": "May 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348622506920775/cat/0"
+  },
+  {
+   "item": "Saturday Night Fever album signed by Travolta, all three Bee Gees and Karen Lynn Gorney in paint pen, Beckett pre-certified",
+   "price": "$334",
+   "when": "September 2019",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34150460565726/cat/0"
+  },
+  {
+   "item": "Saturday Night Fever 11 x 14 photo as Tony Manero signed by Travolta, Beckett pre-certified",
+   "price": "$303",
+   "when": "March 2023",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/347134006590870/cat/0"
+  },
+  {
+   "item": "Staying Alive soundtrack album signed by Travolta, Barry Gibb and Robin Gibb, full Beckett letter",
+   "price": "$275",
+   "when": "November 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/349337307047323/cat/0"
+  },
+  {
+   "item": "Grease 10 x 8 photo signed by Travolta and Olivia Newton-John, Beckett pre-certified",
+   "price": "$275",
+   "when": "December 2021",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345237806235496/cat/0"
+  },
+  {
+   "item": "Lot of two signed photos, Saturday Night Fever and Pulp Fiction, each 11 x 14 size, Beckett pre-certified",
+   "price": "$275",
+   "when": "December 2019",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/34202930572870/cat/0"
+  },
+  {
+   "item": "Saturday Night Fever 10 x 14 poster photo signed by Travolta and Karen Lynn Gorney, PSA/DNA pre-certified",
+   "price": "$270",
+   "when": "January 2014",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33093650422776/cat/0"
+  },
+  {
+   "item": "Saturday Night Fever 11 x 14 photo signed by Travolta, light bend to one edge, PSA/DNA pre-certified",
+   "price": "$185",
+   "when": "July 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/348818506951076/cat/0"
+  },
+  {
+   "item": "Grease 15 x 10 drive-in photo signed by Travolta and Olivia Newton-John, RR Auction COA only",
+   "price": "$148",
+   "when": "August 2009",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/319508903481031/cat/0"
+  },
+  {
+   "item": "Saturday Night Fever photo signed by Travolta and Karen Lynn Gorney, RR Auction COA only",
+   "price": "$148",
+   "when": "April 2009",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/318852503441074/cat/0"
+  },
+  {
+   "item": "Grease 10 x 8 photo signed in person by Travolta and Olivia Newton-John, RR Auction COA only",
+   "price": "$135",
+   "when": "July 2009",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/318959403471124/cat/0"
+  },
+  {
+   "item": "Saturday Night Fever 11 x 14 photo signed by Travolta in blue felt tip, PSA/DNA pre-certified",
+   "price": "$125",
+   "when": "September 2025",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/350373407250998/cat/0"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "11 x 14 photos signed by Travolta alone",
+   "range": "$125 to $303",
+   "basis": "Three certified Saturday Night Fever photos at RR Auction from March 2023 to September 2025, with the newest sale the lowest.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/350373407250998/cat/0"
+  },
+  {
+   "type": "Grease photos and albums signed with Olivia Newton-John",
+   "range": "$275 to $483",
+   "basis": "Two Beckett-certified RR Auction results from 2018 and 2021. Two photos with only RR's own COA brought $135 and $148 back in 2009.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345237806235496/cat/0"
+  },
+  {
+   "type": "Pulp Fiction photos signed with Uma Thurman",
+   "range": "$405 to $795",
+   "basis": "Two oversized photos sold at RR Auction in April and May 2024.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348622506920775/cat/0"
+  },
+  {
+   "type": "Soundtrack albums signed with the Bee Gees",
+   "range": "$275 to $875",
+   "basis": "Three RR Auction results from 2019 to 2024. The $275 album is Staying Alive and lacks Maurice Gibb.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/342718005849328/cat/0"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "Signed Saturday Night Fever photos are not scarce. RR Auction sold certified 11 x 14 examples in 2023, 2024 and 2025, and the last two carried estimates of only $100 and up.",
+   "url": "https://rrauction.com/auctions/lot-detail/li/348818506951076/cat/0"
+  },
+  {
+   "text": "Specialists who collect signatures in person have added to the supply. RR Auction traced several of its Travolta photos to one of them, Mike Wehrmann.",
+   "url": "https://rrauction.com/auctions/lot-detail/li/347134006590870/cat/0"
+  },
+  {
+   "text": "Two or more certified photos can turn up in a single lot. A pair from Saturday Night Fever and Pulp Fiction sold together for $275 in 2019.",
+   "url": "https://rrauction.com/auctions/lot-detail/li/34202930572870/cat/0"
+  },
+  {
+   "text": "Albums signed by Travolta and all three Bee Gees turned up less often than signed photos in our search. We found two with all four names, at $334 and $875.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/342718005849328/cat/0"
+  },
+  {
+   "text": "Pieces from the making of Grease are the rare end. A script signed by both stars brought $35,200 in 2019.",
+   "url": "https://news.justcollecting.com/olivia-newton-john-grease-bad-sandy-outfit-sold-auction-juliens/"
+  }
+ ],
+ "factors": [
+  {
+   "text": "The right co-star raises the price. Pulp Fiction photos also signed by Uma Thurman sold for $405 and $795 in 2024, the same year a photo signed by Travolta alone brought $185.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348402206890846/cat/0"
+  },
+  {
+   "text": "Where the item came from can outweigh everything else. The $64,000 Grease poster sold alongside Olivia Newton-John's own film costume, while an ordinary Grease photo signed by both stars brought $275.",
+   "url": "https://www.ksl.com/article/46666843/olivia-newton-johns-final-grease-ensemble-fetches-405k"
+  },
+  {
+   "text": "Similar items can sell for very different amounts. Two Saturday Night Fever albums with the same five signers brought $334 in 2019 and $875 in 2020, so one result is not a firm value.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34150460565726/cat/0"
+  },
+  {
+   "text": "An album can beat a photo even in worn condition. A Grease album cover with creases, paper loss and no record sold for $483, against $275 for a clean Grease photo with the same two names.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34035470541886/cat/0"
+  },
+  {
+   "text": "A high asking price can fail. A Grease program signed at the 1978 premiere by Travolta, Newton-John and others drew no bids at a $2,500 minimum in September 2023, even with a PSA/DNA certificate.",
+   "url": "https://natedsanders.com/lot-65738.aspx"
+  }
+ ],
+ "checks": [
+  {
+   "text": "Look for a certificate from PSA/DNA, JSA or Beckett. All three appear on Travolta items sold at auction, and one Pulp Fiction photo carried both a JSA certificate and PSA/DNA pre-certification.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348402206890846/cat/0"
+  },
+  {
+   "text": "Be careful with autographs that came back by mail. Collectors on the Autograph Live forum say replies from his usual fan addresses were signed by someone else, known as secretarial signatures. This is collector opinion, not a proven finding.",
+   "url": "https://live.autographmagazine.com/xn/detail/3524372:Comment:536064"
+  },
+  {
+   "text": "Compare the signature with examples from the same period. Collectors in a 2021 forum thread described his autograph as changing after his 1970s breakthrough.",
+   "url": "https://live.autographmagazine.com/xn/detail/3524372:Comment:1604276"
+  },
+  {
+   "text": "Some early examples end the last name with a bow-tie shape, and one collector thought his had an airplane drawn above the name. Treat these as forum observations, since a forger can copy them too.",
+   "url": "https://live.autographmagazine.com/xn/detail/3524372:Comment:1604276"
+  },
+  {
+   "text": "On shared items, make sure the certificate names Travolta. A photo showing both Grease stars sold for $250 in 2023 but was signed only by Olivia Newton-John.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/346941406580779/cat/0"
+  },
+  {
+   "text": "Read what a pre-certification covers. RR Auction notes that it applies to signatures and handwriting only, not to added artwork or other content.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34035470541886/cat/0"
+  }
+ ],
+ "caveats": [
+  "The $64,000 poster and $35,200 script prices come from news reports. Julien's own page refused our visit, and the reports do not say whether the prices include the buyer's premium.",
+  "All other sales come from one auction house, RR Auction. Iconic Auctions refused our visit, so prices elsewhere may differ.",
+  "The claim that mailed replies are secretarial rests on collectors in a 2014 forum thread. We found no authenticator or court record confirming it.",
+  "Two other RR Auction lots, a pair of signed solo albums and a set of three photos, closed without a price on the page and were left out.",
+  "The three 2009 results had only RR Auction's own certificate and are too old to use as current values."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/John_Travolta": "Wikipedia: John Travolta",
+  "https://www.ksl.com/article/46666843/olivia-newton-johns-final-grease-ensemble-fetches-405k": "KSL: Olivia Newton-John's final 'Grease' ensemble fetches $405K (2019)",
+  "https://news.justcollecting.com/olivia-newton-john-grease-bad-sandy-outfit-sold-auction-juliens/": "JustCollecting: Olivia Newton-John's Grease outfit sold at Julien's (2019)",
+  "https://www.rrauction.com/auctions/lot-detail/li/350373407250998/cat/0": "RR Auction: John Travolta Oversized Signed Photograph (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/349337307047323/cat/0": "RR Auction: The Bee Gees and John Travolta Signed Album, Staying Alive (2024)",
+  "https://rrauction.com/auctions/lot-detail/li/348818506951076/cat/0": "RR Auction: John Travolta Signed Photograph (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/li/348622506920775/cat/0": "RR Auction: Pulp Fiction, Travolta and Thurman Oversized Signed Photograph (May 2024)",
+  "https://www.rrauction.com/auctions/lot-detail/li/348402206890846/cat/0": "RR Auction: Pulp Fiction, Travolta and Thurman Oversized Signed Photograph (April 2024)",
+  "https://rrauction.com/auctions/lot-detail/li/347134006590870/cat/0": "RR Auction: John Travolta Signed Photograph (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/li/346941406580779/cat/0": "RR Auction: Olivia Newton-John Signed Photograph (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345237806235496/cat/0": "RR Auction: Grease, Travolta and Newton-John Signed Photograph (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/li/342718005849328/cat/0": "RR Auction: The Bee Gees and John Travolta Signed Album (2020)",
+  "https://rrauction.com/auctions/lot-detail/li/34202930572870/cat/0": "RR Auction: John Travolta Signed Photographs (2019)",
+  "https://www.rrauction.com/auctions/lot-detail/li/34150460565726/cat/0": "RR Auction: The Bee Gees and John Travolta Signed Album (2019)",
+  "https://www.rrauction.com/auctions/lot-detail/li/34035470541886/cat/0": "RR Auction: John Travolta and Olivia Newton-John Album (2018)",
+  "https://www.rrauction.com/auctions/lot-detail/li/33093650422776/cat/0": "RR Auction: Saturday Night Fever (2014)",
+  "https://www.rrauction.com/auctions/lot-detail/li/319508903481031/cat/0": "RR Auction: Grease Signed Photograph (August 2009)",
+  "https://www.rrauction.com/auctions/lot-detail/li/318959403471124/cat/0": "RR Auction: Grease Signed Photograph (July 2009)",
+  "https://www.rrauction.com/auctions/lot-detail/li/318852503441074/cat/0": "RR Auction: Saturday Night Fever Signed Photograph (2009)",
+  "https://natedsanders.com/lot-65738.aspx": "Nate D. Sanders: Grease Movie Program Signed by Travolta, Newton-John and others (2023)",
+  "https://live.autographmagazine.com/xn/detail/3524372:Comment:536064": "Autograph Live forum: So is this john travolta?? (2014)",
+  "https://live.autographmagazine.com/xn/detail/3524372:Comment:1604276": "Autograph Live forum: Does anyone know John Travolta (2021)"
+ }
+}

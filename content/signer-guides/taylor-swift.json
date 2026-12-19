@@ -1,0 +1,270 @@
+{
+ "position": 43,
+ "slug": "taylor-swift",
+ "name": "Taylor Swift",
+ "match": [
+  "Taylor Swift"
+ ],
+ "issuers": [
+  "psa",
+  "jsa",
+  "bas"
+ ],
+ "reviewed": "2026-12-13",
+ "wikipedia": "https://en.wikipedia.org/wiki/Taylor_Swift",
+ "teaser": "has signed a great many CDs, so a signed booklet often costs a few hundred dollars; early and one-off pieces can cost far more.",
+ "description": "What a Taylor Swift autograph sells for, from $250 signed CD inserts to a $120,000 charity guitar, and how to check one before you buy.",
+ "who": "Taylor Swift is an American singer-songwriter born in 1989, whose career began in country music and moved into pop. She has won 14 Grammys, including a record four for Album of the Year, and her Eras Tour is the highest-grossing concert tour to date.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Taylor_Swift",
+ "summary": "At RR Auction, signed CD booklets and inserts have mostly sold for about $250 to $620, signed photos and prints for about $490 to $1,475, and two small signed guitars for about $2,300 to $3,700 in 2023 to 2025 sales. The format matters most: handwritten lyrics, early material and charity or co-signed guitars have reached five and six figures.",
+ "sales": [
+  {
+   "item": "Guitar signed by Swift, sold at Toby Keith's OK Kids Korral charity auction",
+   "price": "$120,000",
+   "when": "June 2023",
+   "where": "OK Kids Korral charity auction",
+   "url": "https://udiscovermusic.com/news/taylor-swift-signed-guitar-ok-kids-korral-charity"
+  },
+  {
+   "item": "Pink Daisy Rock acoustic guitar signed by Swift and Miley Cyrus",
+   "price": "$104,000",
+   "when": "May 2025",
+   "where": "Julien's Auctions",
+   "url": "https://www.guitarworld.com/gear/acoustic-guitars/taylor-swifts-daisy-rock-acoustic-sells-at-auction"
+  },
+  {
+   "item": "Handwritten 'Tim McGraw' lyrics signed by Swift and co-writer Liz Rose (undated)",
+   "price": "$87,840",
+   "when": "December 2024",
+   "where": "Goldin",
+   "url": "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html"
+  },
+  {
+   "item": "Guitar with a 2008 Swift autograph, plus other celebrities' signatures, sold by a radio station for a children's hospital",
+   "price": "$16,000",
+   "when": "April 2026",
+   "where": "96.3 KSCS radio charity online auction",
+   "url": "https://www.abccolumbia.com/2026/04/17/signed-taylor-swift-guitar-found-in-north-texas-radio-station-closet-auctioned-off/"
+  },
+  {
+   "item": "Autographed six-track CD recorded when Swift was 11",
+   "price": "$12,505",
+   "when": "June 2024",
+   "where": "Goldin",
+   "url": "https://www.yahoo.com/entertainment/taylor-swift-cd-original-music-190650699.html"
+  },
+  {
+   "item": "Signed Baby Taylor acoustic guitar with Beckett certificate",
+   "price": "$3,670",
+   "when": "September 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/349138606990585/cat/9"
+  },
+  {
+   "item": "Signed pink Luna Neo Mini electric guitar with PSA/DNA letter",
+   "price": "$2,276",
+   "when": "May 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348641306935327-taylor-swift-signed-guitar/"
+  },
+  {
+   "item": "Signed 8x10 promo photo from the 1989 era",
+   "price": "$1,474",
+   "when": "December 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/349454207050619/cat/0"
+  },
+  {
+   "item": "Lot of five CDs: two with signed covers and three sealed Midnights editions labeled as holding signed photos",
+   "price": "$1,220",
+   "when": "September 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/349139106990687/cat/0"
+  },
+  {
+   "item": "Signed Midnights-era photo, encapsulated, with PSA/DNA letter",
+   "price": "$628",
+   "when": "December 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/349332507061208/cat/0"
+  },
+  {
+   "item": "Signed Evermore CD booklet, PSA/DNA encapsulated",
+   "price": "$616",
+   "when": "November 2023",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348051206780554-taylor-swift-signed-cd-booklet-evermore/"
+  },
+  {
+   "item": "Signed Folklore CD booklet with JSA certificate",
+   "price": "$541",
+   "when": "March 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/li/348433406880434/cat/0"
+  },
+  {
+   "item": "Signed print",
+   "price": "$491",
+   "when": "December 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/349517307050622-taylor-swift-signed-print/"
+  },
+  {
+   "item": "Signed Red (Taylor's Version) CD booklet, PSA/DNA encapsulated",
+   "price": "$413",
+   "when": "August 2024",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/349019106970695-taylor-swift-signed-cd-booklet-red-taylors-version/"
+  },
+  {
+   "item": "Signed Danville acoustic guitar, an early sale",
+   "price": "$327",
+   "when": "April 2013",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/328932604061045-taylor-swift"
+  },
+  {
+   "item": "Signed Red (Taylor's Version) CD booklet, PSA/DNA encapsulated",
+   "price": "$275",
+   "when": "April 2025",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/350002907150741-taylor-swift-signed-cd-booklet-red-taylors-version"
+  },
+  {
+   "item": "Signed The Tortured Poets Department CD insert with JSA certificate",
+   "price": "$250",
+   "when": "April 2025",
+   "where": "RR Auction (includes buyer's premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/349971607150740-taylor-swift-signed-cd-insert-the-tortured-poets-department"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Everyday signed CD items on eBay",
+   "range": "$125 to $200",
+   "basis": "A cllct report from October 2025 citing typical daily eBay sales of Swift autographs.",
+   "url": "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html"
+  },
+  {
+   "type": "Signed CD booklets and inserts at auction",
+   "range": "$250 to $616",
+   "basis": "Single-item RR Auction results from November 2023 to April 2025, buyer's premium included.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348051206780554-taylor-swift-signed-cd-booklet-evermore/"
+  },
+  {
+   "type": "Signed photos and prints",
+   "range": "$491 to $1,474",
+   "basis": "Three RR Auction results, all from December 2024, buyer's premium included.",
+   "url": "https://rrauction.com/auctions/lot-detail/li/349454207050619/cat/0"
+  },
+  {
+   "type": "Signed Life of a Showgirl CDs at release",
+   "range": "About $75 to $120",
+   "basis": "Early eBay resales reported by a reseller news site in September 2025; retail was $19.89 and later prices may be lower.",
+   "url": "https://resellcalendar.com/news/news/taylor-swift-signed-life-showgirl-cd-profit/"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "Signed CD inserts are plentiful. A dealer told cllct in October 2025 that they are not rare, though he thought supply was slowly drying up.",
+   "url": "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html"
+  },
+  {
+   "text": "JSA has said Swift was its most frequently authenticated signer for a couple of years, with about 25,000 of her signatures in its database as of late 2025.",
+   "url": "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html"
+  },
+  {
+   "text": "Getting her to sign in person is now described as next to impossible, so most supply comes from signed items released for sale.",
+   "url": "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html"
+  },
+  {
+   "text": "Her store sold four signed variants of The Life of a Showgirl CD in September 2025 at $19.89 each, and they sold out in about two hours.",
+   "url": "https://resellcalendar.com/news/news/taylor-swift-signed-life-showgirl-cd-profit/"
+  },
+  {
+   "text": "Items signed before she was famous are a different matter. PSA's chief autograph authenticator described them as very rare.",
+   "url": "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html"
+  }
+ ],
+ "factors": [
+  {
+   "text": "What is signed matters most. Signed guitars and handwritten lyrics sell for many times the price of a signed CD booklet.",
+   "url": "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html"
+  },
+  {
+   "text": "A hand-drawn heart can add a premium. A reseller news site reported heart-signed Tortured Poets CDs passing $1,000 on eBay in May 2024, when ordinary signed copies were about $200.",
+   "url": "https://resellcalendar.com/news/news/taylor-swift-signed-heart-cd-tortured-poet-resell/"
+  },
+  {
+   "text": "Early, pre-fame material stands out: a signed CD she recorded at age 11 brought $12,505 in 2024.",
+   "url": "https://www.yahoo.com/entertainment/taylor-swift-cd-original-music-190650699.html"
+  },
+  {
+   "text": "Charity settings can push prices far above ordinary auction results, as with the $120,000 guitar at a children's cancer fundraiser.",
+   "url": "https://udiscovermusic.com/news/taylor-swift-signed-guitar-ok-kids-korral-charity"
+  },
+  {
+   "text": "Provenance may help. A 1989-era photo with a letter tying it to a 2015 meet-and-greet sold for $1,474, above the other photos and prints listed here.",
+   "url": "https://rrauction.com/auctions/lot-detail/li/349454207050619/cat/0"
+  }
+ ],
+ "checks": [
+  {
+   "text": "Auction lots for her signature commonly carry PSA/DNA, JSA or Beckett paperwork. Look up the certificate number on the authenticator's own site and match it to the label, and do not rely on a seller's own certificate.",
+   "url": "https://customauthentics.com/blogs/the-memorabilia-report/taylor-swift-signed-memorabilia-collectors-buying-guide"
+  },
+  {
+   "text": "Watch for printed signatures sold as autographs. According to a dealer guide, real ink shows pen pressure and pooling under magnification, while a printed one looks flat and identical on every copy.",
+   "url": "https://customauthentics.com/blogs/the-memorabilia-report/taylor-swift-signed-memorabilia-collectors-buying-guide"
+  },
+  {
+   "text": "A heart proves nothing by itself, because forgers know buyers want it. A heart in a different ink color or line thickness from the signature is a warning sign.",
+   "url": "https://talesfromthecollection.com/taylor-swift-signature-study/"
+  },
+  {
+   "text": "A collector's signature study says she almost always signs in black marker, apart from some silver on early self-titled albums, and that placement follows a pattern for each release. Compare with genuine examples from the same album.",
+   "url": "https://talesfromthecollection.com/taylor-swift-signature-study/"
+  },
+  {
+   "text": "Be wary of large batches of identical signed photos priced well below the market.",
+   "url": "https://customauthentics.com/blogs/the-memorabilia-report/taylor-swift-signed-memorabilia-collectors-buying-guide"
+  },
+  {
+   "text": "On signed guitars, check what the ink is actually on. A buyer's $4,000 charity guitar was disputed in 2024, with claims that the signature was on an attached item and not signed onto the guitar, although the seller said it was signed.",
+   "url": "https://www.tmz.com/2024/10/02/taylor-swift-did-not-sign-auction-guitar/"
+  }
+ ],
+ "caveats": [
+  "We found no authoritative authenticator guide to how her signature has changed over time, or any confirmed reporting on secretarial or autopen signing. The signature and forgery tips come from dealer and collector sites.",
+  "The collector study calls signed 8x10 photos generally suspect, yet RR Auction sold an 8x10 promo photo with a provenance letter, so judge each piece on its evidence.",
+  "Julien's, GottaHaveRockAndRoll and some news and authenticator pages refused access, so their results are missing or come from news coverage. Goldin, Julien's and charity figures above do not state whether buyer's premium is included.",
+  "Published estimates for the Daisy Rock guitar conflict with each other. Its $104,000 price also reflects a second signature from Miley Cyrus.",
+  "Heart-signed and Showgirl CD resale prices come from a reseller news site and move quickly."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Taylor_Swift": "Wikipedia: Taylor Swift (2026)",
+  "https://udiscovermusic.com/news/taylor-swift-signed-guitar-ok-kids-korral-charity": "uDiscover Music: Taylor Swift-signed guitar auctioned for OK Kids Korral (2023)",
+  "https://www.guitarworld.com/gear/acoustic-guitars/taylor-swifts-daisy-rock-acoustic-sells-at-auction": "Guitar World: Swift and Cyrus signed Daisy Rock sells at auction (2025)",
+  "https://sports.yahoo.com/article/taylor-swift-autographs-everywhere-demand-144500686.html": "cllct via Yahoo Sports: Taylor Swift autographs are everywhere (2025)",
+  "https://www.abccolumbia.com/2026/04/17/signed-taylor-swift-guitar-found-in-north-texas-radio-station-closet-auctioned-off/": "ABC Columbia: Signed Swift guitar from radio station closet auctioned (2026)",
+  "https://www.yahoo.com/entertainment/taylor-swift-cd-original-music-190650699.html": "Yahoo Entertainment: CD Swift recorded at 11 sells at auction (2024)",
+  "https://rrauction.com/auctions/lot-detail/li/349138606990585/cat/9": "RR Auction: Signed Baby Taylor acoustic guitar (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/348641306935327-taylor-swift-signed-guitar/": "RR Auction: Signed Luna guitar (2024)",
+  "https://rrauction.com/auctions/lot-detail/li/349454207050619/cat/0": "RR Auction: Signed 1989-era photograph (2024)",
+  "https://rrauction.com/auctions/lot-detail/li/349139106990687/cat/0": "RR Auction: Lot of five Taylor Swift CDs (2024)",
+  "https://rrauction.com/auctions/lot-detail/li/349332507061208/cat/0": "RR Auction: Signed Midnights photograph (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/348051206780554-taylor-swift-signed-cd-booklet-evermore/": "RR Auction: Signed Evermore CD booklet (2023)",
+  "https://rrauction.com/auctions/lot-detail/li/348433406880434/cat/0": "RR Auction: Signed Folklore CD booklet (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/349517307050622-taylor-swift-signed-print/": "RR Auction: Signed print (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/349019106970695-taylor-swift-signed-cd-booklet-red-taylors-version/": "RR Auction: Signed Red (Taylor's Version) booklet (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/328932604061045-taylor-swift": "RR Auction: Signed Danville guitar (2013)",
+  "https://rrauction.com/auctions/lot-detail/350002907150741-taylor-swift-signed-cd-booklet-red-taylors-version": "RR Auction: Signed Red (Taylor's Version) booklet (2025)",
+  "https://rrauction.com/auctions/lot-detail/349971607150740-taylor-swift-signed-cd-insert-the-tortured-poets-department": "RR Auction: Signed Tortured Poets CD insert (2025)",
+  "https://resellcalendar.com/news/news/taylor-swift-signed-life-showgirl-cd-profit/": "Resell Calendar: Signed Life of a Showgirl CD resales (2025)",
+  "https://resellcalendar.com/news/news/taylor-swift-signed-heart-cd-tortured-poet-resell/": "Resell Calendar: Heart-signed Tortured Poets CDs (2024)",
+  "https://customauthentics.com/blogs/the-memorabilia-report/taylor-swift-signed-memorabilia-collectors-buying-guide": "Custom Authentics (dealer): Taylor Swift signed memorabilia guide (2026)",
+  "https://talesfromthecollection.com/taylor-swift-signature-study/": "Tales From The Collection: Taylor Swift signature study (undated)",
+  "https://www.tmz.com/2024/10/02/taylor-swift-did-not-sign-auction-guitar/": "TMZ: Dispute over signed auction guitar (2024)"
+ },
+ "group": "Music"
+}

@@ -1,0 +1,297 @@
+{
+ "position": 47,
+ "slug": "ansel-adams",
+ "name": "Ansel Adams",
+ "group": "Books and art",
+ "match": [
+  "Ansel Adams"
+ ],
+ "issuers": [
+  "psa"
+ ],
+ "reviewed": "2026-12-14",
+ "wikipedia": "https://en.wikipedia.org/wiki/Ansel_Adams",
+ "teaser": "signed thousands of prints and books, so the signature alone is cheap; the print under it is what costs money.",
+ "description": "Ansel Adams signed books and letters sell for about $135 to $450; signed 1970s prints $5,700 to $75,600; early or mural prints to $988,000. How to check one.",
+ "who": "Ansel Adams (1902-1984) was the American landscape photographer behind Moonrise, Hernandez, New Mexico and Monolith, the Face of Half Dome, and a founder of Group f/64 and the Zone System. He spent 37 years on the Sierra Club board and received the Presidential Medal of Freedom in 1980. His archive sits at the Center for Creative Photography in Arizona, which he co-founded.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Ansel_Adams",
+ "summary": "The signature is common: signed books and short letters bring roughly $135 to $450 at RR Auction, and photos cut from books sell for about $120 to $450. A real darkroom print signed on the mount is a different market: 16 by 20 inch prints he made in the 1970s bring $25,000 to $75,600 at Phillips and Bonhams, and early or mural-size prints have reached $685,500 and $988,000. Print date, size and the image matter far more than the autograph.",
+ "sales": [
+  {
+   "item": "The Grand Tetons and the Snake River, mural-size print about 38 by 51 inches, Arrington collection",
+   "price": "$988,000",
+   "when": "December 2020",
+   "where": "Sotheby's New York, as reported by Digital Camera World",
+   "url": "https://digitalcameraworld.com/news/ansel-adams-photographs-worth-over-dollar4-million-go-under-the-hammer"
+  },
+  {
+   "item": "Moonrise, Hernandez, New Mexico, early 9 by 12 inch print, Arrington collection",
+   "price": "$685,500",
+   "when": "December 2020",
+   "where": "Sotheby's New York, as reported by Digital Camera World",
+   "url": "https://digitalcameraworld.com/news/ansel-adams-photographs-worth-over-dollar4-million-go-under-the-hammer"
+  },
+  {
+   "item": "Clearing Winter Storm, Yosemite, 15 5/8 by 19 1/8 inch print made by 1974, signed in pencil on the mount",
+   "price": "$75,600",
+   "when": "April 2022",
+   "where": "Phillips New York",
+   "url": "https://phillips.com/detail/ansel-adams/NY040122/18"
+  },
+  {
+   "item": "Aspens, Northern New Mexico, 15 1/4 by 19 3/8 inch print made 1973-1977, signed in pencil on the mount",
+   "price": "$40,320",
+   "when": "April 2022",
+   "where": "Phillips New York",
+   "url": "https://phillips.com/detail/ansel-adams/166935"
+  },
+  {
+   "item": "Moonrise, Hernandez, New Mexico, 15 3/8 by 19 1/2 inch print made 1973-1977, signed in pencil on the mount",
+   "price": "$38,400",
+   "when": "September 2025",
+   "where": "Bonhams Skinner online (includes premium)",
+   "url": "https://www.bonhams.com/auction/30926/lot/4/ansel-adams-1902-1984-moonrise-hernandez-new-mexico"
+  },
+  {
+   "item": "Moonrise, Hernandez, New Mexico, 10 1/2 by 13 5/8 inch print made 1973-1977, signed in pencil on the mount",
+   "price": "$25,400",
+   "when": "October 2024",
+   "where": "Phillips New York",
+   "url": "https://www.phillips.com/detail/ansel-adams/204218"
+  },
+  {
+   "item": "California Coast South of Big Sur, 10 3/8 by 13 1/4 inch print made by 1962, signed in ink on the mount",
+   "price": "$13,750",
+   "when": "October 2018",
+   "where": "Phillips New York",
+   "url": "https://phillips.com/detail/ansel-adams/NY040218/145"
+  },
+  {
+   "item": "Burnt Stump and New Grass, 1935 print made by 1936, signed in pencil on the mount, from the Art Institute of Chicago",
+   "price": "$9,375",
+   "when": "December 2014",
+   "where": "Phillips New York online",
+   "url": "https://phillips.com/detail/ansel-adams/NY040414/4"
+  },
+  {
+   "item": "Frozen Lake and Cliffs, Sierra Nevada, later 10 1/4 by 13 1/4 inch print, signed in pencil on the mount",
+   "price": "$8,750",
+   "when": "October 2016",
+   "where": "Phillips New York",
+   "url": "https://www.phillips.com/detail/ansel-adams/99944"
+  },
+  {
+   "item": "Tree, Stump and Mist, Northern Cascades, signed print",
+   "price": "$5,715",
+   "when": "October 2024",
+   "where": "Phillips New York",
+   "url": "https://www.phillips.com/auctions/auction/NY040224"
+  },
+  {
+   "item": "Vintage 7.5 by 9 inch photo of Adams with a rangefinder camera, signed and dated 8-27-79 in black felt tip, PSA/DNA",
+   "price": "$446",
+   "when": "August 2021",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/344700706140482/cat/0"
+  },
+  {
+   "item": "Yosemite and the Range of Light book, signed in black felt tip on a Time/Life bookplate, PSA/DNA",
+   "price": "$439",
+   "when": "October 2023",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347890006760465/cat/0"
+  },
+  {
+   "item": "Typed letter signed on his letterhead, 1960, about a loan and a print, PSA/DNA",
+   "price": "$313",
+   "when": "June 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348512506826048/cat/0"
+  },
+  {
+   "item": "Promotional poster for Yosemite and the Range of Light, signed in the lower border in black felt tip, PSA/DNA",
+   "price": "$303",
+   "when": "July 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348924706950650/cat/0"
+  },
+  {
+   "item": "Signature card reading 'Ansel Adams, Carmel' framed with two small prints, PSA/DNA letter",
+   "price": "$250",
+   "when": "May 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345780406350442/cat/0"
+  },
+  {
+   "item": "Typed reply to an autograph request on a 1983 postcard plus a second postcard signed in black felt tip, PSA/DNA",
+   "price": "$248",
+   "when": "December 2023",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348117306800313/cat/0"
+  },
+  {
+   "item": "15 by 12 inch book photo of Yosemite Fall and Apple Blossoms, signed in the border in black felt tip",
+   "price": "$221",
+   "when": "February 2012",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/32533920383518/cat/0"
+  },
+  {
+   "item": "Yosemite and the Range of Light, 1979 printing, signed on the half-title page in black felt tip",
+   "price": "$135",
+   "when": "May 2013",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/32922460408671/cat/0"
+  },
+  {
+   "item": "8.5 by 11 inch cardstock photo with a red preprinted signature, hand-signed over it in black felt tip",
+   "price": "$123",
+   "when": "March 2013",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/32876340404743/cat/0"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Signed 16 by 20 inch prints made in the 1970s",
+   "range": "$25,400 to $75,600",
+   "basis": "Phillips New York sales of Moonrise, Aspens, Winter Sunrise and Clearing Winter Storm in April 2022 and October 2024, and a Bonhams sale in September 2025",
+   "url": "https://www.phillips.com/auctions/auction/NY040122"
+  },
+  {
+   "type": "Smaller signed prints (about 10 by 13 inches)",
+   "range": "$5,715 to $13,750",
+   "basis": "Phillips New York sales 2014 to 2024, including a 1935 vintage print, an ink-signed 1950s print and later pencil-signed prints",
+   "url": "https://www.phillips.com/auctions/auction/NY040224"
+  },
+  {
+   "type": "Signed books",
+   "range": "$135 to $439",
+   "basis": "Nine RR Auction sales of Yosemite and the Range of Light, Images 1923-1974 and Examples between 2010 and 2023, most with PSA/DNA",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347890006760465/cat/0"
+  },
+  {
+   "type": "Letters, postcards and signature cards",
+   "range": "$135 to $313",
+   "basis": "RR Auction sales 2010 to 2024",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348512506826048/cat/0"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "The autograph is not scarce. Adams made more than 1,369 prints of Moonrise alone, most of them 16 by 20 inches and signed on the mount.",
+   "url": "https://en.wikipedia.org/wiki/Ansel_Adams"
+  },
+  {
+   "text": "He signed large numbers of books, often on a Time/Life bookplate pasted into the front of Yosemite and the Range of Light. The same signed title turns up at RR Auction several times a year at $191 to $439.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347072406590438/cat/0"
+  },
+  {
+   "text": "He answered autograph requests by mail, typing a short note on the back of one of his own picture postcards and signing it. Two such 1981 and 1983 cards sold for $135 and $248.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/32168670360537/cat/0"
+  },
+  {
+   "text": "What is rare is an early or mural-size print. The $988,000 Grand Tetons was about 38 by 51 inches, and the 1941 Moonrise that brought $685,500 was an early 9 by 12 inch print.",
+   "url": "https://digitalcameraworld.com/news/ansel-adams-photographs-worth-over-dollar4-million-go-under-the-hammer"
+  },
+  {
+   "text": "Yosemite Special Edition prints have been made by his assistant Alan Ross since 1975 and are initialed on the back by Ross, not signed by Adams. Older Special Editions Adams initialed himself are a step up: one initialed in pencil on the mount and signed in ink on the back sold for 8,750 pounds at Phillips London in 2020.",
+   "url": "https://phillips.com/detail/ansel-adams/UK040120/93"
+  }
+ ],
+ "factors": [
+  {
+   "text": "Print date drives everything. The same Moonrise image brought $685,500 as an early print and $25,400 to $50,400 as 1970s printings at Phillips.",
+   "url": "https://www.phillips.com/auctions/auction/NY040122"
+  },
+  {
+   "text": "Size and image matter next. Clearing Winter Storm, Aspens and Winter Sunrise at 16 by 20 inches brought $40,320 to $75,600 in April 2022, while a lesser image, Branches in Snow, made $3,780 the same day.",
+   "url": "https://www.phillips.com/auctions/auction/NY040122"
+  },
+  {
+   "text": "How and where it is signed hints at the date. Phillips describes prints made by 1962 as signed in ink on the mount and 1970s prints as signed in pencil, and an ink-signed Big Sur print brought $13,750 in 2018.",
+   "url": "https://phillips.com/detail/ansel-adams/NY040218/145"
+  },
+  {
+   "text": "A signed book photo, poster or cardstock reproduction is not a print. These sold for $123 to $303 at RR Auction even with a real signature.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/348924706950650/cat/0"
+  },
+  {
+   "text": "For books, where the signature sits and the condition move the price. A clean bookplate-signed copy made $439, while a copy with a damp-stained slipcase and tape repairs made $250 and a half-title-signed copy without PSA made $135.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347706506720349/cat/0"
+  },
+  {
+   "text": "Provenance adds money. The Arrington collection prints came with certificates of provenance from Michael and Jeanne Adams, and the Chicago print carried Art Institute collection labels and beat its estimate.",
+   "url": "https://phillips.com/detail/ansel-adams/NY040414/4"
+  }
+ ],
+ "checks": [
+  {
+   "text": "For autographs on books, letters and photos, RR Auction uses PSA/DNA pre-certification, which covers only the handwriting. It says nothing about whether a print was made by Adams.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/344700706140482/cat/0"
+  },
+  {
+   "text": "Real prints are judged by the mount, not just the signature. Auction houses cite his numbered credit stamps on the back of the mount (a San Francisco studio stamp on 1950s prints, a Carmel stamp on 1970s prints) with the title in ink.",
+   "url": "https://onlineonly.christies.com.cn/s/ansel-adams-american-west/ansel-adams-1902-1984-33/113958"
+  },
+  {
+   "text": "An Antiques Roadshow appraiser dated flea-market prints by the ink signature below the image and a back stamp with no ZIP code, which points to before 1963. She noted that 1970s assistant-made prints were initialed, not signed.",
+   "url": "https://www.pbs.org/video/antiques-roadshow-appraisal-ansel-adams-modern-prints-ca-1960"
+  },
+  {
+   "text": "Printed signatures exist. Posters and promotional photos carry a reproduced signature, and one RR lot was a cardstock photo with a red preprinted signature that Adams signed over by hand.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/32876340404743/cat/0"
+  },
+  {
+   "text": "Current Yosemite Special Edition prints are initialed on the back by Alan Ross and carry a debossed signature logo on the overmat. That logo is not a signature, and Ross's initials are not Adams's.",
+   "url": "https://www.anseladams.com/pages/yosemite-special-edition-photograph-technical-information"
+  },
+  {
+   "text": "False attributions reach the news. In 2010 a box of garage-sale negatives was promoted as lost Adams work worth $200 million; the Adams trust called it a fraud and his grandson pointed to handwriting that did not match and misspelled Yosemite place names.",
+   "url": "https://www.nbcbayarea.com/news/local/ansels-heirs-negative-about-lost-pictures-discovery/2095179/?amp=1"
+  },
+  {
+   "text": "Free online signature samples are not exemplars. TomFolio's Adams sample has not been examined by an expert, and the site says a match cannot rule out an autopen, a facsimile or a capable forgery.",
+   "url": "https://tomfolio.com/signatures/a/AdamsAnsel.html"
+  }
+ ],
+ "caveats": [
+  "Heritage Auctions and Hindman/Freeman's lot pages refused the fetch (403), so their results (including a reported $125,000 Grand Teton print in 2024 and a $75,600 Moonrise in 2023) are not used.",
+  "Sotheby's hides results behind a login; the $988,000 and $685,500 Arrington figures come from a Digital Camera World report, not Sotheby's own page.",
+  "Phillips lot pages show a sold price but do not say whether it includes the buyer's premium; only Bonhams and RR Auction state that.",
+  "PSA's AutographFacts page could not be opened and no JSA or Beckett page for Adams was found, so PSA/DNA (seen on RR lots) is the only authenticator confirmed for his handwriting.",
+  "No source documented how his signature changed over the decades beyond the ink-then-pencil pattern on mounts; the Swann Galleries pages were unreachable.",
+  "Prices for signed books in this guide come only from RR Auction, which could be removed if its results shift; no other book sales were confirmed."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Ansel_Adams": "Wikipedia: Ansel Adams",
+  "https://digitalcameraworld.com/news/ansel-adams-photographs-worth-over-dollar4-million-go-under-the-hammer": "Digital Camera World: Ansel Adams print sells for $988,000 at Sotheby's (2020)",
+  "https://phillips.com/detail/ansel-adams/NY040122/18": "Phillips: Clearing Winter Storm, Yosemite National Park, lot 18 (2022)",
+  "https://phillips.com/detail/ansel-adams/166935": "Phillips: Aspens, Northern New Mexico, lot 8 (2022)",
+  "https://www.phillips.com/auctions/auction/NY040122": "Phillips: Photographs, New York, 6 April 2022 results",
+  "https://www.bonhams.com/auction/30926/lot/4/ansel-adams-1902-1984-moonrise-hernandez-new-mexico": "Bonhams Skinner: Moonrise, Hernandez, New Mexico, lot 4 (2025)",
+  "https://www.phillips.com/detail/ansel-adams/204218": "Phillips: Moonrise, Hernandez, New Mexico, lot 230 (2024)",
+  "https://www.phillips.com/auctions/auction/NY040224": "Phillips: Photographs, New York, 9 October 2024 results",
+  "https://phillips.com/detail/ansel-adams/NY040218/145": "Phillips: California Coast South of Big Sur, lot 145 (2018)",
+  "https://phillips.com/detail/ansel-adams/NY040414/4": "Phillips: Burnt Stump and New Grass, Art Institute of Chicago sale, lot 4 (2014)",
+  "https://www.phillips.com/detail/ansel-adams/99944": "Phillips: Frozen Lake and Cliffs, Sierra Nevada, lot 50 (2016)",
+  "https://phillips.com/detail/ansel-adams/UK040120/93": "Phillips London: Moonrise from Glacier Point, Special Edition, lot 93 (2020)",
+  "https://www.rrauction.com/auctions/lot-detail/li/344700706140482/cat/0": "RR Auction: Ansel Adams signed photograph, lot 482 (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/li/347890006760465/cat/0": "RR Auction: Ansel Adams signed book, Yosemite and the Range of Light, lot 465 (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/li/348512506826048/cat/0": "RR Auction: Ansel Adams typed letter signed, lot 6048 (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/li/348924706950650/cat/0": "RR Auction: Ansel Adams signed poster, lot 650 (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345780406350442/cat/0": "RR Auction: Ansel Adams signature display, lot 442 (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/li/348117306800313/cat/0": "RR Auction: Ansel Adams two signed items, TLS and postcard, lot 313 (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/li/32533920383518/cat/0": "RR Auction: Ansel Adams signed photograph, lot 518 (2012)",
+  "https://www.rrauction.com/auctions/lot-detail/li/32922460408671/cat/0": "RR Auction: Ansel Adams signed book, lot 671 (2013)",
+  "https://www.rrauction.com/auctions/lot-detail/li/32876340404743/cat/0": "RR Auction: Ansel Adams signed photograph, lot 743 (2013)",
+  "https://www.rrauction.com/auctions/lot-detail/li/347072406590438/cat/0": "RR Auction: Ansel Adams signed book, lot 438 (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/li/32168670360537/cat/0": "RR Auction: Ansel Adams typed letter signed on postcard, lot 537 (2010)",
+  "https://www.rrauction.com/auctions/lot-detail/li/347706506720349/cat/0": "RR Auction: Ansel Adams signed book, Images 1923-1974, lot 349 (2023)",
+  "https://onlineonly.christies.com.cn/s/ansel-adams-american-west/ansel-adams-1902-1984-33/113958": "Christie's: Patio, Witter Bynner Home, Santa Fe, lot 33, Ansel Adams and the American West",
+  "https://www.pbs.org/video/antiques-roadshow-appraisal-ansel-adams-modern-prints-ca-1960": "PBS Antiques Roadshow: Ansel Adams modern prints, ca. 1960 appraisal (2022)",
+  "https://www.anseladams.com/pages/yosemite-special-edition-photograph-technical-information": "The Ansel Adams Gallery: Yosemite Special Edition photograph technical information",
+  "https://www.nbcbayarea.com/news/local/ansels-heirs-negative-about-lost-pictures-discovery/2095179/?amp=1": "NBC Bay Area / AP: Ansel's heirs negative about lost pictures discovery (2010)",
+  "https://tomfolio.com/signatures/a/AdamsAnsel.html": "TomFolio: Ansel Adams sample autograph signature"
+ }
+}

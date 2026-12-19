@@ -1,0 +1,265 @@
+{
+ "position": 23,
+ "slug": "bruce-lee",
+ "name": "Bruce Lee",
+ "match": [
+  "Bruce Lee",
+  "Lee Jun Fan"
+ ],
+ "issuers": [
+  "psa",
+  "bas"
+ ],
+ "reviewed": "2026-12-13",
+ "wikipedia": "https://en.wikipedia.org/wiki/Bruce_Lee",
+ "teaser": "died at 32, so genuine signatures are scarce and even a signed receipt has sold for thousands.",
+ "description": "Bruce Lee autograph values: $3,675 for a signed gas receipt to $115,050 for an inscribed book at auction, plus how to check a signature.",
+ "who": "Bruce Lee (1940-1973) was a martial artist and actor, born in San Francisco, who founded Jeet Kune Do. His films include The Big Boss, Fist of Fury, The Way of the Dragon and Enter the Dragon, and he died in Hong Kong at 32.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Bruce_Lee",
+ "summary": "Small signed items such as receipts and cards sold for about $3,700 to $6,500 in older auctions, while signed photos, checks, letters and school cards have often brought $10,000 to $25,000, with some lower and some higher. The very top is rare association pieces, led by an inscribed first edition of his book at $115,050 in 2026.",
+ "sales": [
+  {
+   "item": "First edition of Chinese Gung Fu (1963), signed and inscribed to student Richard Bustillo",
+   "price": "$115,050",
+   "when": "April 2026",
+   "where": "Weiss Auctions (includes premium)",
+   "url": "https://weissauctions.com/bruce-lee-signed-book-auction-record/"
+  },
+  {
+   "item": "Three-page signed letter to Bill Evans of Black Belt magazine, with a yin-yang sketch (about 1964)",
+   "price": "$37,500",
+   "when": "June 2026",
+   "where": "University Archives",
+   "url": "https://johnreznikoff.com/june-17-2026-sale-results/"
+  },
+  {
+   "item": "Candid photo from the Enter the Dragon set, signed and inscribed to a friend",
+   "price": "$24,500",
+   "when": "January 2016",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33522600467760/cat/0"
+  },
+  {
+   "item": "Personal check to Gucci, filled out and signed (1973)",
+   "price": "$19,625",
+   "when": "April 2021",
+   "where": "RR Auction (includes premium)",
+   "url": "https://rrauction.com/auctions/lot-detail/34428850606570-bruce-lee"
+  },
+  {
+   "item": "Signed school membership card, PSA/DNA Mint 9",
+   "price": "$18,308",
+   "when": "August 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345882906410732-bruce-lee-signed-membership-card-psa-mint-9/"
+  },
+  {
+   "item": "Personal check to York Barbell, filled out and signed (1967)",
+   "price": "$17,718",
+   "when": "April 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345651706330867-bruce-lee-signed-check/"
+  },
+  {
+   "item": "Small photo signed and inscribed 'To Lisa', in a PSA/DNA holder",
+   "price": "$16,250",
+   "when": "September 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/349098207005093/cat/0"
+  },
+  {
+   "item": "Short letter signed 'Bruce' to Bob Baker, with hand-addressed envelope (1970)",
+   "price": "$15,000",
+   "when": "November 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345884806470593/cat/0"
+  },
+  {
+   "item": "Personal check to Gilbert Books, filled out and signed (1967)",
+   "price": "$12,501",
+   "when": "September 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345875606526555/cat/0"
+  },
+  {
+   "item": "Photo of Lee with Ip Man, signed on the back to student Taky Kimura, PSA/DNA Mint 9",
+   "price": "$12,375",
+   "when": "October 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345882807270459/cat/0"
+  },
+  {
+   "item": "Photo signed with his Green Hornet character name, Kato",
+   "price": "$10,854",
+   "when": "January 2015",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33365150444723/cat/0"
+  },
+  {
+   "item": "Two-page signed letter to Taky Kimura on Jeet Kune Do letterhead",
+   "price": "$10,780",
+   "when": "July 2011",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/323640803731143/cat/0"
+  },
+  {
+   "item": "Signature on a 3 x 3 card with dragon character, framed with a photo",
+   "price": "$6,488",
+   "when": "July 2014",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/332685404321030/cat/0"
+  },
+  {
+   "item": "Unissued school membership card, signed",
+   "price": "$4,430",
+   "when": "July 2011",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/323783703731144/cat/0"
+  },
+  {
+   "item": "Inscribed 5 x 3 card signed 'Bruce Lee Kato'",
+   "price": "$4,352",
+   "when": "February 2009",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/318350703421104/cat/0"
+  },
+  {
+   "item": "Signed 1967 gas station receipt, with a certificate from Linda Lee",
+   "price": "$3,675",
+   "when": "December 2016",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33685520489674/cat/0"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Signed photos",
+   "range": "$10,854 to $24,500",
+   "basis": "Four RR Auction results from 2015 to 2025, including the rare Enter the Dragon candid at the top.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/349098207005093/cat/0"
+  },
+  {
+   "type": "Signed checks",
+   "range": "$12,501 to $19,625",
+   "basis": "Three RR Auction results from 2021 and 2022.",
+   "url": "https://rrauction.com/auctions/lot-detail/34428850606570-bruce-lee"
+  },
+  {
+   "type": "Signed letters",
+   "range": "$10,780 to $37,500",
+   "basis": "A small set of results from 2011, 2022 and 2026; content and recipient move the price a lot.",
+   "url": "https://johnreznikoff.com/june-17-2026-sale-results/"
+  },
+  {
+   "type": "Signed school membership cards",
+   "range": "$4,430 to $18,308",
+   "basis": "RR Auction results from 2008 to 2022; the low figures are the oldest.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345882906410732-bruce-lee-signed-membership-card-psa-mint-9/"
+  },
+  {
+   "type": "Cards and signed receipts",
+   "range": "$3,675 to $6,488",
+   "basis": "RR Auction results from 2009 to 2016, so today's prices may differ.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33685520489674/cat/0"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "Lee died in July 1973 at age 32, which closed off the supply of signatures early in his fame.",
+   "url": "https://en.wikipedia.org/wiki/Bruce_Lee"
+  },
+  {
+   "text": "He died six days before Enter the Dragon was released, and RR Auction calls signatures on items from that film exceedingly rare.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33522600467760/cat/0"
+  },
+  {
+   "text": "When RR Auction sold a small Kato-signed photo in January 2015, it said it was the first signed Lee photo it had offered in 15 years.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33365150444723/cat/0"
+  },
+  {
+   "text": "Weiss Auctions describes signed and inscribed first editions of Chinese Gung Fu as surviving in only a few known copies.",
+   "url": "https://weissauctions.com/bruce-lee-signed-chinese-gung-fu-first-edition-don-lindsley/"
+  }
+ ],
+ "factors": [
+  {
+   "text": "Who received it matters. Pieces inscribed to his students carry a personal link, as with the record book given to Richard Bustillo.",
+   "url": "https://weissauctions.com/bruce-lee-signed-book-auction-record/"
+  },
+  {
+   "text": "Letter content counts. A Heritage sale of more than 40 handwritten letters totaled $462,500 in 2021, with four individual letters reported at $11,875 to $16,250.",
+   "url": "https://artdaily.com/news/137716/Bruce-Lee-s-handwritten-letters-bring--462-500-at-Heritage-Auctions"
+  },
+  {
+   "text": "Handwriting without a signature usually sits lower: an unsigned one-page Jeet Kune Do manuscript sold for $7,089 in 2024.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348506506890760-bruce-lee-handwritten-manuscript-on-jeet-kune-do-philosophy/"
+  },
+  {
+   "text": "Condition and grade can help. A signed school card graded Mint 9 by PSA/DNA, with a letter from Taky Kimura, reached $18,308 in 2022.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345882906410732-bruce-lee-signed-membership-card-psa-mint-9/"
+  },
+  {
+   "text": "Film connection adds a premium: a candid signed while he was filming Enter the Dragon brought $24,500.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33522600467760/cat/0"
+  }
+ ],
+ "checks": [
+  {
+   "text": "Look for a third-party opinion on the signature itself. Auction lots of Lee material commonly carry PSA/DNA letters, holders or pre-certification.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345884806470593/cat/0"
+  },
+  {
+   "text": "Beckett is also used: the Gucci check that sold in 2021 was Beckett pre-certified. Pre-certification covers signatures and handwriting only, not added sketches or artwork.",
+   "url": "https://rrauction.com/auctions/lot-detail/34428850606570-bruce-lee"
+  },
+  {
+   "text": "Many auction examples add the Chinese dragon character under the name. Treat it as a feature to compare, not proof, since a forger can copy it too.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/332685404321030/cat/0"
+  },
+  {
+   "text": "Be wary of family or friend certificates on their own. One autograph dealer warns that fake certificates in family members' names exist and have fooled auction houses.",
+   "url": "https://firstclassmemorabilia.com/how-much-is-bruce-lees-autograph-worth/"
+  },
+  {
+   "text": "The same dealer says a genuine Taky Kimura certificate pictures the item and bears Kimura's stamp, and to be cautious if either is missing. This is one seller's view.",
+   "url": "https://firstclassmemorabilia.com/bruce-lee-autographs/"
+  },
+  {
+   "text": "Question any signed Enter the Dragon poster or still closely, because Lee died before the film came out.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33522600467760/cat/0"
+  }
+ ],
+ "caveats": [
+  "We found no authoritative study of secretarial, autopen, stamped or preprinted Lee signatures, or of how his signature changed over time.",
+  "Most prices come from RR Auction and several are 10 or more years old, so they may not reflect today's market.",
+  "Heritage lot pages and Julien's could not be opened; the Heritage letter figures come from an ArtDaily report.",
+  "The University Archives $37,500 letter result does not say whether it includes the buyer's premium or how the letter was authenticated.",
+  "The Weiss Auctions book listings describe provenance but no third-party signature authentication. The result of its December 10, 2026 sale of a second inscribed copy was not confirmed.",
+  "Claims about how common forgeries are come mainly from dealers and collector forums and could not be measured."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Bruce_Lee": "Wikipedia: Bruce Lee",
+  "https://weissauctions.com/bruce-lee-signed-book-auction-record/": "Weiss Auctions: Bruce Lee signed book sells for $115,050 (2026)",
+  "https://weissauctions.com/bruce-lee-signed-chinese-gung-fu-first-edition-don-lindsley/": "Weiss Auctions: Signed 1963 first edition inscribed to Don Lindsley (2026)",
+  "https://johnreznikoff.com/june-17-2026-sale-results/": "John Reznikoff / University Archives: June 17 sale results (2026)",
+  "https://www.rrauction.com/auctions/lot-detail/li/33522600467760/cat/0": "RR Auction: Signed Enter the Dragon candid (2016)",
+  "https://rrauction.com/auctions/lot-detail/34428850606570-bruce-lee": "RR Auction: Signed check to Gucci (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/345882906410732-bruce-lee-signed-membership-card-psa-mint-9/": "RR Auction: Signed membership card, PSA Mint 9 (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/345651706330867-bruce-lee-signed-check/": "RR Auction: Signed check to York Barbell (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/li/349098207005093/cat/0": "RR Auction: Signed photograph inscribed to Lisa (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345884806470593/cat/0": "RR Auction: Signed letter to Robert Baker (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345875606526555/cat/0": "RR Auction: Signed check to Gilbert Books (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345882807270459/cat/0": "RR Auction: Signed photograph to Taky Kimura (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/33365150444723/cat/0": "RR Auction: Photo signed as Kato (2015)",
+  "https://www.rrauction.com/auctions/lot-detail/li/323640803731143/cat/0": "RR Auction: Signed letter to Taky Kimura (2011)",
+  "https://www.rrauction.com/auctions/lot-detail/li/332685404321030/cat/0": "RR Auction: Signature with dragon symbol (2014)",
+  "https://www.rrauction.com/auctions/lot-detail/li/323783703731144/cat/0": "RR Auction: Unissued signed membership card (2011)",
+  "https://www.rrauction.com/auctions/lot-detail/li/318350703421104/cat/0": "RR Auction: Signature inscribed as Kato (2009)",
+  "https://www.rrauction.com/auctions/lot-detail/li/33685520489674/cat/0": "RR Auction: 1967 signed gas receipt (2016)",
+  "https://www.rrauction.com/auctions/lot-detail/348506506890760-bruce-lee-handwritten-manuscript-on-jeet-kune-do-philosophy/": "RR Auction: Unsigned Jeet Kune Do manuscript (2024)",
+  "https://artdaily.com/news/137716/Bruce-Lee-s-handwritten-letters-bring--462-500-at-Heritage-Auctions": "ArtDaily: Bruce Lee's letters bring $462,500 at Heritage (2021)",
+  "https://firstclassmemorabilia.com/how-much-is-bruce-lees-autograph-worth/": "First Class Memorabilia (dealer): How much is Bruce Lee's autograph worth?",
+  "https://firstclassmemorabilia.com/bruce-lee-autographs/": "First Class Memorabilia (dealer): Bruce Lee autographs"
+ },
+ "group": "Movies and TV"
+}

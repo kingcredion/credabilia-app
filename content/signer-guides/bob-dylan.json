@@ -1,0 +1,295 @@
+{
+ "position": 22,
+ "slug": "bob-dylan",
+ "name": "Bob Dylan",
+ "match": [
+  "Bob Dylan",
+  "Bob Zimmerman"
+ ],
+ "issuers": [
+  "psa",
+  "jsa"
+ ],
+ "reviewed": "2026-12-13",
+ "wikipedia": "https://en.wikipedia.org/wiki/Bob_Dylan",
+ "teaser": "has plain signatures that have sold for hundreds to low thousands, while early letters and lyrics cost far more and machine-signed items need care.",
+ "description": "Bob Dylan autograph prices, from $584 for a signed clipping to $669,875 for a love letter archive, plus how to check for autopen and fakes.",
+ "who": "Bob Dylan, born Robert Allen Zimmerman in Duluth, Minnesota, in 1941, is an American singer-songwriter. He received the Nobel Prize in Literature in 2016 and the Presidential Medal of Freedom in 2012.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Bob_Dylan",
+ "summary": "In the auction results checked here, plain signatures sold for about $584 to $1,773, signed albums for $2,020 to $8,725 and signed photos for $1,663 to $20,788. Handwritten lyrics and letters go much higher, and proof that the signature was not made by machine or forged matters most.",
+ "sales": [
+  {
+   "item": "Archive of 42 love letters to Barbara Ann Hewitt, nearly all envelopes signed 'Bob'",
+   "price": "$669,875",
+   "when": "Nov 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345834806488007-bob-dylan-archive-of-42-love-letters/?cat=0"
+  },
+  {
+   "item": "Handwritten and signed lyrics for 'All Along the Watchtower'",
+   "price": "$61,599",
+   "when": "Mar 2025",
+   "where": "RR Auction",
+   "url": "https://content.rrauction.com/bob-dylans-earliest-demo-and-original-paintings-lead-1-18-million-rr-auction-sale/"
+  },
+  {
+   "item": "Oversized limited edition 1966 Royal Albert Hall photo by Barry Feinstein, signed",
+   "price": "$20,788",
+   "when": "Mar 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/349886507130586-bob-dylan-oversized-signed-photograph-ltd-ed-iviv-royal-albert-hall-1966-by-barry-feinstein-signed-by-dylan/?cat=28"
+  },
+  {
+   "item": "Self Portrait album signed in person in 1987 (record not included)",
+   "price": "$8,725",
+   "when": "Nov 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345576106488018-bob-dylan-signed-album/"
+  },
+  {
+   "item": "Oversized limited edition 1965 'Biograph' session photo by Daniel Kramer, signed",
+   "price": "$6,883",
+   "when": "Dec 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/350861407323221/cat/0"
+  },
+  {
+   "item": "Blood on the Tracks album signed in silver, with a letter from Dylan's manager",
+   "price": "$5,633",
+   "when": "Jun 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345977406370498-bob-dylan-signed-album/?cat=9"
+  },
+  {
+   "item": "Fender Squier electric guitar signed on the body",
+   "price": "$5,407",
+   "when": "Oct 2014",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/33264910440106-bob-dylan/"
+  },
+  {
+   "item": "The Freewheelin' Bob Dylan album signed, with a letter from Jeff Rosen",
+   "price": "$5,164",
+   "when": "Mar 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348393806880323-bob-dylan-signed-album-the-freewheelin-bob-dylan/"
+  },
+  {
+   "item": "1959 Hibbing High School yearbook inscribed and signed 'Bob Zimmerman'",
+   "price": "$5,003",
+   "when": "Mar 2019",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/340819005464081-bob-dylan-signed-yearbook/"
+  },
+  {
+   "item": "Signed 8x10-size mid-1980s publicity photo with a pool cue",
+   "price": "$3,823",
+   "when": "May 2019",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/34114240555537/cat/0"
+  },
+  {
+   "item": "The Lyrics 1961-2012 book, first edition, signed on the title page",
+   "price": "$3,690",
+   "when": "Dec 2017",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/338280905132093-bob-dylan-signed-book/?cat=28"
+  },
+  {
+   "item": "Signed and inscribed 8x10 publicity photo for Dont Look Back, with JSA letter",
+   "price": "$3,208",
+   "when": "Jul 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/346107006390588-bob-dylan-signed-photograph"
+  },
+  {
+   "item": "Infidels album, signed and framed, with PSA/DNA letter",
+   "price": "$3,086",
+   "when": "Jun 2021",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/344371106115067-bob-dylan-signed-album/"
+  },
+  {
+   "item": "Dylan (1973) album signed on the cover (record not included)",
+   "price": "$2,020",
+   "when": "Sep 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/349151106990577-bob-dylan-signed-album-dylan/"
+  },
+  {
+   "item": "Ballpoint signature on a small off-white slip",
+   "price": "$1,773",
+   "when": "May 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/350096407170613-bob-dylan-signature/"
+  },
+  {
+   "item": "Small magazine photo of a young Dylan, signed in ballpoint",
+   "price": "$1,663",
+   "when": "May 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/350096307170612/cat/0"
+  },
+  {
+   "item": "Ink signature on an album page, framed with a signed Elliott Landy photo",
+   "price": "$1,257",
+   "when": "Jun 2010",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/32117480358880/cat/0"
+  },
+  {
+   "item": "Inscribed ballpoint signature on an album page",
+   "price": "$1,100",
+   "when": "Dec 2021",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345309306220757-bob-dylan-signature/"
+  },
+  {
+   "item": "Fountain pen signature on an album page, circa 1964",
+   "price": "$963",
+   "when": "Nov 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/350653507290755/cat/0"
+  },
+  {
+   "item": "Inscribed signature on a slip of graph paper, dated '87",
+   "price": "$643",
+   "when": "Apr 2013",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/32905830406808/cat/0"
+  },
+  {
+   "item": "Felt tip signature on a small clipped piece of a photo, framed",
+   "price": "$584",
+   "when": "Jan 2014",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/33136730421928/cat/0"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Plain signatures (slips, album pages, clippings)",
+   "range": "$584 to $1,773",
+   "basis": "Six RR Auction results from 2010 to 2025; several are over five years old.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/350096407170613-bob-dylan-signature/"
+  },
+  {
+   "type": "Signed albums",
+   "range": "$2,020 to $8,725",
+   "basis": "Five RR Auction results from 2021 to 2024.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345576106488018-bob-dylan-signed-album/"
+  },
+  {
+   "type": "Signed photos",
+   "range": "$1,663 to $20,788",
+   "basis": "Five RR Auction results from 2019 to 2025; the top two are oversized limited editions.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/349886507130586-bob-dylan-oversized-signed-photograph-ltd-ed-iviv-royal-albert-hall-1966-by-barry-feinstein-signed-by-dylan/?cat=28"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "RR Auction said in a 2014 listing that signed Dylan guitars are quite uncommon, and that most are signed on the pickguard rather than the body.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/33264910440106-bob-dylan/"
+  },
+  {
+   "text": "A 1959 yearbook signed 'Bob Zimmerman' was described by RR Auction in 2019 as the only full autograph in that name it had ever offered.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/340819005464081-bob-dylan-signed-yearbook/"
+  },
+  {
+   "text": "The dealer Recordmecca says it has seen only a handful of genuine signed copies of Chronicles, and that most offered for sale are forgeries. This is one seller's experience, not a count.",
+   "url": "https://recordmecca.com/item-archives/bob-dylan-signed-1st-edition-chronicles-vol-1-autographed-1-month-after-release-with-roger-epperson-coa/"
+  },
+  {
+   "text": "Dylan's music company president wrote that Dylan signed a number of albums on a limited basis in 2017.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348393806880323-bob-dylan-signed-album-the-freewheelin-bob-dylan/"
+  }
+ ],
+ "factors": [
+  {
+   "text": "Handwriting beyond a signature is worth far more: a signed lyric sheet for 'All Along the Watchtower' brought $61,599 in 2025.",
+   "url": "https://content.rrauction.com/bob-dylans-earliest-demo-and-original-paintings-lead-1-18-million-rr-auction-sale/"
+  },
+  {
+   "text": "Important manuscripts are a separate market from autographs. A handwritten draft of 'Like a Rolling Stone' sold at Sotheby's for $2,045,000 in 2014.",
+   "url": "https://www.cbsnews.com/news/bob-dylan-manuscript-sells-for-more-than-2-million"
+  },
+  {
+   "text": "Large limited edition photographs with a genuine signature can sell for many times the price of a signed slip or small picture.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/349886507130586-bob-dylan-oversized-signed-photograph-ltd-ed-iviv-royal-albert-hall-1966-by-barry-feinstein-signed-by-dylan/?cat=28"
+  },
+  {
+   "text": "Clear provenance helps buyers, such as a letter from Jeff Rosen of Dylan's music company saying the item came directly from Dylan.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348393806880323-bob-dylan-signed-album-the-freewheelin-bob-dylan/"
+  },
+  {
+   "text": "A named in-person collector and a documented signing date and place add to the story; a Self Portrait album with both sold for $8,725.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345576106488018-bob-dylan-signed-album/"
+  }
+ ],
+ "checks": [
+  {
+   "text": "In 2022 Dylan admitted using an autopen, a signing machine, on limited copies of The Philosophy of Modern Song and on some art prints. The 900 books had been sold as hand-signed, so that label alone is not proof of a real signature.",
+   "url": "https://www.irishtimes.com/culture/music/2022/11/28/error-in-judgment-bob-dylan-apologises-for-using-a-machine-to-autograph-hand-signed-books/"
+  },
+  {
+   "text": "Collectors on Autograph Live reported 17 autopen templates and suspect signatures that slant more to the right. Compare with known machine patterns; an exact match to another copy is a warning sign.",
+   "url": "https://live.autographmagazine.com/profiles/blogs/dylan"
+  },
+  {
+   "text": "Look for a full letter from an independent authenticator. PSA/DNA letters accompany some Dylan items at auction.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/344371106115067-bob-dylan-signed-album/"
+  },
+  {
+   "text": "JSA letters are also used for Dylan, for example on an inscribed Dont Look Back photo.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/346107006390588-bob-dylan-signed-photograph"
+  },
+  {
+   "text": "RR Auction listings often rely on REAL (Roger Epperson). Note that such opinions cover only the signature and handwriting, not added sketches or artwork.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345576106488018-bob-dylan-signed-album/"
+  },
+  {
+   "text": "Be especially careful with signed copies of Chronicles; the dealer Recordmecca warns that forgeries are common, including copies with invented signing stories.",
+   "url": "https://recordmecca.com/item-archives/bob-dylan-signed-1st-edition-chronicles-vol-1-autographed-1-month-after-release-with-roger-epperson-coa/"
+  },
+  {
+   "text": "Some early items are signed with his birth name, Bob Zimmerman, so compare them with examples from the same period rather than with later Dylan signatures.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/340819005464081-bob-dylan-signed-yearbook/"
+  }
+ ],
+ "caveats": [
+  "Nearly all confirmed prices come from one auction house, RR Auction. Heritage, Gotta Have Rock and Roll and Iconic pages refused to open and a Goldin page showed no content.",
+  "We found no reliable dated study of how Dylan's signature changed over the years, or confirmed evidence on secretarial signatures.",
+  "Accounts of the autopen's reach differ: a UK print seller said only two 2022 print lines were machine-signed, while some collectors suspect more items from 2019 to 2022.",
+  "Beckett (BAS) is not listed as an issuer here because we could not open a page showing a Beckett letter on a Dylan item.",
+  "Prices are individual results, some more than ten years old, and do not show what a particular item will bring today."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Bob_Dylan": "Wikipedia: Bob Dylan",
+  "https://www.rrauction.com/auctions/lot-detail/345834806488007-bob-dylan-archive-of-42-love-letters/?cat=0": "RR Auction: Bob Dylan archive of 42 love letters (2022)",
+  "https://content.rrauction.com/bob-dylans-earliest-demo-and-original-paintings-lead-1-18-million-rr-auction-sale/": "RR Auction: Dylan demo and paintings lead $1.18 million sale (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/349886507130586-bob-dylan-oversized-signed-photograph-ltd-ed-iviv-royal-albert-hall-1966-by-barry-feinstein-signed-by-dylan/?cat=28": "RR Auction: Signed Royal Albert Hall 1966 photo (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/345576106488018-bob-dylan-signed-album/": "RR Auction: Signed Self Portrait album (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/li/350861407323221/cat/0": "RR Auction: Signed Biograph 1965 photo (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/345977406370498-bob-dylan-signed-album/?cat=9": "RR Auction: Signed Blood on the Tracks album (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/33264910440106-bob-dylan/": "RR Auction: Signed Fender Squier guitar (2014)",
+  "https://www.rrauction.com/auctions/lot-detail/348393806880323-bob-dylan-signed-album-the-freewheelin-bob-dylan/": "RR Auction: Signed Freewheelin' album (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/340819005464081-bob-dylan-signed-yearbook/": "RR Auction: Signed 1959 Hibbing yearbook (2019)",
+  "https://www.rrauction.com/auctions/lot-detail/li/34114240555537/cat/0": "RR Auction: Signed billiards publicity photo (2019)",
+  "https://www.rrauction.com/auctions/lot-detail/338280905132093-bob-dylan-signed-book/?cat=28": "RR Auction: Signed copy of The Lyrics 1961-2012 (2017)",
+  "https://www.rrauction.com/auctions/lot-detail/346107006390588-bob-dylan-signed-photograph": "RR Auction: Signed Dont Look Back photo with JSA letter (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/344371106115067-bob-dylan-signed-album/": "RR Auction: Signed Infidels album with PSA/DNA letter (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/349151106990577-bob-dylan-signed-album-dylan/": "RR Auction: Signed Dylan album (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/350096407170613-bob-dylan-signature/": "RR Auction: Bob Dylan signature on a slip (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/350096307170612/cat/0": "RR Auction: Signed magazine photo (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/32117480358880/cat/0": "RR Auction: Framed Bob Dylan signature (2010)",
+  "https://www.rrauction.com/auctions/lot-detail/345309306220757-bob-dylan-signature/": "RR Auction: Inscribed album page signature (2021)",
+  "https://www.rrauction.com/auctions/lot-detail/li/350653507290755/cat/0": "RR Auction: Circa 1964 fountain pen signature (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/32905830406808/cat/0": "RR Auction: Inscribed signature on graph paper (2013)",
+  "https://www.rrauction.com/auctions/lot-detail/li/33136730421928/cat/0": "RR Auction: Clipped photo signature (2014)",
+  "https://recordmecca.com/item-archives/bob-dylan-signed-1st-edition-chronicles-vol-1-autographed-1-month-after-release-with-roger-epperson-coa/": "Recordmecca: Signed first edition of Chronicles (dealer listing)",
+  "https://www.cbsnews.com/news/bob-dylan-manuscript-sells-for-more-than-2-million": "CBS News: Dylan manuscript sells for more than $2 million (2014)",
+  "https://www.irishtimes.com/culture/music/2022/11/28/error-in-judgment-bob-dylan-apologises-for-using-a-machine-to-autograph-hand-signed-books/": "The Irish Times: Dylan apologises for machine-signed books (2022)",
+  "https://live.autographmagazine.com/profiles/blogs/dylan": "Autograph Live: The Philosophy of Modern Autopen (2022)"
+ },
+ "group": "Music"
+}

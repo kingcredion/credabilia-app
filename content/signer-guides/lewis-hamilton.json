@@ -1,0 +1,205 @@
+{
+ "position": 54,
+ "slug": "lewis-hamilton",
+ "name": "Lewis Hamilton",
+ "group": "Sports",
+ "match": [
+  "Lewis Hamilton",
+  "Sir Lewis Hamilton"
+ ],
+ "issuers": [
+  "psa",
+  "jsa"
+ ],
+ "reviewed": "2026-12-14",
+ "wikipedia": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+ "teaser": "shortened his signature to a quick 'Lewis' early on; a signed card is cheap, anything he actually wore or drove is not.",
+ "description": "Lewis Hamilton autographs: an ordinary signed card sells for about $220 to $420, low-numbered signed cards and race-worn kit run $9,000 to $241,300. How to check one.",
+ "who": "Sir Lewis Hamilton, born 7 January 1985 in Stevenage, England, is a seven-time Formula 1 world champion (2008, 2014, 2015, 2017, 2018, 2019 and 2020). He drove for McLaren from 2007 to 2012 and Mercedes from 2013 to 2024, and joined Ferrari in 2025. He holds the F1 records for wins (106), pole positions (105) and podiums (209).",
+ "whoUrl": "https://en.wikipedia.org/wiki/Lewis_Hamilton",
+ "summary": "Ordinary signed Hamilton pieces are affordable: a PSA/DNA-slabbed signed 2024 Topps Chrome card brought $420 and signed Ferrari-era photo prints at Bonhams ran from about £51 to £1,408. Low-numbered signed cards jump to $27,300 to $69,580, race-worn gloves made $9,000, and his first-win race suit sold for $241,300. The dollar price depends far more on what the item is (signed only, versus worn or driven) than on the signature itself.",
+ "sales": [
+  {
+   "item": "Race-used 2013 Mercedes-AMG W04, chassis 04, the car he drove to his first Mercedes win (not an autograph item; the record for anything Hamilton used)",
+   "price": "$18,815,000",
+   "when": "November 2023",
+   "where": "RM Sotheby's, Las Vegas (the page does not say whether premium is included)",
+   "url": "https://rmsothebys.com/auctions/lv23/lots/r0003-2013-mercedesamg-petronas-f1-w04/"
+  },
+  {
+   "item": "Race-worn Sparco suit from his first Grand Prix win, 2007 Canadian GP, photomatched by Sports Investors Authentication (not described as signed)",
+   "price": "$241,300",
+   "when": "December 2023",
+   "where": "Sotheby's online sale 'Icon of Excellence', as reported by GPFans (premium not stated)",
+   "url": "https://www.gpfans.com/en/f1-news/1009957/f1-lewis-hamilton-mclaren-2007-item-huge-price-auction/"
+  },
+  {
+   "item": "Signed 2025 Topps Dynasty zipper relic card numbered to 5, inscribed 'Forza Ferrari' (record for a non-rookie F1 card)",
+   "price": "$69,580.26",
+   "when": "Reported February 2026",
+   "where": "Auction house not named in the Sports Illustrated report",
+   "url": "https://www.si.com/collectibles/lewis-hamilton-relic-surpasses-previous-record-for-non-rookie-f1-card"
+  },
+  {
+   "item": "Signed 2021 Topps Chrome Red Refractor autograph card numbered to 5 (the previous record)",
+   "price": "$57,144",
+   "when": "Reported February 2026 (earlier sale, date not given)",
+   "where": "Auction house not named in the Sports Illustrated report",
+   "url": "https://www.si.com/collectibles/lewis-hamilton-relic-surpasses-previous-record-for-non-rookie-f1-card"
+  },
+  {
+   "item": "Signed 2020 Topps Chrome F1 autograph card numbered to 58, card graded PSA 8 with a PSA/DNA 10 autograph",
+   "price": "$27,300",
+   "when": "June 2026",
+   "where": "Fanatics Collect auction, as listed on the Collectibles.com price guide (an aggregator; the original listing could not be opened)",
+   "url": "https://www.collectibles.com/2020-topps-chrome-formula-1-chrome-autographs-f1-lewis-hamilton"
+  },
+  {
+   "item": "Race-used gloves from early in the 2013 season, right glove signed in white marker",
+   "price": "$9,000",
+   "when": "August 2021",
+   "where": "RM Sotheby's, Open Roads online sale (the page does not say whether premium is included)",
+   "url": "https://rmsothebys.com/auctions/0721/lots/n0038-lewis-hamilton-race-worn-and-signed-gloves"
+  },
+  {
+   "item": "Signed 2024 Topps Chrome F1 #78 card in black marker, PSA/DNA authenticated and slabbed",
+   "price": "$420",
+   "when": "November 2025",
+   "where": "SCP Auctions (includes buyer's premium)",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/2024-topps-chrome-f1-formula-one-78-lewis-hamilton-signed-psa-dna-authentic-8202338"
+  },
+  {
+   "item": "Signed 2020 Topps Chrome F1 autograph card in a top loader with a JSA letter",
+   "price": "$220.36",
+   "when": "February 2024",
+   "where": "eBay auction, as listed on the Collectibles.com price guide (an aggregator; the original listing is gone)",
+   "url": "https://www.collectibles.com/2020-topps-chrome-formula-1-chrome-autographs-f1-lewis-hamilton"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Signed photo prints (sold in pounds)",
+   "range": "£51.20 to £1,408 including premium",
+   "basis": "Five 40 x 30 cm Ferrari-era prints signed in silver, all sold without reserve in one Bonhams online sale in May 2025; the cheapest and dearest were the same size and signed the same way.",
+   "url": "https://cars.bonhams.com/auction/31235/the-miami-memorabilia-online-sale"
+  },
+  {
+   "type": "Ordinary signed trading cards",
+   "range": "About $220 to $420",
+   "basis": "A JSA-lettered signed 2020 Topps Chrome card at $220.36 (February 2024) and a PSA/DNA-slabbed signed 2024 Topps Chrome card at $420 (November 2025). Cards numbered to 5 or 58 are a different market, from $27,300 to $69,580.",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/2024-topps-chrome-f1-formula-one-78-lewis-hamilton-signed-psa-dna-authentic-8202338"
+  },
+  {
+   "type": "Race helmets (sold in euros, not described as signed)",
+   "range": "€15,960 to €54,600",
+   "basis": "A 2021 Bell helmet sold without a certificate at Aguttes in 2024 for €15,960 with fees; a 2015 title-season Bell helmet made €39,000 and a 2012 McLaren-season helmet €54,600 at Artcurial in February 2019.",
+   "url": "https://artcurial.com/en/sales/3855/lots/48-a"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "Signed Ferrari-era prints are not scarce: Bonhams offered five of the same size and signing style in a single May 2025 online sale, every one without reserve.",
+   "url": "https://cars.bonhams.com/auction/31235/the-miami-memorabilia-online-sale"
+  },
+  {
+   "text": "Full-name signatures are the early ones. Hamilton signed 'Lewis Hamilton' as a junior and shortened it to 'Lewis' after Ron Dennis at McLaren suggested it, so a full signature points to his junior or early McLaren years.",
+   "url": "https://www.motorsportmagazine.com/archive/article/july-2026/31/the-secrets-of-authentic-racing-autographs-and-the-signatures-collectors-should-know/"
+  },
+  {
+   "text": "Worn kit reaches the market mostly through team-donated charity sales. Mercedes gave a signed 2019 suit, gloves and boots to the RM Sotheby's #RaceAgainstCovid sale in June 2020, where it made £31,200 against a £7,000 to £9,000 estimate.",
+   "url": "https://rmsothebys.com/auctions/fa20/lots/n0006-lewis-hamilton-mercedesamg-signed-racing-suit-gloves-and-boots"
+  },
+  {
+   "text": "Race helmets turn up only occasionally, mainly at French houses: Artcurial sold a 2012 and a 2015 helmet in February 2019, and Aguttes sold a 2021 helmet from a dedicated 'F1 Helmets Only' collection in 2024.",
+   "url": "https://www.aguttes.com/en/lot/147039/24930849-lewis-hamilton-mercedes-2021-rarissime-casque-du-septuple"
+  },
+  {
+   "text": "Only one Hamilton-driven Mercedes F1 car has ever been sold outside the Mercedes organisation, the 2013 W04, which is why it set an $18.8 million record.",
+   "url": "https://rmsothebys.com/auctions/lv23/lots/r0003-2013-mercedesamg-petronas-f1-w04/"
+  },
+  {
+   "text": "Signed F1 trading cards are a young category, and Hamilton's low-numbered autographs already hold the record for a non-rookie F1 card at $69,580.",
+   "url": "https://www.si.com/collectibles/lewis-hamilton-relic-surpasses-previous-record-for-non-rookie-f1-card"
+  }
+ ],
+ "factors": [
+  {
+   "text": "Signed versus worn is the biggest split. A PSA/DNA-slabbed signed card made $420, a pair of race-used gloves with one signed glove made $9,000, and an unsigned first-win race suit made $241,300.",
+   "url": "https://rmsothebys.com/auctions/0721/lots/n0038-lewis-hamilton-race-worn-and-signed-gloves"
+  },
+  {
+   "text": "For worn items, the moment matters more than the season. The 2007 Canadian GP first-win suit brought $241,300, while a 2019 suit worn only in practice sessions sold at Bonhams for £12,000 in a no-premium charity sale.",
+   "url": "https://www.bonhams.com/auction/26418/lot/33/six-time-world-champion-lewis-hamilton-2019-racing-overalls"
+  },
+  {
+   "text": "On signed prints the picture drives the price: in one Bonhams sale, a 40 x 30 cm print signed in silver made £51.20 while another of the same size and signing style made £1,408.",
+   "url": "https://cars.bonhams.com/auction/31235/lot/24/a-large-photo-print-signed-by-lewis-hamilton/"
+  },
+  {
+   "text": "Helmets need paperwork. A 2021 Bell helmet sold without any certificate of authenticity for €15,960, while title-season and McLaren-era helmets with better histories made €39,000 and €54,600.",
+   "url": "https://www.aguttes.com/en/lot/147039/24930849-lewis-hamilton-mercedes-2021-rarissime-casque-du-septuple"
+  },
+  {
+   "text": "On signed cards, the print run sets the price: autographs numbered to 5 or 58 sold for $27,300 to $69,580, against $220 to $420 for ordinary signed cards.",
+   "url": "https://www.collectibles.com/2020-topps-chrome-formula-1-chrome-autographs-f1-lewis-hamilton"
+  },
+  {
+   "text": "Charity sales skew results both ways: Bonhams charged no buyer's premium on the 2019 overalls, while the RM Sotheby's #RaceAgainstCovid signed suit set sold at roughly four times its estimate.",
+   "url": "https://rmsothebys.com/auctions/fa20"
+  }
+ ],
+ "checks": [
+  {
+   "text": "PSA/DNA authenticates and slabs signed Hamilton cards, and JSA letters appear on signed cards too. Look the certificate number up on the authenticator's site and make sure it describes the same item.",
+   "url": "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/2024-topps-chrome-f1-formula-one-78-lewis-hamilton-signed-psa-dna-authentic-8202338"
+  },
+  {
+   "text": "Match the signature style to the date of the item. Hamilton signed his full name as a junior and a 2008 British GP programme signed 'Lewis Hamilton' fits that period; his later fan signature is a short 'Lewis', so a full-name signature on a recent Mercedes or Ferrari item deserves a hard look.",
+   "url": "https://www.motorsportmagazine.com/archive/article/july-2026/31/the-secrets-of-authentic-racing-autographs-and-the-signatures-collectors-should-know/"
+  },
+  {
+   "text": "A certificate or a grade is not proof. A dealer who sells racing signatures writes that grading only rates condition, that authentication is an expert opinion, and that direct evidence of the signing plus a traceable history is the real standard.",
+   "url": "https://www.motorsportmagazine.com/archive/article/december-2026/161/authenticating-racing-signatures-requires-more-than-a-certificate/"
+  },
+  {
+   "text": "For worn or used items, insist on a photomatch or team records. Sotheby's backed the 2007 suit with a Sports Investors Authentication photomatch and an F1 Authentics certificate, and Bonhams used Mercedes team records for the 2019 overalls.",
+   "url": "https://www.sothebys.com/buy/cc61a691-facf-4d87-a8d7-168ea53316f6/lots/f03605c7-5a8f-463f-a6d9-11462e68bda1"
+  },
+  {
+   "text": "Stickers and holograms can be copied. ESPN reported in February 2026 that counterfeiters recreated Beckett stickers using real serial numbers from its database, so check that the item, sticker and certificate all agree, and be wary of a signature that looks too perfect.",
+   "url": "https://www.espn.com/espn/story/_/id/47896075/sports-memorabilia-collectibles-companies-authenticate-fraud"
+  },
+  {
+   "text": "Helmets sold without any certificate exist even at major houses: Aguttes stated plainly that its 2021 Hamilton helmet came with no certificate of authenticity. Treat a helmet with no team or supplier paperwork as a replica until shown otherwise.",
+   "url": "https://www.aguttes.com/en/lot/147039/24930849-lewis-hamilton-mercedes-2021-rarissime-casque-du-septuple"
+  }
+ ],
+ "caveats": [
+  "The sales list is in US dollars only. Several important Hamilton results were in pounds or euros (Bonhams, RM Sotheby's UK charity sale, Artcurial, Aguttes) and are quoted in the text in their original currency, not converted.",
+  "Two card sales ($27,300 and $220.36) come from the Collectibles.com price guide, an aggregator; the original Fanatics Collect and eBay listings could not be opened.",
+  "Sotheby's hides results for its 'Icon of Excellence' sale behind a login; the $241,300 suit price comes from GPFans, while Crash.net reported it as $241,000. The two Sports Illustrated card records do not name the auction house or sale date.",
+  "Budds (Graham Budd), Iconic Auctioneers, Catawiki, Classic Driver, Heritage, Goldin and Broad Arrow refused automated fetches. Search snippets showed a signed Mercedes cap at £340 hammer (2022), a signed photo display at £70 hammer (January 2024), a signed 2024 Miami practice visor at £4,800 hammer (March 2025) and a signed replica helmet at £2,640 (February 2024), but none was confirmed on an opened page.",
+  "The W04 and the 2013 gloves pages do not say whether the price includes buyer's premium.",
+  "No published Hamilton-specific forgery case, autopen or secretarial signing was found; the general sticker-fraud warning comes from an industry-wide report."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Lewis_Hamilton": "Wikipedia: Lewis Hamilton",
+  "https://rmsothebys.com/auctions/lv23/lots/r0003-2013-mercedesamg-petronas-f1-w04/": "RM Sotheby's: 2013 Mercedes-AMG Petronas F1 W04, Las Vegas lot 13 (2023)",
+  "https://www.gpfans.com/en/f1-news/1009957/f1-lewis-hamilton-mclaren-2007-item-huge-price-auction/": "GPFans: Hamilton's first-win 2007 race suit sells for $241,300 (2023)",
+  "https://www.si.com/collectibles/lewis-hamilton-relic-surpasses-previous-record-for-non-rookie-f1-card": "Sports Illustrated: Hamilton relic autograph sets non-rookie F1 card record (2026)",
+  "https://www.collectibles.com/2020-topps-chrome-formula-1-chrome-autographs-f1-lewis-hamilton": "Collectibles.com price guide: 2020 Topps Chrome F1 Lewis Hamilton autograph sales (2026)",
+  "https://rmsothebys.com/auctions/0721/lots/n0038-lewis-hamilton-race-worn-and-signed-gloves": "RM Sotheby's: Lewis Hamilton race worn and signed gloves, Open Roads lot 138 (2021)",
+  "https://catalogs.scpauctions.com/online-auctions/scp-auctions-inc/2024-topps-chrome-f1-formula-one-78-lewis-hamilton-signed-psa-dna-authentic-8202338": "SCP Auctions: 2024 Topps Chrome F1 #78 Lewis Hamilton signed, PSA/DNA, 2025 Fall Premier lot 564 (2025)",
+  "https://cars.bonhams.com/auction/31235/the-miami-memorabilia-online-sale": "Bonhams Cars: The Miami Memorabilia Online Sale, lots 23-27 signed Hamilton prints (2025)",
+  "https://cars.bonhams.com/auction/31235/lot/24/a-large-photo-print-signed-by-lewis-hamilton/": "Bonhams Cars: A large photo print signed by Lewis Hamilton, lot 24 (2025)",
+  "https://artcurial.com/en/sales/3855/lots/48-a": "Artcurial: Lewis Hamilton 2015 Bell helmet, Vibration sale lot 48 (2019)",
+  "https://www.aguttes.com/en/lot/147039/24930849-lewis-hamilton-mercedes-2021-rarissime-casque-du-septuple": "Aguttes: Lewis Hamilton Mercedes 2021 Bell helmet, Tour Auto sale lot 16 (2024)",
+  "https://www.motorsportmagazine.com/archive/article/july-2026/31/the-secrets-of-authentic-racing-autographs-and-the-signatures-collectors-should-know/": "Motor Sport Magazine: The secrets of authentic racing autographs (2026)",
+  "https://www.motorsportmagazine.com/archive/article/december-2026/161/authenticating-racing-signatures-requires-more-than-a-certificate/": "Motor Sport Magazine: Authenticating racing signatures requires more than a certificate (2026)",
+  "https://rmsothebys.com/auctions/fa20/lots/n0006-lewis-hamilton-mercedesamg-signed-racing-suit-gloves-and-boots": "RM Sotheby's: Lewis Hamilton Mercedes-AMG signed racing suit, gloves and boots, #RaceAgainstCovid lot 133 (2020)",
+  "https://rmsothebys.com/auctions/fa20": "RM Sotheby's: #RaceAgainstCovid charity auction overview (2020)",
+  "https://www.bonhams.com/auction/26418/lot/33/six-time-world-champion-lewis-hamilton-2019-racing-overalls": "Bonhams: Six-time world champion Lewis Hamilton 2019 racing overalls, BLUE Auction lot 33 (2020)",
+  "https://www.sothebys.com/buy/cc61a691-facf-4d87-a8d7-168ea53316f6/lots/f03605c7-5a8f-463f-a6d9-11462e68bda1": "Sotheby's: Lewis Hamilton 2007 'First Career Grand Prix Victory' race worn suit, lot 1 (2023)",
+  "https://www.espn.com/espn/story/_/id/47896075/sports-memorabilia-collectibles-companies-authenticate-fraud": "ESPN: How the sports memorabilia industry tries to stay ahead of fraud (2026)"
+ }
+}

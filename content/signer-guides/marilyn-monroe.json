@@ -1,0 +1,276 @@
+{
+ "position": 35,
+ "slug": "marilyn-monroe",
+ "name": "Marilyn Monroe",
+ "match": [
+  "Marilyn Monroe",
+  "Norma Jeane",
+  "Norma Jean Dougherty",
+  "Norma Jean Baker"
+ ],
+ "issuers": [
+  "psa",
+  "jsa",
+  "bas"
+ ],
+ "reviewed": "2026-12-13",
+ "wikipedia": "https://en.wikipedia.org/wiki/Marilyn_Monroe",
+ "teaser": "is one of the costliest and riskiest Hollywood signatures, with secretary-signed and forged pieces common.",
+ "description": "Marilyn Monroe autograph sales, from a $4,230 signed check to a $300,000 photo inscribed to Joe DiMaggio, and how to check for secretarials and fakes.",
+ "who": "Marilyn Monroe (born Norma Jeane Mortenson, 1926-1962) was an American actress and model and one of the leading stars of the 1950s. Her films include Gentlemen Prefer Blondes, The Seven Year Itch and Some Like It Hot, and she died at 36.",
+ "whoUrl": "https://en.wikipedia.org/wiki/Marilyn_Monroe",
+ "summary": "Most of the authenticated photos, checks and album signatures listed here sold for about $4,000 to $25,000, while exceptional personal or historic pieces went far higher. What matters most is whether she signed it herself, then the inscription, the image and the condition.",
+ "sales": [
+  {
+   "item": "Gentlemen Prefer Blondes publicity photo inscribed to Joe DiMaggio",
+   "price": "$300,000",
+   "when": "December 2022",
+   "where": "Heritage Auctions",
+   "url": "https://www.antiquetrader.com/antiques-news/marilyn-autographed-picture-sells-for-300k"
+  },
+  {
+   "item": "1946 first contract with 20th Century Fox, signed",
+   "price": "$76,800",
+   "when": "June 2026",
+   "where": "Julien's Auctions",
+   "url": "https://artdaily.com/news/196800/Julien-s-Auctions-and-TCM-conclude-centennial-Marilyn-Monroe-memorabilia-sale"
+  },
+  {
+   "item": "11x14 Frank Powolny glamour portrait, signed and inscribed, PSA/DNA letter",
+   "price": "$25,000",
+   "when": "November 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345916106470596/cat/0"
+  },
+  {
+   "item": "Passport photo signed Marilyn Monroe DiMaggio and inscribed",
+   "price": "$21,655",
+   "when": "July 2025",
+   "where": "RR Auction",
+   "url": "https://www.finebooksmagazine.com/news/marilyn-monroes-signed-passport-photograph-sold-21655"
+  },
+  {
+   "item": "Photo of about 1946 signed as Norma Jeane",
+   "price": "$15,313",
+   "when": "May 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/350126507170694/cat/0"
+  },
+  {
+   "item": "Oversized Frank Powolny photo, signed and inscribed, PSA/DNA letter",
+   "price": "$14,309",
+   "when": "February 2026",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/351063407350743/cat/0"
+  },
+  {
+   "item": "10x8 portrait inscribed to Lois McCann, PSA/DNA encapsulated",
+   "price": "$11,875",
+   "when": "September 2020",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/342523405923078/cat/0"
+  },
+  {
+   "item": "5x7 photo of about 1955 signed in fountain pen, no inscription, PSA/DNA encapsulated",
+   "price": "$11,340",
+   "when": "October 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345914007270465/cat/0"
+  },
+  {
+   "item": "8x10 photo inscribed to a fighter squadron",
+   "price": "$11,004",
+   "when": "November 2015",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/334734404652487/cat/0"
+  },
+  {
+   "item": "3.5x3.5 candid snapshot signed in fountain pen, PSA/DNA encapsulated",
+   "price": "$7,668",
+   "when": "July 2023",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/347665406700614-marilyn-monroe-signed-photograph/"
+  },
+  {
+   "item": "5x7 candid signed Love & Kisses in blue ballpoint, PSA/DNA holder and JSA letter",
+   "price": "$7,421",
+   "when": "May 2023",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/347149006650591-marilyn-monroe-signed-photograph/"
+  },
+  {
+   "item": "Signed 7x9 magazine photo with a fold and small tear",
+   "price": "$4,973",
+   "when": "March 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348455106880440-marilyn-monroe-signed-photograph/"
+  },
+  {
+   "item": "1950 personal check for $10, filled out and signed, PSA/DNA encapsulated",
+   "price": "$6,875",
+   "when": "October 2022",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345539906450524-marilyn-monroe-signed-check/"
+  },
+  {
+   "item": "1950 signed check to a Columbia Pictures hair stylist",
+   "price": "$6,873",
+   "when": "July 2025",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/350338707210649-marilyn-monroe-signed-check-to-columbia-pictures-hair-stylist-helen-hunt-1950/"
+  },
+  {
+   "item": "1950 check to Bedford Pharmacy, filled out and signed",
+   "price": "$6,188",
+   "when": "November 2023",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/347983006780568/cat/0"
+  },
+  {
+   "item": "1958 Marilyn Monroe Productions business check, PSA NM-MT 8",
+   "price": "$4,230",
+   "when": "July 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348646206950929-marilyn-monroe-signed-check-from-her-short-lived-production-company-psa-nm-mt-8/"
+  },
+  {
+   "item": "Album page signed and inscribed To Barbara",
+   "price": "$5,514",
+   "when": "May 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348560106920719-marilyn-monroe-signature/"
+  },
+  {
+   "item": "Pink album page signed Love and Kisses to Reg Eatwell",
+   "price": "$5,035",
+   "when": "December 2024",
+   "where": "RR Auction (includes premium)",
+   "url": "https://www.rrauction.com/auctions/lot-detail/349466407050633-marilyn-monroe-signature/"
+  }
+ ],
+ "ranges": [
+  {
+   "type": "Signed photos",
+   "range": "$4,973 to $25,000",
+   "basis": "RR Auction results from 2015 to 2026 listed here; the DiMaggio-inscribed photo sold elsewhere for far more.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345916106470596/cat/0"
+  },
+  {
+   "type": "Signed checks",
+   "range": "$4,230 to $6,875",
+   "basis": "Four RR Auction results from 2022 to 2025.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/345539906450524-marilyn-monroe-signed-check/"
+  },
+  {
+   "type": "Album page signatures",
+   "range": "$5,035 to $5,514",
+   "basis": "Only two RR Auction results, both from 2024.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348560106920719-marilyn-monroe-signature/"
+  }
+ ],
+ "rarity": [
+  {
+   "text": "She died in August 1962 at age 36, so the supply of genuine signatures stopped early.",
+   "url": "https://en.wikipedia.org/wiki/Marilyn_Monroe"
+  },
+  {
+   "text": "Office staff at 20th Century Fox and at her own company signed items for her, so many vintage-looking signatures are not in her hand, according to a collector blog on the subject.",
+   "url": "https://marilynmonroesecretarials.blogspot.com"
+  },
+  {
+   "text": "A dealer blog notes that her genuine items can bring thousands of dollars, which makes her a prime target for forgers.",
+   "url": "https://www.worldofautographs.com/blog/Top-10-Most-Forged-Celebrity-Autographs-and-How-to-Spot-the-Fakes.html"
+  },
+  {
+   "text": "A collector blog reports that some sellers add fake signatures to old magazines, checks or prints, which adds to the bad material in circulation.",
+   "url": "https://marilynmonroeautographs.blogspot.com/2013/07/evolution-of-marilyn-monroes-signature.html?m=0"
+  }
+ ],
+ "factors": [
+  {
+   "text": "A personal link can outweigh everything else: the photo inscribed to husband Joe DiMaggio, with a letter from his daughters, brought $300,000.",
+   "url": "https://www.antiquetrader.com/antiques-news/marilyn-autographed-picture-sells-for-300k"
+  },
+  {
+   "text": "Early pieces signed with her birth name are a separate, sought-after category; a photo signed Norma Jeane sold for $15,313.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/350126507170694/cat/0"
+  },
+  {
+   "text": "Where the signature sits counts: a PBS Antiques Roadshow appraiser called a signature written across her hair a big plus for value.",
+   "url": "https://www.pbs.org/video/appraisal-marilyn-monroe-signed-photo-ca-1953-dqymv3"
+  },
+  {
+   "text": "Large studio portraits tend to sit near the top of the photo range; an 11x14 Powolny glamour shot brought $25,000.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/345916106470596/cat/0"
+  },
+  {
+   "text": "Format and condition pull prices down; a signed magazine photo with trimmed edges, a fold and a small tear sold for $4,973.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/348455106880440-marilyn-monroe-signed-photograph/"
+  }
+ ],
+ "checks": [
+  {
+   "text": "Look for third-party authentication. Auction lots for her appear with PSA/DNA holders and letters and with JSA letters.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/347149006650591-marilyn-monroe-signed-photograph/"
+  },
+  {
+   "text": "Beckett is also used: one RR Auction photo in a PSA/DNA holder was listed as pre-certified by Beckett too.",
+   "url": "https://www.rrauction.com/auctions/lot-detail/li/342523405923078/cat/0"
+  },
+  {
+   "text": "Rule out secretarial signatures by comparing with genuine examples from the same years. A collector blog catalogs several distinct secretary hands, some of which imitate her closely.",
+   "url": "https://marilynmonroesecretarials.blogspot.com"
+  },
+  {
+   "text": "Do not rely on red ink as proof. An Antiques Roadshow appraiser said most red-ink examples are secretarial and that her colored signatures were usually green.",
+   "url": "https://www.pbs.org/video/appraisal-marilyn-monroe-signed-photo-ca-1953-dqymv3"
+  },
+  {
+   "text": "A handwriting expert quoted by Gulf News says she almost always signed in black ink, with occasional red, green or pencil examples. Accounts differ, so treat ink color only as a clue.",
+   "url": "https://gulfnews.com/amp/story/general%2Fmonroe-duplicates-1.39501"
+  },
+  {
+   "text": "Match the style to the date. Early signatures look more printed and careful, while those from the later 1950s are faster and spikier, according to a collector study.",
+   "url": "https://marilynmonroeautographs.blogspot.com/2013/07/evolution-of-marilyn-monroes-signature.html?m=0"
+  },
+  {
+   "text": "Check that the signature is actually handwritten, since many signed photos on the market are printed reproductions that are worth very little.",
+   "url": "https://www.worldofautographs.com/blog/Top-10-Most-Forged-Celebrity-Autographs-and-How-to-Spot-the-Fakes.html"
+  }
+ ],
+ "caveats": [
+  "Heritage lot pages refused our fetch, so the $300,000 Heritage sale rests on an Antique Trader report and other Heritage results are left out.",
+  "The Julien's June 2026 contract price comes from an ArtDaily report that does not say whether premium is included; Julien's own results page refused our fetch.",
+  "The reports for the DiMaggio photo and the passport photo also do not state whether the price includes premium.",
+  "PSA pages on forgery refused our fetch. Notes on secretarials, signature changes and forgeries rely mainly on collector and dealer blogs, not on an authenticator.",
+  "Sources disagree about ink color, and one collector blog guesses that only a small share of signatures sold as genuine are real; that is an opinion, not a study.",
+  "We did not confirm everyday genuine sales below about $4,000."
+ ],
+ "titles": {
+  "https://en.wikipedia.org/wiki/Marilyn_Monroe": "Wikipedia: Marilyn Monroe (2026)",
+  "https://www.antiquetrader.com/antiques-news/marilyn-autographed-picture-sells-for-300k": "Antique Trader: Marilyn Monroe signed photo to DiMaggio sells for $300,000 (2022)",
+  "https://artdaily.com/news/196800/Julien-s-Auctions-and-TCM-conclude-centennial-Marilyn-Monroe-memorabilia-sale": "ArtDaily: Julien's and TCM conclude centennial Marilyn Monroe sale (2026)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345916106470596/cat/0": "RR Auction: Signed oversized Powolny photograph (2022)",
+  "https://www.finebooksmagazine.com/news/marilyn-monroes-signed-passport-photograph-sold-21655": "Fine Books Magazine: Signed passport photograph sold for $21,655 (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/350126507170694/cat/0": "RR Auction: Signed photograph as Norma Jeane (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/351063407350743/cat/0": "RR Auction: Signed oversized photograph by Frank Powolny (2026)",
+  "https://www.rrauction.com/auctions/lot-detail/li/342523405923078/cat/0": "RR Auction: Signed photograph to Lois McCann (2020)",
+  "https://www.rrauction.com/auctions/lot-detail/li/345914007270465/cat/0": "RR Auction: Signed photograph, circa 1955 (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/334734404652487/cat/0": "RR Auction: Signed photograph to 82nd Fighter Squadron (2015)",
+  "https://www.rrauction.com/auctions/lot-detail/347665406700614-marilyn-monroe-signed-photograph/": "RR Auction: Signed candid photograph (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/347149006650591-marilyn-monroe-signed-photograph/": "RR Auction: Signed Love & Kisses photograph (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/348455106880440-marilyn-monroe-signed-photograph/": "RR Auction: Signed magazine photograph (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/345539906450524-marilyn-monroe-signed-check/": "RR Auction: Signed check, 1950 (2022)",
+  "https://www.rrauction.com/auctions/lot-detail/350338707210649-marilyn-monroe-signed-check-to-columbia-pictures-hair-stylist-helen-hunt-1950/": "RR Auction: Signed check to Columbia Pictures hair stylist (2025)",
+  "https://www.rrauction.com/auctions/lot-detail/li/347983006780568/cat/0": "RR Auction: Signed and filled out check (2023)",
+  "https://www.rrauction.com/auctions/lot-detail/348646206950929-marilyn-monroe-signed-check-from-her-short-lived-production-company-psa-nm-mt-8/": "RR Auction: Signed Marilyn Monroe Productions check (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/348560106920719-marilyn-monroe-signature/": "RR Auction: Signature on album page (2024)",
+  "https://www.rrauction.com/auctions/lot-detail/349466407050633-marilyn-monroe-signature/": "RR Auction: Signature, Love and Kisses (2024)",
+  "https://marilynmonroeautographs.blogspot.com/2013/07/evolution-of-marilyn-monroes-signature.html?m=0": "Marilyn Monroe Autographs blog: Evolution of Marilyn Monroe's signature (2013)",
+  "https://marilynmonroesecretarials.blogspot.com": "Marilyn Monroe Secretarials blog: secretary-signed examples (2013)",
+  "https://www.pbs.org/video/appraisal-marilyn-monroe-signed-photo-ca-1953-dqymv3": "PBS Antiques Roadshow: Appraisal of a Monroe-signed photo, ca. 1953",
+  "https://gulfnews.com/amp/story/general%2Fmonroe-duplicates-1.39501": "Gulf News: Monroe duplicates",
+  "https://www.worldofautographs.com/blog/Top-10-Most-Forged-Celebrity-Autographs-and-How-to-Spot-the-Fakes.html": "World of Autographs: 10 most forged celebrity autographs"
+ },
+ "group": "Movies and TV"
+}
